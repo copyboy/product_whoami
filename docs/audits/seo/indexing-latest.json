@@ -1,5 +1,5 @@
 {
-  "date": "2026-10-21",
+  "date": "2026-10-22",
   "property": "sc-domain:i.zhangqingdong.cn",
   "source": "live sitemap-0.xml (89 urls)",
   "total": 89,
@@ -110,12 +110,12 @@
     "unknown_to_google": []
   },
   "comparable_urls_vs_baseline": 89,
-  "delta_vs_2026_10_20": {
+  "delta_vs_2026_10_21": {
     "newly_indexed": [],
     "dropped_from_index": [],
     "state_improvements": [],
     "state_regressions": [],
-    "note": "25 持稳零掉出；里程碑：volatile 首次挺过 48h 复检（10-17 抓取版本 PASS 保持+富结果）——三次循环后首次站住；team-perf 10-20 重爬保持收录；rabbitmq 10-18 重爬仍拒；redis-cache/swot/synchronized 等近期重爬均仍拒"
+    "note": "完全持平：四桶与昨日一致，25 个存量全部稳固（volatile 连续第 3 天保持收录、team-perf 10-20 重爬版本也稳）；通道中断第 15 天；redis-cache/swot 等近期重爬仍拒"
   },
   "fixes_applied": []
 }
