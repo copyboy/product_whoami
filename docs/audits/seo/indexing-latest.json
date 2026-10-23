@@ -1,13 +1,13 @@
 {
-  "date": "2026-10-22",
+  "date": "2026-10-24",
   "property": "sc-domain:i.zhangqingdong.cn",
   "source": "live sitemap-0.xml (89 urls)",
   "total": 89,
-  "indexed_count": 25,
-  "not_indexed_count": 64,
+  "indexed_count": 24,
+  "not_indexed_count": 65,
   "state_counts": {
-    "indexed": 25,
-    "crawled_not_indexed": 24,
+    "indexed": 24,
+    "crawled_not_indexed": 25,
     "discovered_not_indexed": 40,
     "unknown_to_google": 0
   },
@@ -24,7 +24,6 @@
       "https://i.zhangqingdong.cn/blog/flash-loans-arbitrage/",
       "https://i.zhangqingdong.cn/blog/kafka-high-throughput-architecture/",
       "https://i.zhangqingdong.cn/blog/mysql-query-optimization-explain/",
-      "https://i.zhangqingdong.cn/blog/problem-solving-5w2h/",
       "https://i.zhangqingdong.cn/blog/team-performance-management/",
       "https://i.zhangqingdong.cn/blog/unlocking-ai-hidden-capabilities/",
       "https://i.zhangqingdong.cn/blog/volatile-memory-visibility/",
@@ -53,6 +52,7 @@
       "https://i.zhangqingdong.cn/blog/mysql-transaction-isolation-levels/",
       "https://i.zhangqingdong.cn/blog/pdca-continuous-improvement/",
       "https://i.zhangqingdong.cn/blog/performance-optimization-practices/",
+      "https://i.zhangqingdong.cn/blog/problem-solving-5w2h/",
       "https://i.zhangqingdong.cn/blog/rabbitmq-message-reliability/",
       "https://i.zhangqingdong.cn/blog/redis-cache-design-patterns/",
       "https://i.zhangqingdong.cn/blog/redis-cluster-high-availability/",
@@ -110,12 +110,16 @@
     "unknown_to_google": []
   },
   "comparable_urls_vs_baseline": 89,
-  "delta_vs_2026_10_21": {
+  "delta_vs_2026_10_23": {
     "newly_indexed": [],
-    "dropped_from_index": [],
+    "dropped_from_index": [
+      "https://i.zhangqingdong.cn/blog/problem-solving-5w2h/"
+    ],
     "state_improvements": [],
-    "state_regressions": [],
-    "note": "完全持平：四桶与昨日一致，25 个存量全部稳固（volatile 连续第 3 天保持收录、team-perf 10-20 重爬版本也稳）；通道中断第 15 天；redis-cache/swot 等近期重爬仍拒"
+    "state_regressions": [
+      "https://i.zhangqingdong.cn/blog/problem-solving-5w2h/"
+    ],
+    "note": "5w2h 掉出（10-06 抓取被复检刷掉，10-07 批请求文章留存率降至 3/6）；其余 24 存量稳固；rabbitmq 10-23 重爬仍拒；补充说明：round 35（10-23）快照因脚本漏写盘从未落盘，本次已用其零差异观察重建补档"
   },
   "fixes_applied": []
 }
