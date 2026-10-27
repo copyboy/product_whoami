@@ -1,15 +1,15 @@
 {
-  "date": "2026-10-26",
+  "date": "2026-10-28",
   "property": "sc-domain:i.zhangqingdong.cn",
   "source": "live sitemap-0.xml (89 urls)",
   "total": 89,
-  "indexed_count": 24,
-  "not_indexed_count": 65,
+  "indexed_count": 23,
+  "not_indexed_count": 66,
   "state_counts": {
-    "indexed": 24,
-    "crawled_not_indexed": 25,
-    "discovered_not_indexed": 40,
-    "unknown_to_google": 0
+    "indexed": 23,
+    "crawled_not_indexed": 26,
+    "discovered_not_indexed": 39,
+    "unknown_to_google": 1
   },
   "states": {
     "indexed": [
@@ -35,8 +35,7 @@
       "https://i.zhangqingdong.cn/web3/phase/3/",
       "https://i.zhangqingdong.cn/web3/phase/4/",
       "https://i.zhangqingdong.cn/web3/phase/5/",
-      "https://i.zhangqingdong.cn/web3/report/",
-      "https://i.zhangqingdong.cn/web3/roadmap/"
+      "https://i.zhangqingdong.cn/web3/report/"
     ],
     "crawled_not_indexed": [
       "https://i.zhangqingdong.cn/blog/arraylist-source-analysis-optimization/",
@@ -63,7 +62,8 @@
       "https://i.zhangqingdong.cn/blog/threadlocal-memory-leak-prevention/",
       "https://i.zhangqingdong.cn/blog/threadpool-principles-best-practices/",
       "https://i.zhangqingdong.cn/blog/time-management-prioritization/",
-      "https://i.zhangqingdong.cn/projects/"
+      "https://i.zhangqingdong.cn/projects/",
+      "https://i.zhangqingdong.cn/web3/roadmap/"
     ],
     "discovered_not_indexed": [
       "https://i.zhangqingdong.cn/blog/account-model-vs-utxo/",
@@ -94,7 +94,6 @@
       "https://i.zhangqingdong.cn/blog/okr-goal-management/",
       "https://i.zhangqingdong.cn/blog/pdca-knowledge-management/",
       "https://i.zhangqingdong.cn/blog/pow-consensus/",
-      "https://i.zhangqingdong.cn/blog/pyramid-principle-communication/",
       "https://i.zhangqingdong.cn/blog/redis-data-structures-memory-optimization/",
       "https://i.zhangqingdong.cn/blog/smart-contracts-explained/",
       "https://i.zhangqingdong.cn/blog/solidity-basics-notes/",
@@ -107,20 +106,37 @@
       "https://i.zhangqingdong.cn/blog/wallets-and-account-abstraction/",
       "https://i.zhangqingdong.cn/projects/modern-blog-template/"
     ],
-    "unknown_to_google": []
+    "unknown_to_google": [
+      "https://i.zhangqingdong.cn/blog/pyramid-principle-communication/"
+    ]
   },
   "comparable_urls_vs_baseline": 89,
-  "delta_vs_2026_10_25": {
+  "delta_vs_2026_10_26": {
     "newly_indexed": [],
-    "dropped_from_index": [],
+    "dropped_from_index": [
+      "https://i.zhangqingdong.cn/web3/roadmap/"
+    ],
     "state_improvements": [],
-    "state_regressions": [],
-    "note": "完全持平：四桶逐 URL 一致，24 存量全部稳固；首轮 12 个 'URL is unknown' 经重试 12/12 翻回 discovered，判定为 API 瞬时抖动，快照按重试结果记录；再抓维持原判（mysql-btree/distributed-tx 10-24、perf-opt/5w2h/redis-cluster 10-25）；通道中断第 19 天"
+    "state_regressions": [
+      {
+        "url": "https://i.zhangqingdong.cn/blog/pyramid-principle-communication/",
+        "from": "discovered_not_indexed",
+        "to": "unknown_to_google"
+      },
+      {
+        "url": "https://i.zhangqingdong.cn/web3/roadmap/",
+        "from": "indexed",
+        "to": "crawled_not_indexed"
+      }
+    ],
+    "note": "web3/roadmap 掉出索引（indexed→crawled，首次掉出自 10-24 5w2h），24→23；pyramid-principle 连续 3 次 'URL is unknown'（昨日为 discovered），按规则记 unknown 桶；39 轮中断后恢复扫描"
   },
   "fixes_applied": [],
   "notes": [
-    "首轮扫描 12 个 URL 返回 'URL is unknown to Google'，全部位于昨日 discovered 桶；逐个重试 12/12 翻回 'Discovered - currently not indexed'，判定为 GSC API 瞬时抖动（历史先例：9-20 轮 17→2），快照按重试结果记录。",
-    "volatile-memory-visibility 连续保持 indexed（10-17 crawl，Breadcrumbs）。",
-    "本轮为上下文压缩后重跑：首轮批次结果丢失，全部 89 URL 以重跑数据为准（每批落盘 _tmp/r38-*.tsv）。"
+    "第 39 轮（10-27）因 GSC MCP 工具未挂载中断，本轮恢复，基线为 10-26 快照（跨 2 天对比）。",
+    "web3/roadmap 掉出：coverage 变 'Crawled - currently not indexed'，last_crawled 仍显示 2026-09-25（索引裁决变更但抓取日期未更新）。该页是 Web3 专栏枢纽页，已加入抢救队列。",
+    "pyramid-principle-communication 连续 3 次 'URL is unknown to Google'（首轮 + 2 次重试），昨日 firmly discovered；周边 URL 重试即翻回。判 API 侧对该 URL 的持久异常，忠实记 unknown。",
+    "5w2h 第 3 次重爬（10-24、10-25、10-26）仍维持 crawled-not-indexed；web3/phase/1 于 10-27 重爬并保持收录。",
+    "首轮 unknown 12 个 + SSL 错误 1 个，重试后 12 个澄清，仅 pyramid 持久 unknown。"
   ]
 }
