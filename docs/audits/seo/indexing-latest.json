@@ -1,5 +1,5 @@
 {
-  "date": "2026-10-28",
+  "date": "2026-10-29",
   "property": "sc-domain:i.zhangqingdong.cn",
   "source": "live sitemap-0.xml (89 urls)",
   "total": 89,
@@ -93,7 +93,7 @@
       "https://i.zhangqingdong.cn/blog/mysql-performance-monitoring/",
       "https://i.zhangqingdong.cn/blog/okr-goal-management/",
       "https://i.zhangqingdong.cn/blog/pdca-knowledge-management/",
-      "https://i.zhangqingdong.cn/blog/pow-consensus/",
+      "https://i.zhangqingdong.cn/blog/pyramid-principle-communication/",
       "https://i.zhangqingdong.cn/blog/redis-data-structures-memory-optimization/",
       "https://i.zhangqingdong.cn/blog/smart-contracts-explained/",
       "https://i.zhangqingdong.cn/blog/solidity-basics-notes/",
@@ -107,36 +107,33 @@
       "https://i.zhangqingdong.cn/projects/modern-blog-template/"
     ],
     "unknown_to_google": [
-      "https://i.zhangqingdong.cn/blog/pyramid-principle-communication/"
+      "https://i.zhangqingdong.cn/blog/pow-consensus/"
     ]
   },
   "comparable_urls_vs_baseline": 89,
-  "delta_vs_2026_10_26": {
+  "delta_vs_2026_10_28": {
     "newly_indexed": [],
-    "dropped_from_index": [
-      "https://i.zhangqingdong.cn/web3/roadmap/"
-    ],
-    "state_improvements": [],
-    "state_regressions": [
+    "dropped_from_index": [],
+    "state_improvements": [
       {
         "url": "https://i.zhangqingdong.cn/blog/pyramid-principle-communication/",
-        "from": "discovered_not_indexed",
-        "to": "unknown_to_google"
-      },
-      {
-        "url": "https://i.zhangqingdong.cn/web3/roadmap/",
-        "from": "indexed",
-        "to": "crawled_not_indexed"
+        "from": "unknown_to_google",
+        "to": "discovered_not_indexed"
       }
     ],
-    "note": "web3/roadmap 掉出索引（indexed→crawled，首次掉出自 10-24 5w2h），24→23；pyramid-principle 连续 3 次 'URL is unknown'（昨日为 discovered），按规则记 unknown 桶；39 轮中断后恢复扫描"
+    "state_regressions": [
+      {
+        "url": "https://i.zhangqingdong.cn/blog/pow-consensus/",
+        "from": "discovered_not_indexed",
+        "to": "unknown_to_google"
+      }
+    ],
+    "note": "四桶数量与昨日完全一致（23/26/39/1）；web3/roadmap 掉出第 2 天未恢复（last_crawled 仍 9-25）；unknown 槽位轮换：pyramid 翻回 discovered（昨日 3 次 unknown 确认为 API 异常），pow 连续 3 次 unknown 接棒"
   },
   "fixes_applied": [],
   "notes": [
-    "第 39 轮（10-27）因 GSC MCP 工具未挂载中断，本轮恢复，基线为 10-26 快照（跨 2 天对比）。",
-    "web3/roadmap 掉出：coverage 变 'Crawled - currently not indexed'，last_crawled 仍显示 2026-09-25（索引裁决变更但抓取日期未更新）。该页是 Web3 专栏枢纽页，已加入抢救队列。",
-    "pyramid-principle-communication 连续 3 次 'URL is unknown to Google'（首轮 + 2 次重试），昨日 firmly discovered；周边 URL 重试即翻回。判 API 侧对该 URL 的持久异常，忠实记 unknown。",
-    "5w2h 第 3 次重爬（10-24、10-25、10-26）仍维持 crawled-not-indexed；web3/phase/1 于 10-27 重爬并保持收录。",
-    "首轮 unknown 12 个 + SSL 错误 1 个，重试后 12 个澄清，仅 pyramid 持久 unknown。"
+    "首轮 15 个 unknown + 1 个 HTTP 500（deploy-to-testnet），重试后 15 个澄清，仅 pow-consensus 连续 3 次 unknown（与昨日 pyramid 同款单 URL 持久异常模式，pyramid 今日已自愈翻回）。",
+    "web3/roadmap 掉出第 2 天，裁决未回摆；web3/phase/4（10-18）、phase/5（10-17）、phase/1（10-27）重爬均保持收录；chinaneighbor 10-17 重爬保持收录。",
+    "5w2h last_crawled 停在 10-26（第 3 次重爬后暂无新机会）。"
   ]
 }
