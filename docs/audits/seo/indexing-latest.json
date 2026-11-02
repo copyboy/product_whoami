@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-02",
+  "date": "2026-11-03",
   "property": "sc-domain:i.zhangqingdong.cn",
   "source": "live sitemap-0.xml (89 urls)",
   "total": 89,
@@ -110,27 +110,19 @@
     "unknown_to_google": []
   },
   "comparable_urls_vs_baseline": 89,
-  "delta_vs_2026_11_01": {
+  "delta_vs_2026_11_02": {
     "newly_indexed": [],
-    "dropped_from_index": [
-      "https://i.zhangqingdong.cn/blog/team-performance-management/"
-    ],
+    "dropped_from_index": [],
     "state_improvements": [],
-    "state_regressions": [
-      {
-        "url": "https://i.zhangqingdong.cn/blog/team-performance-management/",
-        "from": "indexed",
-        "to": "crawled_not_indexed"
-      }
-    ],
-    "note": "净 -1：team-performance-management 掉出（索引侧重评型，last_crawled 仍 10-20），一周内第 5 个掉出，索引 24→19；about 连续第 2 次重爬被拒（11-01）；mysql-btree 第 3 次重爬被拒（11-01）；14 个 unknown 抖动 3 轮重试全部澄清"
+    "state_regressions": [],
+    "note": "完全持平（19/30/40/0 逐 URL 一致）：衰减暂停一天；team-perf 11-02 重爬未恢复（掉出落定）；flash-loans（9-09）重爬通过——复检非无差别清除的质量信号"
   },
   "fixes_applied": [],
   "notes": [
-    "team-perf 掉出特征：原 10-20 收录 + Breadcrumbs 富结果，last_crawled 未变（10-20）却被撤索引——与 roadmap/workplace-sop 同型（索引侧重评）。",
-    "about 连续第 2 次重爬被拒（10-30、11-01）——新版 about 被系统性否定，内容问题确认，等用户决策补正文。",
-    "mysql-btree 第 3 次重爬被拒（10-24、11-01）——重爬机会持续给但压线页持续接不住。",
-    "10-20~22 crawl 批次正在被复检：team-perf（10-20）已掉，unlocking-ai（10-22）本轮仍保持。",
-    "批次 8 首次调用 30s 超时，重试即成功。"
+    "team-perf 11-02 重爬后仍未恢复（掉出落定第 2 天，裁决确认非抖动）；其余 4 个既有掉出（about/workplace-sop/digital-tools/roadmap）全部未恢复。",
+    "flash-loans-arbitrage（9-09 危险层）11-02 被重爬并保持收录 + Breadcrumbs——危险层首次有页通过复检，说明复检并非无差别清除，页面自身质量仍是变量。",
+    "web3/phase/3 11-02 重爬保持收录（phase 系列连续 3 次重爬全过，安全层确认）。",
+    "16 个首轮 unknown 分 4 轮重试全部澄清（utxo-model 第 4 轮），unknown 桶清零。",
+    "本轮零掉出零新收录——衰减暂停一天，但 5 个掉出均无恢复迹象。"
   ]
 }
