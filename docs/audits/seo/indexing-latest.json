@@ -1,13 +1,13 @@
 {
-  "date": "2026-11-04",
+  "date": "2026-11-05",
   "property": "sc-domain:i.zhangqingdong.cn",
   "source": "live sitemap-0.xml (89 urls)",
   "total": 89,
-  "indexed_count": 19,
-  "not_indexed_count": 70,
+  "indexed_count": 20,
+  "not_indexed_count": 69,
   "state_counts": {
-    "indexed": 19,
-    "crawled_not_indexed": 30,
+    "indexed": 20,
+    "crawled_not_indexed": 29,
     "discovered_not_indexed": 40,
     "unknown_to_google": 0
   },
@@ -19,9 +19,11 @@
       "https://i.zhangqingdong.cn/blog/cloudflare-pages-deployment-guide-zh/",
       "https://i.zhangqingdong.cn/blog/constraint-based-management/",
       "https://i.zhangqingdong.cn/blog/dao-governance-voting/",
+      "https://i.zhangqingdong.cn/blog/effective-meeting-management/",
       "https://i.zhangqingdong.cn/blog/flash-loans-arbitrage/",
       "https://i.zhangqingdong.cn/blog/kafka-high-throughput-architecture/",
       "https://i.zhangqingdong.cn/blog/mysql-query-optimization-explain/",
+      "https://i.zhangqingdong.cn/blog/threadlocal-memory-leak-prevention/",
       "https://i.zhangqingdong.cn/blog/unlocking-ai-hidden-capabilities/",
       "https://i.zhangqingdong.cn/blog/volatile-memory-visibility/",
       "https://i.zhangqingdong.cn/projects/chinaneighbor/",
@@ -29,7 +31,6 @@
       "https://i.zhangqingdong.cn/web3/phase/1/",
       "https://i.zhangqingdong.cn/web3/phase/2/",
       "https://i.zhangqingdong.cn/web3/phase/3/",
-      "https://i.zhangqingdong.cn/web3/phase/4/",
       "https://i.zhangqingdong.cn/web3/phase/5/",
       "https://i.zhangqingdong.cn/web3/report/"
     ],
@@ -38,7 +39,6 @@
       "https://i.zhangqingdong.cn/blog/arraylist-source-analysis-optimization/",
       "https://i.zhangqingdong.cn/blog/digital-tools-integration/",
       "https://i.zhangqingdong.cn/blog/distributed-transaction-patterns/",
-      "https://i.zhangqingdong.cn/blog/effective-meeting-management/",
       "https://i.zhangqingdong.cn/blog/elasticsearch-distributed-search/",
       "https://i.zhangqingdong.cn/blog/getting-started-with-astro/",
       "https://i.zhangqingdong.cn/blog/jmm-memory-model-deep-dive/",
@@ -58,11 +58,11 @@
       "https://i.zhangqingdong.cn/blog/swot-strategic-analysis/",
       "https://i.zhangqingdong.cn/blog/synchronized-deep-dive/",
       "https://i.zhangqingdong.cn/blog/team-performance-management/",
-      "https://i.zhangqingdong.cn/blog/threadlocal-memory-leak-prevention/",
       "https://i.zhangqingdong.cn/blog/threadpool-principles-best-practices/",
       "https://i.zhangqingdong.cn/blog/time-management-prioritization/",
       "https://i.zhangqingdong.cn/blog/workplace-sop-overview/",
       "https://i.zhangqingdong.cn/projects/",
+      "https://i.zhangqingdong.cn/web3/phase/4/",
       "https://i.zhangqingdong.cn/web3/roadmap/"
     ],
     "discovered_not_indexed": [
@@ -110,19 +110,41 @@
     "unknown_to_google": []
   },
   "comparable_urls_vs_baseline": 89,
-  "delta_vs_2026_11_03": {
-    "newly_indexed": [],
-    "dropped_from_index": [],
-    "state_improvements": [],
-    "state_regressions": [],
-    "note": "连续第 2 天完全持平（19/30/40/0 逐 URL 一致）：重爬密集（首页/cache/unlocking-ai/web3 均过检）但掉出零回摆（0/5）；about 三连拒；转折判断 2/3 达成"
+  "delta_vs_2026_11_04": {
+    "newly_indexed": [
+      "https://i.zhangqingdong.cn/blog/effective-meeting-management/",
+      "https://i.zhangqingdong.cn/blog/threadlocal-memory-leak-prevention/"
+    ],
+    "dropped_from_index": [
+      "https://i.zhangqingdong.cn/web3/phase/4/"
+    ],
+    "state_improvements": [
+      {
+        "url": "https://i.zhangqingdong.cn/blog/effective-meeting-management/",
+        "from": "crawled_not_indexed",
+        "to": "indexed"
+      },
+      {
+        "url": "https://i.zhangqingdong.cn/blog/threadlocal-memory-leak-prevention/",
+        "from": "crawled_not_indexed",
+        "to": "indexed"
+      }
+    ],
+    "state_regressions": [
+      {
+        "url": "https://i.zhangqingdong.cn/web3/phase/4/",
+        "from": "indexed",
+        "to": "crawled_not_indexed"
+      }
+    ],
+    "note": "净 +1 至 20：effective-meeting 与 threadlocal 双双从 crawled 晋升收录（11-04 重爬通过，长压页激活），同日 web3/phase/4 索引侧掉出——晋升与掉出并存，复检逐页随机"
   },
   "fixes_applied": [],
   "notes": [
-    "连续第 2 天零 delta（19/30/40/0 逐 URL 一致）——转折判断标准第一条（连续 2~3 天零掉出）达成 2/3；第二条（任一掉出页回摆）仍 0/5。",
-    "重爬批次密集且全部按质量裁决：首页+cache-consistency（11-03）保持；unlocking-ai（11-03）保持——10-22 批次开始过检；web3/（11-03）保持。",
-    "about 第 3 次重爬被拒（10-30、11-01、11-03）——三连拒，内容问题彻底坐实。",
-    "team-perf 11-03 重爬仍未恢复（掉出后两次重爬不过）；distributed-transaction 11-03 重爬维持 crawled。",
-    "12 个首轮 unknown 分 3 轮重试全部澄清（tokenomics 第 3 轮），unknown 桶清零。"
+    "首次晋升批：effective-meeting-management（9-09 crawl 压线页）与 threadlocal-memory-leak-prevention（9-17 crawl）11-04 重爬双双晋升收录 + Breadcrumbs——crawled 桶长压页开始被激活，自 mysql-query-opt（10-17）以来首次。",
+    "同日 web3/phase/4 掉出（索引侧重评，last_crawled 仍 10-30）——phase 系列『安全层』被打破，安全/危险分层不再可靠，复检是逐页且随机的。",
+    "净 +1 至 20/89：晋升 2 > 掉出 1，收录侧首次出现正贡献日。",
+    "8 个首轮 unknown 一次重试全部澄清，unknown 桶清零。",
+    "5 个既有掉出（about/workplace-sop/digital-tools/roadmap/team-perf）仍 0 回摆。"
   ]
 }
