@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-05",
+  "date": "2026-11-07",
   "property": "sc-domain:i.zhangqingdong.cn",
   "source": "live sitemap-0.xml (89 urls)",
   "total": 89,
@@ -8,8 +8,8 @@
   "state_counts": {
     "indexed": 20,
     "crawled_not_indexed": 29,
-    "discovered_not_indexed": 40,
-    "unknown_to_google": 0
+    "discovered_not_indexed": 32,
+    "unknown_to_google": 8
   },
   "states": {
     "indexed": [
@@ -30,7 +30,7 @@
       "https://i.zhangqingdong.cn/web3/",
       "https://i.zhangqingdong.cn/web3/phase/1/",
       "https://i.zhangqingdong.cn/web3/phase/2/",
-      "https://i.zhangqingdong.cn/web3/phase/3/",
+      "https://i.zhangqingdong.cn/web3/phase/4/",
       "https://i.zhangqingdong.cn/web3/phase/5/",
       "https://i.zhangqingdong.cn/web3/report/"
     ],
@@ -62,7 +62,7 @@
       "https://i.zhangqingdong.cn/blog/time-management-prioritization/",
       "https://i.zhangqingdong.cn/blog/workplace-sop-overview/",
       "https://i.zhangqingdong.cn/projects/",
-      "https://i.zhangqingdong.cn/web3/phase/4/",
+      "https://i.zhangqingdong.cn/web3/phase/3/",
       "https://i.zhangqingdong.cn/web3/roadmap/"
     ],
     "discovered_not_indexed": [
@@ -72,29 +72,21 @@
       "https://i.zhangqingdong.cn/blog/bitcoin-whitepaper-deep-dive/",
       "https://i.zhangqingdong.cn/blog/concurrenthashmap-concurrent-mechanism/",
       "https://i.zhangqingdong.cn/blog/creators-alchemy-system/",
-      "https://i.zhangqingdong.cn/blog/dao-case-studies/",
       "https://i.zhangqingdong.cn/blog/defi-aggregators-yield/",
       "https://i.zhangqingdong.cn/blog/defi-lending-protocols/",
       "https://i.zhangqingdong.cn/blog/deploy-to-testnet/",
       "https://i.zhangqingdong.cn/blog/ethereum-gas-fees/",
       "https://i.zhangqingdong.cn/blog/ethereum-layer2-rollups/",
       "https://i.zhangqingdong.cn/blog/evm-deep-dive/",
-      "https://i.zhangqingdong.cn/blog/evolution-heartbeat-system/",
       "https://i.zhangqingdong.cn/blog/first-full-dapp/",
-      "https://i.zhangqingdong.cn/blog/gc-algorithms-tuning-practice/",
       "https://i.zhangqingdong.cn/blog/github-arsenal-skills/",
-      "https://i.zhangqingdong.cn/blog/hardhat-local-env/",
       "https://i.zhangqingdong.cn/blog/hashmap-source-analysis-optimization/",
       "https://i.zhangqingdong.cn/blog/jvm-memory-structure-analysis/",
-      "https://i.zhangqingdong.cn/blog/linkedlist-source-analysis/",
       "https://i.zhangqingdong.cn/blog/microservices-design-patterns/",
       "https://i.zhangqingdong.cn/blog/multisig-permission-management/",
       "https://i.zhangqingdong.cn/blog/mysql-partitioning-sharding/",
-      "https://i.zhangqingdong.cn/blog/mysql-performance-monitoring/",
       "https://i.zhangqingdong.cn/blog/okr-goal-management/",
       "https://i.zhangqingdong.cn/blog/pdca-knowledge-management/",
-      "https://i.zhangqingdong.cn/blog/pow-consensus/",
-      "https://i.zhangqingdong.cn/blog/pyramid-principle-communication/",
       "https://i.zhangqingdong.cn/blog/redis-data-structures-memory-optimization/",
       "https://i.zhangqingdong.cn/blog/smart-contracts-explained/",
       "https://i.zhangqingdong.cn/blog/solidity-basics-notes/",
@@ -107,44 +99,88 @@
       "https://i.zhangqingdong.cn/blog/wallets-and-account-abstraction/",
       "https://i.zhangqingdong.cn/projects/modern-blog-template/"
     ],
-    "unknown_to_google": []
+    "unknown_to_google": [
+      "https://i.zhangqingdong.cn/blog/dao-case-studies/",
+      "https://i.zhangqingdong.cn/blog/evolution-heartbeat-system/",
+      "https://i.zhangqingdong.cn/blog/gc-algorithms-tuning-practice/",
+      "https://i.zhangqingdong.cn/blog/hardhat-local-env/",
+      "https://i.zhangqingdong.cn/blog/linkedlist-source-analysis/",
+      "https://i.zhangqingdong.cn/blog/mysql-performance-monitoring/",
+      "https://i.zhangqingdong.cn/blog/pow-consensus/",
+      "https://i.zhangqingdong.cn/blog/pyramid-principle-communication/"
+    ]
   },
   "comparable_urls_vs_baseline": 89,
-  "delta_vs_2026_11_04": {
+  "delta_vs_2026_11_05": {
     "newly_indexed": [
-      "https://i.zhangqingdong.cn/blog/effective-meeting-management/",
-      "https://i.zhangqingdong.cn/blog/threadlocal-memory-leak-prevention/"
+      "https://i.zhangqingdong.cn/web3/phase/4/"
     ],
     "dropped_from_index": [
-      "https://i.zhangqingdong.cn/web3/phase/4/"
+      "https://i.zhangqingdong.cn/web3/phase/3/"
     ],
     "state_improvements": [
       {
-        "url": "https://i.zhangqingdong.cn/blog/effective-meeting-management/",
-        "from": "crawled_not_indexed",
-        "to": "indexed"
-      },
-      {
-        "url": "https://i.zhangqingdong.cn/blog/threadlocal-memory-leak-prevention/",
+        "url": "https://i.zhangqingdong.cn/web3/phase/4/",
         "from": "crawled_not_indexed",
         "to": "indexed"
       }
     ],
     "state_regressions": [
       {
-        "url": "https://i.zhangqingdong.cn/web3/phase/4/",
+        "url": "https://i.zhangqingdong.cn/blog/dao-case-studies/",
+        "from": "discovered_not_indexed",
+        "to": "unknown_to_google"
+      },
+      {
+        "url": "https://i.zhangqingdong.cn/blog/evolution-heartbeat-system/",
+        "from": "discovered_not_indexed",
+        "to": "unknown_to_google"
+      },
+      {
+        "url": "https://i.zhangqingdong.cn/blog/gc-algorithms-tuning-practice/",
+        "from": "discovered_not_indexed",
+        "to": "unknown_to_google"
+      },
+      {
+        "url": "https://i.zhangqingdong.cn/blog/hardhat-local-env/",
+        "from": "discovered_not_indexed",
+        "to": "unknown_to_google"
+      },
+      {
+        "url": "https://i.zhangqingdong.cn/blog/linkedlist-source-analysis/",
+        "from": "discovered_not_indexed",
+        "to": "unknown_to_google"
+      },
+      {
+        "url": "https://i.zhangqingdong.cn/blog/mysql-performance-monitoring/",
+        "from": "discovered_not_indexed",
+        "to": "unknown_to_google"
+      },
+      {
+        "url": "https://i.zhangqingdong.cn/blog/pow-consensus/",
+        "from": "discovered_not_indexed",
+        "to": "unknown_to_google"
+      },
+      {
+        "url": "https://i.zhangqingdong.cn/blog/pyramid-principle-communication/",
+        "from": "discovered_not_indexed",
+        "to": "unknown_to_google"
+      },
+      {
+        "url": "https://i.zhangqingdong.cn/web3/phase/3/",
         "from": "indexed",
         "to": "crawled_not_indexed"
       }
     ],
-    "note": "净 +1 至 20：effective-meeting 与 threadlocal 双双从 crawled 晋升收录（11-04 重爬通过，长压页激活），同日 web3/phase/4 索引侧掉出——晋升与掉出并存，复检逐页随机"
+    "note": "净零但结构互换：web3/phase/4 恢复收录（首个掉出回摆，掉出-回摆闭环走通）+ web3/phase/3 新掉出（同型索引侧）；8 个 discovered 桶 URL 因 API 分片异常记 unknown（预计次日自愈）"
   },
   "fixes_applied": [],
   "notes": [
-    "首次晋升批：effective-meeting-management（9-09 crawl 压线页）与 threadlocal-memory-leak-prevention（9-17 crawl）11-04 重爬双双晋升收录 + Breadcrumbs——crawled 桶长压页开始被激活，自 mysql-query-opt（10-17）以来首次。",
-    "同日 web3/phase/4 掉出（索引侧重评，last_crawled 仍 10-30）——phase 系列『安全层』被打破，安全/危险分层不再可靠，复检是逐页且随机的。",
-    "净 +1 至 20/89：晋升 2 > 掉出 1，收录侧首次出现正贡献日。",
-    "8 个首轮 unknown 一次重试全部澄清，unknown 桶清零。",
-    "5 个既有掉出（about/workplace-sop/digital-tools/roadmap/team-perf）仍 0 回摆。"
+    "首个掉出页恢复：web3/phase/4（11-05 索引侧掉出）今日回摆收录（last_crawled 仍 10-30）——掉出-回摆闭环首次走通，索引侧重评确实是双向的。",
+    "同期 web3/phase/3 掉出（last_crawled 仍 11-02，同型索引侧重评）——phase 系列内部轮换：掉 1 恢复 1。",
+    "team-perf 11-06 第三次重爬仍被拒（掉出后三连拒）；threadpool 11-06 获重爬维持 crawled；kafka 11-06 重爬保持收录。",
+    "本轮 API 抖动异常高：首轮 24 unknown + 1 HTTP 500，6 轮重试后 8 个持久 unknown（dao-case/evolution/gc/hardhat/linkedlist/perf-monitoring/pow/pyramid，均昨日 discovered 桶 Never crawled），判 API 分片异常，预计次日自愈。",
+    "流程教训：本轮重试时漏排 9 个 URL（b6/b7/b8 的 unknown），被数量断言拦下后补试——重试清单应从 TSV 文件自动生成而非手抄。",
+    "5 个早期掉出页仍 0 回摆；6 个掉出页恢复数 1/6（phase/4）。"
   ]
 }
