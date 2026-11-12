@@ -1,13 +1,13 @@
 {
-  "date": "2026-11-12",
+  "date": "2026-11-13",
   "property": "sc-domain:i.zhangqingdong.cn",
   "source": "live sitemap-0.xml (89 urls)",
   "total": 89,
-  "indexed_count": 18,
-  "not_indexed_count": 71,
+  "indexed_count": 17,
+  "not_indexed_count": 72,
   "state_counts": {
-    "indexed": 18,
-    "crawled_not_indexed": 31,
+    "indexed": 17,
+    "crawled_not_indexed": 32,
     "discovered_not_indexed": 40,
     "unknown_to_google": 0
   },
@@ -23,7 +23,6 @@
       "https://i.zhangqingdong.cn/blog/mysql-query-optimization-explain/",
       "https://i.zhangqingdong.cn/blog/threadlocal-memory-leak-prevention/",
       "https://i.zhangqingdong.cn/blog/unlocking-ai-hidden-capabilities/",
-      "https://i.zhangqingdong.cn/projects/chinaneighbor/",
       "https://i.zhangqingdong.cn/web3/",
       "https://i.zhangqingdong.cn/web3/phase/1/",
       "https://i.zhangqingdong.cn/web3/phase/2/",
@@ -63,6 +62,7 @@
       "https://i.zhangqingdong.cn/blog/volatile-memory-visibility/",
       "https://i.zhangqingdong.cn/blog/workplace-sop-overview/",
       "https://i.zhangqingdong.cn/projects/",
+      "https://i.zhangqingdong.cn/projects/chinaneighbor/",
       "https://i.zhangqingdong.cn/web3/roadmap/"
     ],
     "discovered_not_indexed": [
@@ -110,33 +110,26 @@
     "unknown_to_google": []
   },
   "comparable_urls_vs_baseline": 89,
-  "delta_vs_2026_11_11": {
+  "delta_vs_2026_11_12": {
     "newly_indexed": [],
     "dropped_from_index": [
-      "https://i.zhangqingdong.cn/blog/",
-      "https://i.zhangqingdong.cn/blog/volatile-memory-visibility/"
+      "https://i.zhangqingdong.cn/projects/chinaneighbor/"
     ],
     "state_improvements": [],
     "state_regressions": [
       {
-        "url": "https://i.zhangqingdong.cn/blog/",
-        "from": "indexed",
-        "to": "crawled_not_indexed"
-      },
-      {
-        "url": "https://i.zhangqingdong.cn/blog/volatile-memory-visibility/",
+        "url": "https://i.zhangqingdong.cn/projects/chinaneighbor/",
         "from": "indexed",
         "to": "crawled_not_indexed"
       }
     ],
-    "note": "净 -2 至 18：/blog/ 博客列表页（导航级枢纽，9-30 收录保持 6 周）与 volatile-memory-visibility（压线样本页）双双索引侧掉出——掉出覆盖全部页面类型，整站权重低于复检线已无反例"
+    "note": "净 -1 至 17：projects/chinaneighbor 掉出（最稳板块成员失守，安全板块概念失效）；/blog/ 与 volatile 掉出第 2 天未回摆；cloudflare-pages 48h 自愈窗口过期进入干预名单"
   },
   "fixes_applied": [],
   "notes": [
-    "双重掉出（均为索引侧重评，last_crawled 未变被撤）：① /blog/ 博客列表页（9-30 收录保持 6 周）——首个导航级枢纽页掉出；② volatile-memory-visibility（10-17 收录、压线页样本、Breadcrumbs）——长期持有的核心样本页也失守。收录 20→18。",
-    "掉出页增至 9 个：/blog/、volatile、cloudflare-pages、roadmap、workplace-sop、digital-tools、team-perf、about、（5w2h 早于本轮统计）。掉出覆盖了全部页面类型：导航列表页、样本长文、常青教程、方法论、作者页、枢纽页——整站权重低于复检线的结论已无反例。",
-    "cloudflare-pages 掉出第 2 天未回摆（48h 自愈窗口明天到期，若未回摆正式进干预名单）。",
-    "17 个首轮 unknown 分 4 轮重试全部澄清；重试清单自动生成 + 覆盖完整性断言通过（17/17）。",
-    "phase 系列（phase/4 11-03 重爬）、report、unlocking-ai、chinaneighbor、web3/ 全部保持收录——web3 专栏与项目页是当前最稳的板块。"
+    "projects/chinaneighbor 掉出（索引侧重评，last_crawled 仍 10-31）——第 9 个掉出页，且是「多次重爬全过的最稳板块」成员，最后的安全板块概念正式失效。项目页此前被认为是最优质内容（有截图、有 repo、有真实产品），仍被撤。",
+    "/blog/（11-12 掉出）与 volatile（11-12 掉出）今日均未回摆，掉出第 2 天；cloudflare-pages 掉出第 3 天，48h 自愈窗口已过期，正式进入「需干预」名单。9 个掉出页累计恢复 2/9。",
+    "当前 17 存量构成：web3 专栏 8 页（phase 1-5 + report + web3/）+ 4 篇技术文（effective-meeting/threadlocal/flash-loans/kafka）+ 3 方法论（constraint/dao-gov/query-opt）+ 首页 + cache-consistency + unlocking-ai。",
+    "15 个首轮 unknown 分 5 轮重试全部澄清（solidity 磨到第 6 轮）；重试清单自动生成 + 覆盖完整性断言通过（15/15）。"
   ]
 }
