@@ -1,0 +1,473 @@
+{
+ "date": "2026-11-27",
+ "property": "sc-domain:i.zhangqingdong.cn",
+ "source": "live sitemap-0.xml (89 URLs) via GSC URL Inspection API, full scan",
+ "total": 89,
+ "indexed_count": 17,
+ "not_indexed_count": 72,
+ "state_counts": {
+  "indexed": 17,
+  "crawled_not_indexed": 32,
+  "discovered_not_indexed": 40,
+  "unknown_to_google": 0
+ },
+ "states": {
+  "https://i.zhangqingdong.cn/": {
+   "state": "indexed",
+   "last_crawled": "2026-11-03",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/about/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-11-08",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-09-30",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/account-model-vs-utxo/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/agile-project-management/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/arraylist-source-analysis-optimization/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-08-14",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/bitcoin-network-in-practice/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/bitcoin-whitepaper-deep-dive/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/cache-consistency-strategies/": {
+   "state": "indexed",
+   "last_crawled": "2026-11-03",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/cloudflare-pages-deployment-guide-zh/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-10-13",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/concurrenthashmap-concurrent-mechanism/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/constraint-based-management/": {
+   "state": "indexed",
+   "last_crawled": "2026-10-18",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/creators-alchemy-system/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/dao-case-studies/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/dao-governance-voting/": {
+   "state": "indexed",
+   "last_crawled": "2026-09-17",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/defi-aggregators-yield/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/defi-lending-protocols/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/deploy-to-testnet/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/digital-tools-integration/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-10-31",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/distributed-transaction-patterns/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-11-03",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/effective-meeting-management/": {
+   "state": "indexed",
+   "last_crawled": "2026-11-04",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/elasticsearch-distributed-search/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-10-13",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/ethereum-gas-fees/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/ethereum-layer2-rollups/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/evm-deep-dive/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/evolution-heartbeat-system/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/first-full-dapp/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/flash-loans-arbitrage/": {
+   "state": "indexed",
+   "last_crawled": "2026-11-02",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/gc-algorithms-tuning-practice/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/getting-started-with-astro/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-07-23",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/github-arsenal-skills/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/hardhat-local-env/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/hashmap-source-analysis-optimization/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/jmm-memory-model-deep-dive/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-06-13",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/jvm-memory-structure-analysis/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/kafka-high-throughput-architecture/": {
+   "state": "indexed",
+   "last_crawled": "2026-11-06",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/linkedlist-source-analysis/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/microservices-design-patterns/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/multisig-permission-management/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/mysql-btree-index-principle/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-11-01",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/mysql-innodb-lock-mechanism/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-08-22",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/mysql-master-slave-replication/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-05-06",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/mysql-mvcc-mechanism/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-10-13",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/mysql-partitioning-sharding/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/mysql-performance-monitoring/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/mysql-query-optimization-explain/": {
+   "state": "indexed",
+   "last_crawled": "2026-10-17",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/mysql-transaction-isolation-levels/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-10-13",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/okr-goal-management/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/pdca-continuous-improvement/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-08-24",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/pdca-knowledge-management/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/performance-optimization-practices/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-10-25",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/pow-consensus/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/problem-solving-5w2h/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-11-08",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/pyramid-principle-communication/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/rabbitmq-message-reliability/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-10-30",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/redis-cache-design-patterns/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-10-15",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/redis-cluster-high-availability/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-10-25",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/redis-data-structures-memory-optimization/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/redis-persistence-rdb-aof/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-09-04",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/service-mesh-istio-analysis/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-09-22",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/smart-contracts-explained/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/solidity-basics-notes/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/spring-singleton-thread-safety/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/stablecoins-explained/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/star-behavioral-interview/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/swot-strategic-analysis/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-08-24",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/synchronized-deep-dive/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-10-14",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/team-performance-management/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-11-06",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/threadlocal-memory-leak-prevention/": {
+   "state": "indexed",
+   "last_crawled": "2026-11-04",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/threadpool-principles-best-practices/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-11-06",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/time-management-prioritization/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-08-30",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/tokenomics-design/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/uniswap-amm-explained/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/unlocking-ai-hidden-capabilities/": {
+   "state": "indexed",
+   "last_crawled": "2026-11-03",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/utxo-model-deep-dive/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/volatile-memory-visibility/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-10-17",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/wallets-and-account-abstraction/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/blog/workplace-sop-overview/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-10-08",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/projects/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-09-09",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/projects/chinaneighbor/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-10-31",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/projects/modern-blog-template/": {
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/web3/": {
+   "state": "indexed",
+   "last_crawled": "2026-11-03",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/web3/phase/1/": {
+   "state": "indexed",
+   "last_crawled": "2026-10-27",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/web3/phase/2/": {
+   "state": "indexed",
+   "last_crawled": "2026-10-31",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/web3/phase/3/": {
+   "state": "indexed",
+   "last_crawled": "2026-11-02",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/web3/phase/4/": {
+   "state": "indexed",
+   "last_crawled": "2026-11-03",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/web3/phase/5/": {
+   "state": "indexed",
+   "last_crawled": "2026-10-30",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/web3/report/": {
+   "state": "indexed",
+   "last_crawled": "2026-11-18",
+   "rich_results": null
+  },
+  "https://i.zhangqingdong.cn/web3/roadmap/": {
+   "state": "crawled_not_indexed",
+   "last_crawled": "2026-09-25",
+   "rich_results": null
+  }
+ },
+ "comparable_urls_vs_baseline": 89,
+ "delta_vs_2026_11_26": {
+  "indexed": 0,
+  "crawled_not_indexed": 0,
+  "discovered_not_indexed": 0,
+  "unknown_to_google": 0,
+  "dropped_out": [],
+  "newly_indexed": [],
+  "note": "四桶逐 URL 一致，完全持平"
+ },
+ "fixes_applied": [],
+ "notes": "第 65 轮：连续第 3 天完全持平 17/89 且零掉出——平台期持续。7 个首轮 unknown 分 3 轮重试全部澄清（pyramid 磨到第 3 轮）；重试清单自动生成 + 覆盖完整性断言通过（7/7）。9 个掉出页全部未回摆（/blog/ 与 volatile 第 14 天、cloudflare-pages 第 15 天、chinaneighbor 第 13 天、roadmap 第 28 天）。"
+}
