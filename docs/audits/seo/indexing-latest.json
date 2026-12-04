@@ -1,5 +1,5 @@
 {
- "date": "2026-12-03",
+ "date": "2026-12-05",
  "property": "sc-domain:i.zhangqingdong.cn",
  "source": "live sitemap-0.xml (89 URLs) via GSC URL Inspection API, full scan",
  "total": 89,
@@ -459,15 +459,15 @@
   }
  },
  "comparable_urls_vs_baseline": 89,
- "delta_vs_2026_12_02": {
+ "delta_vs_2026_12_03": {
   "indexed": 0,
   "crawled_not_indexed": 0,
   "discovered_not_indexed": 0,
   "unknown_to_google": 0,
   "dropped_out": [],
   "newly_indexed": [],
-  "note": "四桶逐 URL 一致，完全持平；dao-governance-voting 12-02 获重爬并保持收录"
+  "note": "跨 2 天（12-04 未运行）四桶逐 URL 一致，完全持平"
  },
  "fixes_applied": [],
- "notes": "第 71 轮：连续第 9 天完全持平 17/89 且零掉出——平台期持续。12 个首轮 unknown 分 4 轮重试全部澄清（jvm、utxo 磨到第 4 轮）；重试清单自动生成 + 覆盖完整性断言通过（12/12）。批次 5 首调超时 1 次，重试成功。关键信号：dao-governance-voting 12-02 获重爬（上次 09-17）并保持收录——平台期内重爬零星恢复的又一例，但仍仅限存量收录页。9 个掉出页全部未回摆（/blog/ 与 volatile 第 20 天、cloudflare-pages 第 21 天、chinaneighbor 第 19 天、roadmap 第 34 天）。"
+ "notes": "第 72 轮（跨 2 天，12-04 未运行）：17/89 完全持平且零掉出——平台期持续（17 连续第 23 天）。9 个首轮 unknown 分 2 轮重试全部澄清（concurrenthashmap 连续 2 天首轮 unknown）；重试清单自动生成 + 覆盖完整性断言通过（9/9）。dao-governance-voting 12-02 重爬保持收录。9 个掉出页全部未回摆（/blog/ 与 volatile 第 22 天、cloudflare-pages 第 23 天、chinaneighbor 第 21 天、roadmap 第 36 天）。"
 }
