@@ -1,5 +1,5 @@
 {
- "date": "2026-12-05",
+ "date": "2026-12-15",
  "property": "sc-domain:i.zhangqingdong.cn",
  "source": "live sitemap-0.xml (89 URLs) via GSC URL Inspection API, full scan",
  "total": 89,
@@ -7,8 +7,8 @@
  "not_indexed_count": 72,
  "state_counts": {
   "indexed": 17,
-  "crawled_not_indexed": 32,
-  "discovered_not_indexed": 40,
+  "crawled_not_indexed": 31,
+  "discovered_not_indexed": 41,
   "unknown_to_google": 0
  },
  "states": {
@@ -69,7 +69,7 @@
   },
   "https://i.zhangqingdong.cn/blog/constraint-based-management/": {
    "state": "indexed",
-   "last_crawled": "2026-10-18",
+   "last_crawled": "2026-12-09",
    "rich_results": null
   },
   "https://i.zhangqingdong.cn/blog/creators-alchemy-system/": {
@@ -178,8 +178,8 @@
    "rich_results": null
   },
   "https://i.zhangqingdong.cn/blog/jmm-memory-model-deep-dive/": {
-   "state": "crawled_not_indexed",
-   "last_crawled": "2026-06-13",
+   "state": "discovered_not_indexed",
+   "last_crawled": "Never",
    "rich_results": null
   },
   "https://i.zhangqingdong.cn/blog/jvm-memory-structure-analysis/": {
@@ -459,15 +459,22 @@
   }
  },
  "comparable_urls_vs_baseline": 89,
- "delta_vs_2026_12_03": {
+ "delta_vs_2026_12_05": {
   "indexed": 0,
-  "crawled_not_indexed": 0,
-  "discovered_not_indexed": 0,
+  "crawled_not_indexed": -1,
+  "discovered_not_indexed": 1,
   "unknown_to_google": 0,
   "dropped_out": [],
   "newly_indexed": [],
-  "note": "跨 2 天（12-04 未运行）四桶逐 URL 一致，完全持平"
+  "bucket_moves": {
+   "https://i.zhangqingdong.cn/blog/jmm-memory-model-deep-dive/": "crawled_not_indexed -> discovered_not_indexed（GSC 数据后端丢弃了 06-13 的抓取记录，last_crawled 重置为 Never；非站点内容变化）"
+  },
+  "note": "跨 10 天（12-06~12-14 未运行）唯一桶变动为 GSC 侧数据现象"
  },
  "fixes_applied": [],
- "notes": "第 72 轮（跨 2 天，12-04 未运行）：17/89 完全持平且零掉出——平台期持续（17 连续第 23 天）。9 个首轮 unknown 分 2 轮重试全部澄清（concurrenthashmap 连续 2 天首轮 unknown）；重试清单自动生成 + 覆盖完整性断言通过（9/9）。dao-governance-voting 12-02 重爬保持收录。9 个掉出页全部未回摆（/blog/ 与 volatile 第 22 天、cloudflare-pages 第 23 天、chinaneighbor 第 21 天、roadmap 第 36 天）。"
+ "scan_status": {
+  "interrupted": false,
+  "note": "14 个首轮 unknown 全部重试澄清（gc 磨到第 6 轮、okr 漏重试被覆盖断言拦截后补扫并于第 2 轮澄清）"
+ },
+ "notes": "第 73 轮（跨 10 天，12-06~12-14 未运行）：17/89 收录持平零掉出——平台期持续（约连续第 33 天）。14 个首轮 unknown 全部澄清（gc-algorithms 磨到第 6 轮；okr 漏重试被覆盖断言拦截后补扫澄清）。唯一桶变动：jmm crawled→discovered（GSC 后端丢抓取记录）。重爬信号恢复：constraint-based-management 12-09 获重爬保持收录（继 dao-gov 12-02 后第 4 例）。9 个掉出页全部未回摆（/blog/ 与 volatile 第 32 天、cloudflare-pages 第 33 天、chinaneighbor 第 31 天、roadmap 第 46 天）。"
 }
