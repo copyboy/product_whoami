@@ -63,8 +63,13 @@ export function buildRouteContext(input: RouteContextInput): RouteContext {
 }
 
 export function resolveRoutePath(url: string, ctx: RouteContext): boolean {
-  if (ctx.literalRoutes.has(url)) return true;
-  if (ctx.staticFiles.has(url)) return true;
+  // 站点用 Astro 默认 trailingSlash: 'ignore'：/about 与 /about/ 都能访问。
+  // 归一掉尾斜杠后再匹配，避免多写一个 / 被误报死链。
+  const normalized = url.length > 1 ? url.replace(/\/+$/, '') : url;
+  if (ctx.literalRoutes.has(normalized)) return true;
+  if (ctx.staticFiles.has(normalized)) return true;
+  url = normalized;
+  if (url === '/') return true;
 
   if (url.startsWith('/blog/')) {
     const rest = url.slice('/blog/'.length);

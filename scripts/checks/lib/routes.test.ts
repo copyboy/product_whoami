@@ -73,4 +73,14 @@ describe('resolveRoutePath', () => {
     expect(resolveRoutePath('/web3/phase/3', ctx)).toBe(true);
     expect(resolveRoutePath('/web3/phase/9', ctx)).toBe(false);
   });
+
+  it('尾斜杠归一（站点 trailingSlash: ignore，/about 与 /about/ 都可访问）', () => {
+    expect(resolveRoutePath('/about/', ctx)).toBe(true);
+    expect(resolveRoutePath('/web3/report/', ctx)).toBe(true);
+    expect(resolveRoutePath('/blog/a-post/', ctx)).toBe(true);
+    expect(resolveRoutePath('/projects/chinaneighbor/', ctx)).toBe(true);
+    expect(resolveRoutePath('/web3/phase/3/', ctx)).toBe(true);
+    expect(resolveRoutePath('/blog/', ctx)).toBe(false);
+    expect(resolveRoutePath('/no-such/', ctx)).toBe(false);
+  });
 });

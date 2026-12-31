@@ -48,6 +48,19 @@ describe('checkSitemapReconciliation', () => {
       'x/y/index.html'
     ]);
   });
+
+  it('薄页（tags/categories/search/web3/concept/博客分页）不参与 sitemap 对账', () => {
+    const files = [
+      'index.html',
+      'tags/foo/index.html',
+      'categories/bar/index.html',
+      'search/index.html',
+      'web3/concept/baz/index.html',
+      'blog/2/index.html'
+    ];
+    const xml = '<urlset><url><loc>https://s/</loc></url></urlset>';
+    expect(checkSitemapReconciliation([xml], files)).toEqual([]);
+  });
 });
 
 describe('checkSearchIndexCoverage', () => {

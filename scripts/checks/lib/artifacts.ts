@@ -1,4 +1,5 @@
 import type { Finding } from './types.ts';
+import { isSitemapExcluded } from '../../../src/utils/sitemap.ts';
 
 export function countSitemapUrls(sitemapXml: string): number {
   return (sitemapXml.match(/<loc>/g) ?? []).length;
@@ -8,19 +9,26 @@ export function builtPagePaths(distFiles: string[]): string[] {
   return distFiles.filter((file) => file.endsWith('/index.html') || file === 'index.html');
 }
 
+export function sitemapEligiblePages(distFiles: string[]): number {
+  return builtPagePaths(distFiles).filter((file) => {
+    const pathname = file === 'index.html' ? '/' : '/' + file.replace(/index\.html$/, '');
+    return !isSitemapExcluded(pathname);
+  }).length;
+}
+
 export function checkSitemapReconciliation(
   sitemapXmls: string[],
   distFiles: string[]
 ): Finding[] {
   const locCount = sitemapXmls.reduce((sum, xml) => sum + countSitemapUrls(xml), 0);
-  const pageCount = builtPagePaths(distFiles).length;
+  const pageCount = sitemapEligiblePages(distFiles);
   if (locCount !== pageCount) {
     return [
       {
         file: 'dist/sitemap-*.xml',
         line: 1,
         rule: 'artifacts/sitemap-count-mismatch',
-        message: `sitemap URL 数（${locCount}）与构建页面数（${pageCount}）不一致`
+        message: `sitemap URL 数（${locCount}）与应进 sitemap 的页面数（${pageCount}）不一致`
       }
     ];
   }
