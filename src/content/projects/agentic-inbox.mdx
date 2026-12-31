@@ -1,0 +1,32 @@
+---
+title: "Agentic Inbox"
+description: "整个跑在自己 Cloudflare 账号上的自托管 AI 邮箱客户端：Email Routing 收信、每个邮箱一个 Durable Object、附件落 R2，AI agent 读邮件、搜会话、起草回复。"
+pubDate: 2026-10-08
+repoUrl: "https://github.com/cloudflare/agentic-inbox"
+tags: ["Cloudflare Workers", "Durable Objects", "AI Agent", "Email", "自托管"]
+featured: false
+---
+
+# Agentic Inbox
+
+Agentic Inbox 是一个自托管的 AI 邮箱客户端——发信、收信、管信，全部跑在自己的 Cloudflare 账号里，没有任何第三方邮件服务经手。基于 Cloudflare 开源的 [agentic-inbox](https://github.com/cloudflare/agentic-inbox) 项目自托管并二次开发。
+
+## 架构
+
+这套架构几乎把 Cloudflare 的邮件与有状态组件串了一遍：
+
+- **收信**：Cloudflare Email Routing 把发到自有域名的邮件直接路由进 Worker
+- **邮箱隔离**：每个邮箱一个 Durable Object，自带 SQLite 存储——邮箱之间天然隔离
+- **附件**：落 R2 对象存储
+- **AI Agent**：基于 Cloudflare Agents SDK + Workers AI，能读收件箱、搜会话、起草回复
+
+## 为什么做它
+
+两个动机：
+
+1. **生产力**：让 AI agent 成为邮箱的第一公民——它读得懂邮件上下文，能在你打开之前把回复草稿备好。
+2. **学习标本**：它是我研究 Durable Objects、Agents SDK 和 Email Routing 这套「有状态 Workers」技术栈的活标本。这套栈在其他项目里反复用到（拜拜虫的邮件接入、工具站的通知服务），把它吃透是一次投入多次复用。
+
+## 当前状态
+
+自用中，按自己的工作流持续二次开发。相关思考会记录在 [Build Log](/blog/building-now-2026-10) 系列里。

@@ -1,0 +1,401 @@
+---
+import { getCollection } from 'astro:content';
+import ThreeColumnLayout from '@layouts/ThreeColumnLayout.astro';
+
+interface TopicSource {
+  name: string;
+  author: string;
+  url: string;
+  lang: 'EN' | '中文';
+  freq: string;
+  desc: string;
+}
+
+interface SourceGroup {
+  id: string;
+  title: string;
+  mono: string;
+  sources: TopicSource[];
+}
+
+// 精选信源：2026-09-09 逐一手动核验（域名、活跃度、定位），勿无校对增删
+const sourceGroups: SourceGroup[] = [
+  {
+    id: 'practitioners',
+    title: '实践者一线',
+    mono: '//practitioners',
+    sources: [
+      {
+        name: 'One Useful Thing',
+        author: 'Ethan Mollick（沃顿商学院）',
+        url: 'https://www.oneusefulthing.org/',
+        lang: 'EN',
+        freq: '周刊',
+        desc: '人机协作领域最有影响力的学者型作者，《Co-Intelligence》作者，47 万订阅；从人与 AI 的分工到 agent 何时该问人，持续输出一手研究。',
+      },
+      {
+        name: "Simon Willison's Weblog",
+        author: 'Simon Willison（llm / Datasette 作者）',
+        url: 'https://www.simonwillison.net/',
+        lang: 'EN',
+        freq: '日更',
+        desc: 'LLM 与 coding agent 的一线实践者日记，几乎每天更新：模型发布、agent 翻车现场、prompt 注入与安全，全部亲测。',
+      },
+      {
+        name: 'AI as Normal Technology',
+        author: 'Sayash Kapoor & Arvind Narayanan（普林斯顿）',
+        url: 'https://www.normaltech.ai/',
+        lang: 'EN',
+        freq: '周刊',
+        desc: '前身「AI Snake Oil」，8 万+订阅；主张把 AI 当「正常技术」冷静分析，不吹不黑地谈能力边界、政策与社会影响。',
+      },
+    ],
+  },
+  {
+    id: 'engineering',
+    title: '工程与开源',
+    mono: '//engineering',
+    sources: [
+      {
+        name: 'Anthropic Engineering',
+        author: 'Anthropic 工程团队',
+        url: 'https://www.anthropic.com/engineering',
+        lang: 'EN',
+        freq: '月更',
+        desc: 'Claude 团队的一手工程笔记：agent 设计、上下文工程、evals、事故复盘——《Building Effective Agents》是这个领域的工程基准文献。',
+      },
+      {
+        name: 'Cognition Blog',
+        author: 'Cognition（Devin 制造商）',
+        url: 'https://cognition.com/blog',
+        lang: 'EN',
+        freq: '月更',
+        desc: 'AI 软件工程一线的反对派：《Don\'t Build Multi-Agents》及其一年后的自我修正——敢公开推翻自己结论的团队，工程判断力成色十足。',
+      },
+    ],
+  },
+  {
+    id: 'newsletters',
+    title: '行业脉搏',
+    mono: '//newsletters',
+    sources: [
+      {
+        name: 'Import AI',
+        author: 'Jack Clark（Anthropic 联合创始人）',
+        url: 'https://jack-clark.net/',
+        lang: 'EN',
+        freq: '周刊',
+        desc: 'AI 研究周报：论文精读、安全与政策、行业动态，每期以科幻小栏目 Tech Tales 收尾；前沿实验室视角的第一手观察。',
+      },
+      {
+        name: 'The Batch',
+        author: 'Andrew Ng / DeepLearning.AI',
+        url: 'https://www.deeplearning.ai/the-batch/',
+        lang: 'EN',
+        freq: '周刊',
+        desc: '吴恩达团队的 AI 周刊：研究、商业、硬件、职业发展全覆盖，每期附吴恩达亲笔信，适合建立全局视野。',
+      },
+      {
+        name: 'Latent Space',
+        author: 'swyx & Alessio',
+        url: 'https://www.latent.space/',
+        lang: 'EN',
+        freq: '周刊',
+        desc: '「AI 工程师」通讯 + 顶级技术播客，20 万订阅；agent、模型、基建的深度访谈，嘉宾来自各大前沿实验室。',
+      },
+    ],
+  },
+  {
+    id: 'research',
+    title: '研究与框架',
+    mono: '//research',
+    sources: [
+      {
+        name: 'Stanford HAI',
+        author: '斯坦福以人为本 AI 研究院（李飞飞等）',
+        url: 'https://hai.stanford.edu/',
+        lang: 'EN',
+        freq: '年度报告',
+        desc: '人本 AI 的学术旗舰；年度《AI Index Report》是全球 AI 发展轨迹最完整的数据化记录，另有 AI 词典等工具。',
+      },
+      {
+        name: 'Google PAIR',
+        author: 'People + AI Research 团队',
+        url: 'https://pair.withgoogle.com/',
+        lang: 'EN',
+        freq: '持续更新',
+        desc: 'Google 的人本 AI 研究团队；《People + AI Guidebook》是 AI 产品设计者必读，交互式 AI Explorables 适合入门科普。',
+      },
+      {
+        name: 'Human-AI Interaction Guidelines',
+        author: 'Microsoft Research',
+        url: 'https://www.microsoft.com/en-us/research/project/guidelines-for-human-ai-interaction/',
+        lang: 'EN',
+        freq: '经典准则',
+        desc: '18 条人机交互设计准则（CHI 2019），覆盖 AI 产品从初次使用、日常交互、出错处理到长期演进的完整生命周期。',
+      },
+      {
+        name: 'HBR: AI & Machine Learning',
+        author: 'Harvard Business Review',
+        url: 'https://hbr.org/topic/subject/ai-and-machine-learning',
+        lang: 'EN',
+        freq: '持续更新',
+        desc: '哈佛商业评论的 AI 主题库，2100+ 篇；管理与战略视角——AI 如何重塑领导力、团队协作与组织形态。',
+      },
+    ],
+  },
+  {
+    id: 'chinese',
+    title: '中文世界',
+    mono: '//chinese-sources',
+    sources: [
+      {
+        name: '科技爱好者周刊',
+        author: '阮一峰',
+        url: 'https://www.ruanyifeng.com/blog/',
+        lang: '中文',
+        freq: '每周五',
+        desc: '开发者视角的科技周报，每周五更新；AI 工具与人机协作实践占比越来越高，是中文圈最好的趋势雷达之一。',
+      },
+      {
+        name: '量子位',
+        author: 'QbitAI',
+        url: 'https://www.qbitai.com/',
+        lang: '中文',
+        freq: '日更',
+        desc: '日更的中文 AI 垂直媒体：大模型、具身智能、行业融资，快讯与深度报道兼顾。',
+      },
+      {
+        name: '机器之心',
+        author: 'Synced',
+        url: 'https://www.jiqizhixin.com/',
+        lang: '中文',
+        freq: '日更',
+        desc: '国内老牌 AI 专业媒体：论文解读、技术趋势与产业报道，偏专业深度。',
+      },
+    ],
+  },
+];
+
+// 本站原创内容：发文时 category 或 tag 加 human-ai-collaboration 即会自动出现在这里
+const topicSlug = 'human-ai-collaboration';
+
+const allPosts = await getCollection('blog', ({ data }) => {
+  return import.meta.env.PROD ? !data.draft : true;
+});
+
+const topicPosts = allPosts
+  .filter(post => {
+    const categories = post.data.categories?.map(c => c.toLowerCase()) || [];
+    const tags = post.data.tags?.map(t => t.toLowerCase()) || [];
+    return categories.includes(topicSlug) || tags.includes(topicSlug);
+  })
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+
+const issues = [
+  {
+    title: '中断点设计',
+    body: 'AI 不该一路狂奔：花钱、对外联系、专业判断、以及「有趣的决策」——什么时候必须停下来问人？问题已经从「人怎么用好 AI」反转为「AI 什么时候该问人」。',
+    ref: 'One Useful Thing, 2026-08',
+  },
+  {
+    title: '验证权',
+    body: '干活的 agent 总是自己宣布「做完了」。「看起来完成」和「真的完成」之间，隔着一个独立的验收者——审核者永远不能是作者。',
+    ref: '社区共识，HN 2026',
+  },
+  {
+    title: '锯齿状边界',
+    body: '协作收益只在 AI 能力边界之内，边界之外用 AI 反而更差——所以边界探测必须工程化：每个环节的输出都要有独立的质检闸门。',
+    ref: '哈佛 / BCG 联合实验',
+  },
+  {
+    title: '记忆与上下文',
+    body: '会话结束即失忆的 AI 当不了长期同事。持久记忆、上下文工程、跨会话任务状态——这是协作系统能否产生「复利」的分水岭。',
+    ref: 'Anthropic 工程笔记, 2025-09',
+  },
+];
+
+const sourceCount = sourceGroups.reduce((n, g) => n + g.sources.length, 0);
+---
+
+<ThreeColumnLayout
+  title="人机协作 Human × AI | Gerrad's Digital Garden"
+  description="人机协作（Human-AI Collaboration）话题页：聚焦 AI 协作的系统工程化——中断点设计、验证权、记忆与上下文、质量流水线。精选一手信源与本站原创实践复盘。"
+>
+  <div class="space-y-12">
+    <!-- Hero -->
+    <header class="relative rounded-lg overflow-hidden">
+      <div class="absolute inset-0 bg-[#0d1117]">
+        <svg class="absolute inset-0 w-full h-full opacity-20" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="hai-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#30363d" stroke-width="0.5"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#hai-grid)" />
+        </svg>
+        <div class="absolute inset-0 bg-gradient-to-br from-[#0d1117] via-[#161b22] to-[#0d1117]"></div>
+        <!-- 人类（暖）与机器（冷）两个信号点 -->
+        <div class="absolute top-6 left-6 w-2 h-2 rounded-full bg-[#f0883e] opacity-70 animate-pulse"></div>
+        <div class="absolute top-10 right-12 w-2 h-2 rounded-full bg-[#a371f7] opacity-60 animate-pulse"></div>
+        <div class="absolute bottom-8 left-1/3 w-1 h-1 rounded-full bg-[#a371f7] opacity-30"></div>
+        <div class="absolute top-1/3 right-1/4 w-2 h-2 rounded-full border border-[#f0883e] opacity-20"></div>
+      </div>
+
+      <div class="relative p-8 pl-12">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="font-mono text-xs text-[#7ee787]">//</span>
+          <span class="font-mono text-xs text-[#8b949e]">topics/human-ai-collaboration</span>
+        </div>
+
+        <h1 class="text-4xl font-bold text-white mb-3 tracking-tight">
+          人机协作
+          <span class="text-[#a371f7]">_</span>
+        </h1>
+
+        <p class="font-mono text-sm text-[#8b949e] mb-6 max-w-xl leading-relaxed">
+          human_intent <span class="text-[#7ee787]">→</span> ai_execution <span class="text-[#7ee787]">→</span> human_judgment
+        </p>
+
+        <p class="text-[#c9d1d9] mb-6 max-w-xl text-sm leading-relaxed">
+          不聊「人与 AI 如何相处」的宏大叙事，专注一件事：把人机协作做成可验证的工程系统——中断点、验证、记忆、质量流水线。先从全网最值得读的信源开始，本站原创内容陆续更新。
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <a
+            href="#sources"
+            class="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-md bg-[#8957e5] hover:bg-[#a371f7] text-white transition-colors font-medium"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.247m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.247" />
+            </svg>
+            精选信源（{sourceCount}）
+          </a>
+          <a
+            href="#issues"
+            class="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-md border border-[#30363d] hover:border-[#8b949e] hover:bg-[#161b22] text-[#c9d1d9] transition-colors"
+          >
+            核心议题
+          </a>
+          <span class="inline-flex items-center gap-1.5 text-xs font-mono text-[#7ee787] border border-[#238636]/40 rounded-full px-3 py-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#7ee787] animate-pulse"></span>
+            栏目已启动 · 原创筹备中
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 核心议题 -->
+    <section id="issues">
+      <div class="flex items-baseline gap-3 mb-5">
+        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">这个话题在讨论什么</h2>
+        <span class="font-mono text-xs text-slate-400 dark:text-slate-500">//core-questions</span>
+      </div>
+      <div class="grid md:grid-cols-2 gap-4">
+        {issues.map(issue => (
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 hover:border-violet-300 dark:hover:border-violet-700 transition-colors">
+            <h3 class="text-base font-semibold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-violet-500 dark:bg-violet-400"></span>
+              {issue.title}
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">{issue.body}</p>
+            <p class="font-mono text-xs text-slate-400 dark:text-slate-500">{issue.ref}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 精选信源 -->
+    <section id="sources">
+      <div class="flex items-baseline gap-3 mb-2">
+        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">精选信源</h2>
+        <span class="font-mono text-xs text-slate-400 dark:text-slate-500">//curated-{sourceCount}</span>
+      </div>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mb-8 max-w-2xl">
+        每一个都做过核验：域名有效、近期活跃、与人机协作主题直接相关。先读它们，再听我们说。
+      </p>
+
+      <div class="space-y-10">
+        {sourceGroups.map(group => (
+          <div>
+            <div class="flex items-baseline gap-3 mb-4">
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-white">{group.title}</h3>
+              <span class="font-mono text-xs text-violet-500 dark:text-violet-400">{group.mono}</span>
+            </div>
+            <div class="grid md:grid-cols-2 gap-4">
+              {group.sources.map(source => (
+                <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 hover:border-violet-300 dark:hover:border-violet-700 transition-colors flex flex-col">
+                  <div class="flex items-start justify-between gap-3 mb-1.5">
+                    <h4 class="text-base font-semibold text-slate-900 dark:text-white leading-snug">
+                      <a
+                        href={source.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
+                      >
+                        {source.name}
+                        <span class="text-slate-400 dark:text-slate-500 font-normal ml-0.5">↗</span>
+                      </a>
+                    </h4>
+                    <span class:list={[
+                      "text-xs rounded-full px-2 py-0.5 shrink-0 mt-0.5",
+                      source.lang === '中文'
+                        ? "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300"
+                        : "bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300"
+                    ]}>{source.lang}</span>
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">
+                    {source.author} · {source.freq}
+                  </p>
+                  <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{source.desc}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 本站内容 -->
+    <section id="local">
+      <div class="flex items-baseline gap-3 mb-5">
+        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">本站内容</h2>
+        <span class="font-mono text-xs text-slate-400 dark:text-slate-500">//originals</span>
+      </div>
+
+      {topicPosts.length > 0 ? (
+        <ul class="space-y-3">
+          {topicPosts.map(post => (
+            <li class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 hover:border-violet-300 dark:hover:border-violet-700 transition-colors">
+              <a href={`/blog/${post.slug}`} class="flex items-baseline justify-between gap-4 group">
+                <span class="text-base font-medium text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
+                  {post.data.title}
+                </span>
+                <time class="text-xs text-slate-400 dark:text-slate-500 shrink-0" datetime={post.data.pubDate.toISOString()}>
+                  {formatDate(post.data.pubDate)}
+                </time>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div class="border border-dashed border-slate-300 dark:border-slate-700 rounded-lg p-8 text-center">
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-1">原创内容筹备中。</p>
+          <p class="text-xs text-slate-400 dark:text-slate-500">
+            第一篇选题筹备中：《我让 AI 造了 600 多页网站，Google 只收录了首页》——收录危机的一手复盘，以及 AI 协作系统工程化的解题过程。发文时 category 或 tag 加 <code class="font-mono text-violet-500 dark:text-violet-400">human-ai-collaboration</code> 即会自动收录到这里。
+          </p>
+        </div>
+      )}
+    </section>
+
+    <!-- 收录说明 -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 pt-6 pb-2">
+      <p class="text-xs text-slate-400 dark:text-slate-500 leading-relaxed">
+        收录标准：持续更新（核验于 2026-09 仍活跃）、一手性（优先实践者与研究者本人）、与「AI 协作的系统工程化」主题直接相关。信源清单每季度复核一次，Last curated: 2026-09-09。
+      </p>
+    </footer>
+  </div>
+</ThreeColumnLayout>

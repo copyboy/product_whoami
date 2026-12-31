@@ -1,0 +1,133 @@
+---
+title: "我正在做的 13 个项目：产品、工具站与一门小生意"
+description: "Build Log 第 1 篇：盘点 2026 年 10 月手上同时在跑的 13 件事——ChinaNeighbor 生态与 Yitap、图片翻译 SaaS ImageTranslate、武汉拜拜虫环保的数字化中台、5 个 SEO 工具站（Roblox 工具、娱乐工具站重写、冥想计时器、斯里兰卡主题站、AI 模型能力目录）、3 个开发者自用件（Cloudflare AI 邮箱、四象限待办、本地编码 MCP 网关），以及本站的收录抢救战。"
+pubDate: 2026-10-08
+heroImage: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1200&h=630&fit=crop"
+tags: ["独立开发", "Build in Public", "产品", "SEO", "AI 协作"]
+categories: ["build-log"]
+subject: "Build Log"
+featured: true
+---
+
+## 为什么要写这篇
+
+这个站叫 product_whoami——「用产品回答我是谁」。但老实说，过去一年这里发的多半是学习笔记：Web3 二十篇、Java 并发与 MySQL 调优、一堆管理方法论。学习笔记证明的是「我在学」，证明不了「我在做」。
+
+Google 的 E-E-A-T 里，最难伪造的信号是 Experience——亲手做过一件事的人才写得出的细节：为什么选这条技术路线、哪个方案被否了、现在卡在哪。这类内容抄不走，也编不出来。
+
+所以从这篇开始，这个站固定一个新系列：**Build Log**。第一篇是全量盘点——把我手上正在跑的 13 件事一次摆出来，之后每两周挑一件写进展。全部第一手信息，做几分手写几分。
+
+## 全家福
+
+| # | 项目 | 一句话 | 状态 |
+|---|------|--------|------|
+| 1 | [ChinaNeighbor.com](https://chinaneighbor.com/) | 在华外国人生活指南，6 种语言 | 已上线 · 内容库持续更新中 |
+| 2 | [Yitap](/projects/yitap) | 一键直达微信/支付宝/美团内置翻译的启动器 | 未发布 · 开发中 |
+| 3 | [ImageTranslate](https://imagetranslate.app) | 图片翻译 SaaS：AI 翻译 + 在线精修 + API | 已上线 · 产品与 API |
+| 4 | [PestBye 拜拜虫环保](/projects/pestbye) | 武汉线下除虫生意 + 全套数字化中台 | 已上线 · 业务运营中，系统持续迭代 |
+| 5 | EggRadar | Roblox 游戏「Steal an Egg」的计时器与通知工具站 | 已上线 |
+| 6 | Yo Mama Randomizer | 把一个体验稀烂的老牌娱乐工具站整个重写 | 未发布 · 等正式域名 |
+| 7 | 免费冥想计时器 | 冥想计时器种子站，20+ 静态页 | 已上线 |
+| 8 | Wasa Bothal | 一个斯里兰卡词的主题权威站 | 已上线 · 内容持续建设 |
+| 9 | [TypeSafeAI Directory](https://typesafeai.app) | AI 模型公开能力的证据型目录站 | 已上线 |
+| 10 | [Agentic Inbox](/projects/agentic-inbox) | 整个跑在 Cloudflare 上的自托管 AI 邮箱 | 自用中 · 未对外发布 |
+| 11 | [QuadrantTodo](/projects/quadrant-todo) | 给自己写的 macOS 四象限待办 | 自用中 · 未对外发布 |
+| 12 | local-dev-bridge | 让 ChatGPT 协作本地编码代理的 MCP 网关 | 自用中 · 未对外发布，产品化规划中 |
+| 13 | 本站 i.zhangqingdong.cn | 数字花园本体 + 一场收录抢救战 | 已上线 · 收录 30/89，爬坡中 |
+
+下面按四条线展开。
+
+## 第一条线：做给真用户的产品
+
+### ChinaNeighbor.com：生态的起点
+
+[China Neighbor](https://chinaneighbor.com/) 是给在华外国人写的生活指南：手机支付怎么绑外卡、看病怎么选医院、24 小时住宿登记怎么办、第一周落地清单。英文、中文、俄语、法语、西班牙语、阿拉伯语六种语言，内容全部对着官方信源核过，跟着 2026 年的政策持续更新。
+
+它是整个产品矩阵的起点——后面会看到，Yitap 长在它的生态里。关于它的详细介绍在[项目页](/projects/chinaneighbor)，这里不重复。
+
+### Yitap：把老外找不到的翻译入口做成一键直达
+
+做 ChinaNeighbor 的过程中反复看到同一个抱怨：在华外国人一天要翻译几十次——菜单、路牌、聊天、外卖——而翻译功能明明就藏在手机里。支付宝 2024 年上线了支持 16 种语言的官方翻译引擎（文字、语音、拍照都行），但绝大多数用户根本不知道入口埋在哪。
+
+**Yitap 的答案是一个 one-tap 启动器**：一次点击直达微信、支付宝、美团里那些埋得很深的内置翻译。不重复造轮子，把已有的好轮子递到用户手边。它归在 ChinaNeighbor 生态下，和指南内容互相导流。目前还在开发中，尚未对外发布，进展会单独写。
+
+### ImageTranslate：最重的一个 SaaS
+
+[imagetranslate.app](https://imagetranslate.app) 是目前技术含量最高的一个：上传图片，AI 翻译图中的文字，然后在线精修编辑器里改到能用为止——机翻图片的可用率，取决于能不能改。支持批量任务和双语 OCR 导出，对外提供公共 REST API v1 和 CLI，方便把图片本地化接进别人自己的流水线。
+
+技术栈：Next.js 16（App Router + Turbopack）、React 19、Drizzle ORM、better-auth、Tailwind CSS v4。详见[项目页](/projects/imagetranslate)。
+
+## 第二条线：一门真实的小生意
+
+### 拜拜虫环保：给线下生意写一套系统
+
+这是唯一一条「先有生意、后有必要写代码」的线。拜拜虫环保（PestBye）是武汉的有害生物防治（PCO）公司——给家庭和企业除虫除害。我给自己的生意做了一整套数字化：
+
+- **线上营销获客**：[pestbye.cn](https://pestbye.cn) 营销站（Next.js 16 + React 19）
+- **线下实施履约**：从询价、上门到复访的全流程管理
+- **飞书业务中台**：把获客和履约接进飞书，一线师傅用表格和审批流就能协作
+- **PCO 知识规范**：行业知识库，药剂、规范、话术沉淀成可检索资产
+
+底座是一个自研后端：RBAC 权限、审计日志、API Keys、AI Studio、插件工作流和 agent 治理；入站邮件走 Cloudflare Email Worker 签名转发进系统。生态里还有个「卡包来了」小程序，做个人保单管理。
+
+写 SaaS 教程的人很多，**给自己的真生意写系统、然后看着一线师傅真的用起来**，是完全不同的学习曲线。这条线的复盘值得单独写好几篇。
+
+## 第三条线：SEO 工具站矩阵
+
+五个站共用一套打法：找一个具体到不能再具体的搜索需求，先用一个免费好用的工具满足它，再用内容页承接长尾问题，内链把权重导向工具页。区别只在选题。
+
+### EggRadar：Roblox 游戏的陪伴工具站
+
+Roblox 游戏 Steal an Egg 里有需要蹲点的玩法，玩家需要知道计时器什么时候转好。EggRadar 提供实时计时器和 Discord webhook 订阅通知。工程上有个自己很满意的决策：**站点是纯静态的，计时器全部在前端计算——后端挂了，工具照样能用**。Cloudflare Pages 托管，零构建，Worker 只负责订阅通知这一件事。
+
+### Yo Mama Randomizer：把老牌站整个重写一遍
+
+有个跑了多年的「yo mama jokes」视频生成站，体验稀烂：服务端拼视频要等、人机验证挡路、生成一次冷却两秒。我用纯浏览器方案把它重写了一遍：文本拼接引擎在本地跑，零点几秒出结果，无限连点，没有任何验证。再配上它完全没有的东西——多页内容、JSON-LD 结构化数据、sitemap、内链结构。这是一次很典型的「找到脆弱占位者，用工程能力碾过去」的案例，细节够写一篇复盘。目前还没对外发布，等正式域名定了再上线。
+
+### 免费冥想计时器：标准种子站
+
+[meditation-timer-online.site](https://meditation-timer-online.site) 是方法论意义上的「标准件」：先用小而准的工具占住一个词，再围绕它长内容。整个站点由一个纯 Python 标准库写的 build.py 生成，20 多页静态 HTML 加 sitemap，没有任何框架依赖；用户账户 API 用 Cloudflare Workers + better-auth + D1 做了一层薄栈。**构建脚本越无聊越好**——这个站的价值在词和内容，不在技术。
+
+### Wasa Bothal：一个斯里兰卡词的主题权威站
+
+围绕斯里兰卡搜索词「wasa bothal」做的 Topic Authority 站：词义、政策背景、官方信源、选购决策，延伸到 B2B 采购。这个站最有价值的是方法论：这个词的确切含义在本地证据里就有分歧（marketplace 把它用在多种可复用水瓶上），所以全站严格区分**「已证实的事实」和「解释与假设」**——词义不确定的地方就写不确定，不编一个确定答案出来。搜索增长和政策背景之间保持解释性关联，不下因果结论。站点已经上线，内容还在持续建设。
+
+### TypeSafeAI Directory：AI 模型能力目录
+
+[typesafeai.app](https://typesafeai.app) 给 TypeSafe AI 的 Jev 模型的公开能力做一个独立的、有证据支撑的目录——每条能力都有 Git 评审过的内容依据。静态导出的 Next.js 站由 Cloudflare Worker 托管，同一个 Worker 还接收社区投稿，进 D1 里排队等人工审核。它是「AI 生成内容 + 人工审核流水线」的一次完整实践。
+
+## 第四条线：开发者工具与自用件
+
+### Agentic Inbox：整个邮箱长在 Cloudflare 上
+
+基于 Cloudflare 开源的 agentic-inbox 自托管改造的 AI 邮箱客户端：收信走 Cloudflare Email Routing，**每个邮箱一个 Durable Object、自带 SQLite**，附件落 R2，AI agent 用 Agents SDK + Workers AI 读邮件、搜会话、起草回复。全部跑在自己的 Cloudflare 账号里，没有第三方邮件服务经手。除了当生产力工具用，它也是我研究 Durable Objects 和 Agents SDK 的活标本。
+
+### QuadrantTodo：给自己写的四象限待办
+
+市面上的待办应用对我都太重了。我只要一张艾森豪威尔矩阵：重要/紧急 2×2 看板，卡片拖进哪个象限就改哪个属性；加上三列流程视图、任务外链徽章（Jira、PR、文档）、删除后 5 秒内可撤销。Tauri 2 + React 的 macOS 应用，启动快到不像 Electron 那一挂的。纯自用件，但它每天都在跑——这大概是一个工具能拿到的最高评价。
+
+### local-dev-bridge：让 ChatGPT 协作我本地的编码代理
+
+一个 MCP 网关：让 ChatGPT 经由 Cloudflare Tunnel 和 Access 的鉴权通道，安全地协作我本地跑着的编码代理（ZCode）。它最初是纯自用工具，现在在做产品化规划——把「自己顺手」改造成「别人也能三分钟跑起来」。这个项目和本站的话题页[人机协作系统工程化](/topics/human-ai-collaboration)直接相关：多智能体协作里的安全边界和任务编排，是我在所有项目里反复撞上的问题。
+
+### 本站本身：一场收录抢救战
+
+第 13 件事是这个站自己。它曾经处于一个尴尬状态：六百多个页面，Google 只收录首页。过去一个月做的事：sitemap 瘦身（把 tag 聚合页这类薄页清出去，把抓取预算留给文章）、接入 Search Console API、写了一个**每天早上 9:30 自动扫描未收录页并生成日报**的自动化。到今天第 20 轮扫描：89 个核心页面收录 30 个，Web3 专栏 7 篇全部收录。爬坡还在继续，这场仗的完整复盘会是 Build Log 的重要一篇——毕竟你正在读的这篇文章，也是这场仗的一部分。
+
+## 这 13 件事的共同主线
+
+摆在一起看，四条线其实是一套方法：
+
+1. **人出方向、品味和验收，agent 出产能。** 每个项目里，我定「做什么、给谁用、什么算好」，执行层的编码、批量内容生产、测试脚本大量交给 AI agent，我验收。一个人加一队 agent，跑出过去一个小团队的并行度。
+2. **工具先行，内容长尾。** 工具站打法、ChinaNeighbor 的指南、imagetranslate 的 API 文档，全是同一个结构：一个能用的东西 + 一圈能被搜到的内容。
+3. **全部押注在同一个技术底座上。** Cloudflare Pages/Workers/D1/R2/Durable Objects + Next.js/Astro，五个站共用一套运维心智，边际成本递减。
+
+这三条正是我在话题页[Human × AI 协作](/topics/human-ai-collaboration)里讨论的命题——不是「AI 能不能帮我写代码」，而是**把 AI 协作本身工程化**：什么该自动化、什么必须人审、怎么设计审核流水线、怎么量化 agent 的产能。
+
+## 接下来的节奏
+
+- **每两周一篇 Build Log**，单项目进展或复盘。预定选题：本站收录抢救战复盘、Yo Mama 重写案例、imagetranslate 的 API 设计。
+- 项目页会陆续补齐，作为每个项目的「门面」；本文的总览表随状态更新。
+- 数据透明的原则：有真实数据时摆数据，没有时直说「没有」。
+
+如果你也在做类似的多线作战，欢迎交流：[gerrad.zhang@hotmail.com](mailto:gerrad.zhang@hotmail.com)。

@@ -187,6 +187,13 @@ declare module 'astro:content' {
   collection: "blog";
   data: InferEntrySchema<"blog">
 } & { render(): Render[".mdx"] };
+"building-now-2026-10.mdx": {
+	id: "building-now-2026-10.mdx";
+  slug: "building-now-2026-10";
+  body: string;
+  collection: "blog";
+  data: InferEntrySchema<"blog">
+} & { render(): Render[".mdx"] };
 "cache-consistency-strategies.mdx": {
 	id: "cache-consistency-strategies.mdx";
   slug: "cache-consistency-strategies";
@@ -679,6 +686,13 @@ declare module 'astro:content' {
 } & { render(): Render[".mdx"] };
 };
 "projects": {
+"agentic-inbox.mdx": {
+	id: "agentic-inbox.mdx";
+  slug: "agentic-inbox";
+  body: string;
+  collection: "projects";
+  data: InferEntrySchema<"projects">
+} & { render(): Render[".mdx"] };
 "chinaneighbor.mdx": {
 	id: "chinaneighbor.mdx";
   slug: "chinaneighbor";
@@ -686,9 +700,37 @@ declare module 'astro:content' {
   collection: "projects";
   data: InferEntrySchema<"projects">
 } & { render(): Render[".mdx"] };
+"imagetranslate.mdx": {
+	id: "imagetranslate.mdx";
+  slug: "imagetranslate";
+  body: string;
+  collection: "projects";
+  data: InferEntrySchema<"projects">
+} & { render(): Render[".mdx"] };
 "modern-blog-template.mdx": {
 	id: "modern-blog-template.mdx";
   slug: "modern-blog-template";
+  body: string;
+  collection: "projects";
+  data: InferEntrySchema<"projects">
+} & { render(): Render[".mdx"] };
+"pestbye.mdx": {
+	id: "pestbye.mdx";
+  slug: "pestbye";
+  body: string;
+  collection: "projects";
+  data: InferEntrySchema<"projects">
+} & { render(): Render[".mdx"] };
+"quadrant-todo.mdx": {
+	id: "quadrant-todo.mdx";
+  slug: "quadrant-todo";
+  body: string;
+  collection: "projects";
+  data: InferEntrySchema<"projects">
+} & { render(): Render[".mdx"] };
+"yitap.mdx": {
+	id: "yitap.mdx";
+  slug: "yitap";
   body: string;
   collection: "projects";
   data: InferEntrySchema<"projects">

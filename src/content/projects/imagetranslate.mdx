@@ -1,0 +1,37 @@
+---
+title: "ImageTranslate"
+description: "图片翻译 SaaS：上传图片，AI 翻译图中文字，在线精修编辑器改到能用为止；支持批量任务、双语 OCR 导出，并提供公共 REST API 与 CLI。"
+pubDate: 2026-10-08
+tags: ["SaaS", "AI", "图片翻译", "OCR", "Next.js", "React 19", "API"]
+demoUrl: "https://imagetranslate.app"
+featured: true
+---
+
+# ImageTranslate
+
+[ImageTranslate](https://imagetranslate.app) 是一个图片翻译 SaaS：上传一张带文字的图片，AI 翻译图中的文字，然后在一个在线精修编辑器里把它改到真正能用为止。
+
+## 为什么做它
+
+机翻图片的可用率从来不是「翻得准不准」，而是「能不能改」。截图、海报、菜单、说明书的翻译总有 5%–10% 的地方需要人修——如果工具只给你一张翻好的图，那它就只是玩具；如果给你一个能逐行改字、调样式的编辑器，它才是生产力。
+
+## 核心能力
+
+- **AI 图片翻译**：OCR 识别 + 翻译，保留原图版式
+- **在线精修编辑器**：逐行修改译文、调整样式，改完导出
+- **批量任务**：一批图片排队处理，适合内容本地化流水线
+- **双语 OCR 导出**：原文/译文对照导出，方便校对与存档
+- **公共 REST API v1 + CLI**：把图片翻译接进自己的自动化流程
+
+## 技术栈
+
+- Next.js 16（App Router + Turbopack）/ React 19
+- Drizzle ORM + better-auth
+- Tailwind CSS v4
+- pnpm monorepo
+
+## 当前状态
+
+产品与公共 API v1 已上线。编辑器体验持续打磨中，进展会记录在 [Build Log](/blog/building-now-2026-10) 系列里。
+
+**访问：[imagetranslate.app](https://imagetranslate.app)**
