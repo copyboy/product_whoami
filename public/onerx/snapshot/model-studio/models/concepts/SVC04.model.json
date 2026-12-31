@@ -1,0 +1,148 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "SVC04",
+  "name": "单元适用范围",
+  "group": "SVC",
+  "topic": "SVC0",
+  "owner": "product",
+  "status": "有据",
+  "summary": "总部与各单元逐个组合核上限、例外及生效条件",
+  "note": "多条合法明细不产生未经批准的交叉组合，换属重新取得范围",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "一条范围明细绑定开通版本、总部自身或指定单元及归属版本、产品动作、客群与地区、用途、资产与交付形态、允许账户类别、目标类别、应用入口、限制和区间。明确必选条件、允许集合及禁止条件。",
+    "关系": "一次开通可覆盖多条明细。一个站点可由不同主体提供不同产品。同一有效组合的多项强制条件同时生效，独立可选方案分别保留。总部有明示范围，缺单元参数只在请求明确办理总部业务时可按总部判断。",
+    "职责": "product 判范围及差异条件。party 确认 REL04 归属，control 判代表范围和额度，pricing-fx 解释差异价格，finance 判断账户与份额。共享账户不扩大服务范围。",
+    "生命周期": "申请纳入 → 指定版本批准 → 生效 → 收窄、暂停、移除或重审。放宽必须有覆盖新增部分的依据。换属、拆分或合并停止原范围相应新增，后继须独立取得开通和权限，历史引用保留。",
+    "约束": "同一方案内逐层取交集，明确禁止优先。不能把并列方案拆列做笛卡尔积。缺必要值不视为不限。可比的上限取更严限制，不同窗口、资产及口径逐项检查。费率不是限额，不能用最小值代替适用依据。共享安排不覆盖专用限制，缺当前动作依据不得选用该来源。同一商户共用余额时，某单元的第三方付款范围不自动延及其他单元。",
+    "场景验证": "SV04 比较跨单元、总部省略和额外限制。SV23 另核同一单元内的两条合法行及两种非法拼接。沿 BA02 核独立启停。UA01～08 核两单元的第三方付款、读取、混合导入和旧任务。"
+  },
+  "caps": [
+    "unit.manage",
+    "service.enable",
+    "payout.third"
+  ],
+  "fields": [
+    {
+      "name": "开通版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "单元",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "归属版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "产品动作",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "用途",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "SVC05",
+      "label": "确定本次适用候选",
+      "kind": "约束",
+      "note": "选择只在合格范围内生效"
+    },
+    {
+      "to": "ACC02",
+      "kind": "约束",
+      "label": "核共享余额的使用目的",
+      "note": "服务允许范围与实际账户限制取交集，不能跨专用账户补差"
+    }
+  ],
+  "evidence": {
+    "source": "domains/product/services.md#svc04",
+    "ownerRef": "domains/product/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从原约到两笔提现",
+        "href": "docs/architecture/business-model.md#trace"
+      },
+      {
+        "label": "共享余额的来源与反转",
+        "href": "docs/business/funds.md#mixed"
+      },
+      {
+        "label": "单元付款与历史任务",
+        "href": "domains/control/eligibility.md#unit-payment"
+      }
+    ],
+    "checks": [
+      {
+        "label": "定义",
+        "href": "docs/architecture/model-map.md#definitions"
+      },
+      {
+        "label": "BA02",
+        "href": "acceptance/business.md#ba02"
+      },
+      {
+        "label": "SV04",
+        "href": "acceptance/services.md#sv04"
+      },
+      {
+        "label": "SV16",
+        "href": "acceptance/services.md#sv16"
+      },
+      {
+        "label": "SV23",
+        "href": "acceptance/services.md#sv23"
+      },
+      {
+        "label": "五组贯通",
+        "href": "acceptance/trace.md#reverse"
+      },
+      {
+        "label": "多单贯通",
+        "href": "acceptance/mixed.md#compete"
+      },
+      {
+        "label": "两单元付款权限 UA01～08",
+        "href": "acceptance/services.md#unit-payment"
+      }
+    ],
+    "citations": [
+      {
+        "section": "职责",
+        "label": "REL04",
+        "href": "domains/party/relationships.md#rel04"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV04",
+        "href": "acceptance/services.md#sv04"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV23",
+        "href": "acceptance/services.md#sv23"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA02",
+        "href": "acceptance/business.md#ba02"
+      }
+    ]
+  }
+}

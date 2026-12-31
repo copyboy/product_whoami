@@ -1,0 +1,173 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "AST11",
+  "name": "原始证据与采信判断",
+  "group": "AST",
+  "topic": "AST3",
+  "owner": "rail",
+  "status": "待补",
+  "summary": "投递、真实变动和证明力分开。回执、查单和账单可指同一事实",
+  "note": "收款与付款分项采信。机构真实证明力及各版冲突证据仍待核。",
+  "condition": "",
+  "gaps": [
+    "生命周期",
+    "约束",
+    "场景验证"
+  ],
+  "answers": {
+    "对象": "每份原件有来源、实际账户、传输标识、内容依据、协议和计量版本、指向子项、发生、接收、判定及记录时点。采信决定留证明力、适用量和反证。",
+    "关系": "多份原件可以共同证明一个子项，一个汇总可覆盖多项。原件重送留投递痕迹，同标识异内容保留冲突。新旧报文须关联原件和历史解释。跨版补证须可核适用范围、原子项及重叠量。仅证分配不得据此认定新实收或终局。",
+    "职责": "Connector 接收、验源、解码。rail 的 Core 逻辑按有效规则决定可以证明的范围。无法验源的材料隔离，不向业务授予任何权利。",
+    "生命周期": "可靠接收后待解释 → 仅观察、可佐证、足证取得或待查。增强证据只能提升证明范围。新冲突关联旧决定和待核工作，推翻旧事实须独立变动。付款按原指令、原协议、目标版本和证明范围分别判受理、扣款、最终入账。旧码不得改按新版采信。",
+    "约束": "验源、映射、实际持有、金额单位、唯一性和约定的最终性分别核。协议没有给出真实确认条件时不能靠固定次数认定实收。明确已得但归属未知照记独立事实。同一扣款或交付经查单与回调到达，保留接收痕迹，按原子项与未用量核一次。异目标收妥不得消耗原份额。",
+    "场景验证": "RC01～02、RC23 证据叠加、汇总与新旧解释。EV01～08 旧实回 100 先配 W 60，后补累计 W 60、D 40，只新增匹配 D 40。BO03、04、10 对照分段到达、重复成功、旧快照和错目标。"
+  },
+  "caps": [
+    "rail.confirm",
+    "withdraw.recover"
+  ],
+  "fields": [
+    {
+      "name": "来源",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "实际账户",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "传输标识",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "协议版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "接收时点",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "AST12",
+      "kind": "引用",
+      "label": "证明实际变动",
+      "note": "受理或查询消息可以没有资金效果，多份证据也可指同一子项。"
+    },
+    {
+      "to": "TXN18",
+      "kind": "引用",
+      "label": "提供分项证明力",
+      "note": "查无不能证明未执行。无变动时仍可能有未执行证明，需另核原执行者及机构均不能迟发。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/rail/README.md#evidence",
+    "ownerRef": "domains/rail/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "href": "domains/rail/README.md#ast11",
+        "label": "收单范围六问"
+      },
+      {
+        "label": "两种履约来源及失败处置",
+        "href": "docs/business/transactions.md#fulfillment"
+      },
+      {
+        "label": "原协议与终局证据",
+        "href": "domains/rail/README.md#finality"
+      },
+      {
+        "label": "从账上存量到实际交付",
+        "href": "docs/business/treasury.md#asset-proof"
+      },
+      {
+        "label": "控制、许可与查证范围",
+        "href": "domains/rail/README.md#control-proof"
+      },
+      {
+        "label": "跨版补证范围",
+        "href": "domains/rail/README.md#return-evidence"
+      },
+      {
+        "label": "混合批次逐项闭合",
+        "href": "domains/outbound/README.md#batch-outcome"
+      },
+      {
+        "label": "分段回执的接手核对",
+        "href": "docs/engineering/development.md#handoff-check"
+      },
+      {
+        "label": "协议停用后谁接旧单",
+        "href": "docs/operations/recovery.md#rail-exit"
+      }
+    ],
+    "checks": [
+      {
+        "label": "协议",
+        "href": "docs/architecture/model-map.md#protocols"
+      },
+      {
+        "label": "K04",
+        "href": "acceptance/evolution.md#k04"
+      },
+      {
+        "label": "K08",
+        "href": "acceptance/evolution.md#k08"
+      },
+      {
+        "label": "RC23",
+        "href": "acceptance/receipts.md#rc23"
+      },
+      {
+        "label": "双来源履约对照",
+        "href": "acceptance/usd-delivery.md#paired-payout"
+      },
+      {
+        "label": "同一资金池的七个时点及反例",
+        "href": "acceptance/usd-delivery.md#asset-checks"
+      },
+      {
+        "label": "旧回款补证 EV01～08",
+        "href": "acceptance/evolution.md#return-evidence"
+      },
+      {
+        "label": "未知与混合批次 BO01～10",
+        "href": "acceptance/recovery.md#batch-outcome"
+      },
+      {
+        "label": "分段回执接手 HT01～08",
+        "href": "acceptance/evolution.md#handoff-check"
+      },
+      {
+        "label": "旧单移交 RX01～10",
+        "href": "acceptance/recovery.md#rail-exit"
+      }
+    ],
+    "citations": [
+      {
+        "section": "场景验证",
+        "label": "RC01～02",
+        "href": "acceptance/receipts.md#rc01"
+      },
+      {
+        "section": "场景验证",
+        "label": "RC23",
+        "href": "acceptance/receipts.md#rc23"
+      }
+    ]
+  }
+}

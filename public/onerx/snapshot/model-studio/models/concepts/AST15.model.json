@@ -1,0 +1,132 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "AST15",
+  "name": "实际回款与退汇流水",
+  "group": "AST",
+  "topic": "AST3",
+  "owner": "rail",
+  "status": "有据",
+  "summary": "新流水关联原扣款，实退、扣费与缺口分别记录，交付责任由 outbound 判断",
+  "note": "保持部分回款与矛盾证据待核，核对原交付是否已经成立",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "原付款之后真实返回的资产子项。保留原扣款、已证交付、实回资产与量、费用及未明差额。",
+    "关系": "同一原付款可分次退回。按原子项区分真实新入款、重复证明与原事实更正。",
+    "职责": "rail 确认实际回款与匹配，outbound 判交付和受领条件，finance 记增量，recon 复核差异。",
+    "生命周期": "先核实回并匹配。未交付时再查能否排除后续交付及谁有权返还。交付后退汇另判新责任。明细先到先留证。累计补证与旧分配核重，已用量不明停匹配，缩量或改配走差异复核。受影响份额未排除冲突前不得新返还，已返另追下游。",
+    "约束": "匹配不能替代处置许可。不得自动恢复原预留或原销售可退量。超额、费用或权属不清另留待查。可靠匹配的未达实回先清相应在途，仍须证明不会再交付、权属费用已清及有权处置才返还。一笔回款可分属未达与已达段。两段共用实收上限，并各核原可匹配份额。净入账、原退回本金和已证扣费分列。旧分配纠错不新增现金，新增实收不扩大原流水上限，独立补款和银行退费分别追原缺口与收费项。同名同额不能定位原扣款。两路争同一回款子项时按可靠关联分配，缺关联的实回保留待认领。",
+    "场景验证": "U13、U34 和 150 实回两支核原交付与未达余款，重报不多记、不再付。TP04、05 实回 200 分配 150 与 50，不能把 160 配给未达 150。RF01、02 先收补款后更正，汇总和明细只认 200。BX05～07 同一商户两路各差 100。退回归属不同，终值现金相同，可用分别为 300 和 200。EV01～08 旧实回 100 先配 W 60，后补累计 W 60、D 40，只新增匹配 D 40。"
+  },
+  "caps": [
+    "payout.return",
+    "withdraw.recover"
+  ],
+  "fields": [
+    {
+      "name": "回款匹配依据",
+      "type": "新流水子项、原扣款与处置进度",
+      "note": "实回、已匹配、已处置及差额分开，保留受领与费用依据。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN18",
+      "label": "退回匹配与责任判断",
+      "kind": "核对",
+      "note": "按原扣款、交付先后和退回份额核实。已匹配回款不自动产生客户可用额。"
+    },
+    {
+      "to": "AST12",
+      "kind": "引用",
+      "label": "定位退回的实际入款",
+      "note": "新实回按子项去重，保留对原扣款的匹配。"
+    },
+    {
+      "to": "AST11",
+      "kind": "引用",
+      "label": "核退回明细的证明范围",
+      "note": "原流水与跨版分配各追原件和采信依据。只证关联时不证明新实收或返还条件。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/rail/README.md#evidence",
+    "ownerRef": "domains/rail/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "两种履约来源及失败处置",
+        "href": "docs/business/transactions.md#fulfillment"
+      },
+      {
+        "label": "原协议与终局证据",
+        "href": "domains/rail/README.md#finality"
+      },
+      {
+        "label": "回款匹配与处置",
+        "href": "domains/finance/README.md#return"
+      },
+      {
+        "label": "从账上存量到实际交付",
+        "href": "docs/business/treasury.md#asset-proof"
+      },
+      {
+        "label": "控制、许可与查证范围",
+        "href": "domains/rail/README.md#control-proof"
+      },
+      {
+        "label": "第三方代收及回款",
+        "href": "domains/finance/README.md#mixed-return"
+      },
+      {
+        "label": "实回分配与补款",
+        "href": "domains/finance/README.md#return-correction"
+      },
+      {
+        "label": "跨版补证范围",
+        "href": "domains/rail/README.md#return-evidence"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "BA29",
+        "href": "acceptance/business.md#ba29"
+      },
+      {
+        "label": "L15",
+        "href": "acceptance/ledger.md#l15"
+      },
+      {
+        "label": "双来源履约对照",
+        "href": "acceptance/usd-delivery.md#paired-payout"
+      },
+      {
+        "label": "同一资金池的七个时点及反例",
+        "href": "acceptance/usd-delivery.md#asset-checks"
+      },
+      {
+        "label": "第三方付款 TP01～10",
+        "href": "acceptance/usd-delivery.md#third-party"
+      },
+      {
+        "label": "回款更正 RF01～06",
+        "href": "acceptance/usd-delivery.md#return-correction"
+      },
+      {
+        "label": "两路动款 BX01～09",
+        "href": "acceptance/ledger.md#two-sources"
+      },
+      {
+        "label": "旧回款补证 EV01～08",
+        "href": "acceptance/evolution.md#return-evidence"
+      }
+    ],
+    "citations": []
+  }
+}

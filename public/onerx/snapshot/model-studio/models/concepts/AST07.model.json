@@ -1,0 +1,124 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "AST07",
+  "name": "外部账户与真实资金池",
+  "group": "AST",
+  "topic": "AST2",
+  "owner": "rail",
+  "status": "有据",
+  "summary": "多个连接可共享同池，外部账户、内部余额与可执行量分别判断",
+  "note": "限同主体同资产银行池。实际映射、外部扣款范围与停发须另证",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "真实池指可共同动用的同一份资金。留开户及控制主体、受益及隔离范围、实际账户和子账、资产、用途、可共享依据、限制与有效区间。连接标识、凭据和路由标识另存",
+    "关系": "按机构可核的账户映射、资金划扣范围和余额覆盖识别同源资金。多个连接可指同一池，一个连接也可读多个池。部分重叠时先拆到互斥份额并保留共同上限。仅同名、同余额或不同连接均不能证明独立性",
+    "职责": "rail 维护资金池、连接映射、旧版关系与池占用。control 核权限和风险额度，finance 核实账，outbound 管未结提现。渠道切换不转让权益或更换义务人",
+    "生命周期": "核对底层范围 → 版本生效 → 限制新增并清点 → 验证承接 → 分段切换或保持停用 → 旧映射只读。保留生效时间、得知时间、决定依据和修订关系。反向切换也要新决定，旧缓存不得重新生效",
+    "约束": "每一许可份额在同一截点仅占一次。映射和 AST08 共同复核。不能证明是否重叠、如何承接或旧指令可能扣及哪些资金时，停止依赖不确定容量的新增发送，原保护和查证继续。迁移按原许可逐份交接，无法分清扣款范围则限制所有可能受扣池。",
+    "场景验证": "P01～P06 逐一核别名、拆并、竞争、迟扣、查证撤权与迟来证据。对照 U09～11。同额 600.80 对照自营、托管只读及纯接入，持有、受益与指令权分开。"
+  },
+  "caps": [
+    "liquidity.plan",
+    "rail.route"
+  ],
+  "fields": [
+    {
+      "name": "开户主体",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "控制主体",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "真实账户",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "资产",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "用途",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "AST08",
+      "kind": "约束",
+      "label": "确定实际可用资金范围",
+      "note": "先核真实扣款范围、用途和别名，再逐时段算余量。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/rail/README.md#liquidity",
+    "ownerRef": "domains/rail/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "href": "domains/rail/README.md#ast07",
+        "label": "银行池六问"
+      },
+      {
+        "label": "从账上存量到实际交付",
+        "href": "docs/business/treasury.md#asset-proof"
+      },
+      {
+        "label": "控制、许可与查证范围",
+        "href": "domains/rail/README.md#control-proof"
+      }
+    ],
+    "checks": [
+      {
+        "label": "定义",
+        "href": "docs/architecture/model-map.md#definitions"
+      },
+      {
+        "label": "BA18",
+        "href": "acceptance/business.md#ba18"
+      },
+      {
+        "label": "L19",
+        "href": "acceptance/ledger.md#l19"
+      },
+      {
+        "label": "P01～06",
+        "href": "acceptance/recovery.md#pool"
+      },
+      {
+        "label": "同一资金池的七个时点及反例",
+        "href": "acceptance/usd-delivery.md#asset-checks"
+      }
+    ],
+    "citations": [
+      {
+        "section": "约束",
+        "label": "AST08",
+        "href": "domains/rail/README.md#ast08"
+      },
+      {
+        "section": "场景验证",
+        "label": "P01～P06",
+        "href": "acceptance/recovery.md#pool"
+      },
+      {
+        "section": "场景验证",
+        "label": "U09～11",
+        "href": "acceptance/usd-delivery.md#u09"
+      }
+    ]
+  }
+}

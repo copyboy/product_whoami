@@ -1,0 +1,219 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN22",
+  "name": "对客查询与进度视图",
+  "group": "TXN",
+  "topic": "TXN5",
+  "owner": "来源视图",
+  "status": "待补",
+  "summary": "支付、履约、余额和限制分开呈现，按当前授权裁剪",
+  "note": "本轮补直付、同名提现及退回进度。其他产品的截点、限制及差异输出仍待逐项核实。",
+  "condition": "",
+  "gaps": [
+    "关系",
+    "生命周期",
+    "场景验证"
+  ],
+  "answers": {
+    "对象": "覆盖收单、应付、直付、余额提现与回款查询。按请求人的当前授权，展示原业务各项已知结果、依据截点、限制、缺口及后续责任方。",
+    "关系": "沿原订单、责任段、履约份额与账户关联读取。机构直供本金只按获准证据展示，不能复制为本方余额。 出款按原意图核实受理、扣款、交付、退回及各自待查范围。 经 TXN25 核对的范围与证据截点按权限展示，单项结束不得扩大为全部责任已结。",
+    "职责": "各来源域维护事实，视图仅组合和裁剪。核权先于取明细。查询、导出或重投通知不能产生新的认领、凭证或出款。",
+    "生命周期": "读取已提交依据，标明各来源截点。滞后只陈述已证范围。新旧结果冲突保留查证进度，补证后沿原业务更新。再次查询重核权限。 收到旧通知或发现版本缺口时回查原业务。已交付后实退显示新的处置进度，不回退成未执行。 闭合依据失效或无法复核时标待核，仅保留有权查看且注明截点的历史分项。误报后按授权更正可见结论，保留原版本与已证进度。",
+    "约束": "不同截点不能拼成同刻可用额。缺证不推零，已到期的内部处理不能伪装成合同未满足。不可见明细不得通过差额、导出或旧目标泄露。 全部范围不可见时不能借闭合标记泄露其他参与方的未决事项。旧视图无法表达中间进度时不能强报成败。目标收妥和账实核对分别呈现。",
+    "场景验证": "RC13、RC22、RC24 和收单对照逐一核条件分支、通知乱序、撤权、滞后、直供与部分可见。跨产品输出仍待补。 出款对照核同额不同来源、迟到证明、补投及旧地址撤权。 对照账户承接、保证未终止、缺页和迟到更正。W 的收妥、受保护提交和旧账单分三次观察。旧可用和最新受领不得混成同一余额截点。SP02～06 同一笔提现先扣后达、先达后扣、旧整单重报与二值接口。"
+  },
+  "caps": [
+    "merchant.query",
+    "statement.issue"
+  ],
+  "fields": [
+    {
+      "name": "授权范围",
+      "type": "访问范围",
+      "candidate": false,
+      "note": "每次查询重核当前可见主体、单元和用途。"
+    },
+    {
+      "name": "查询截点",
+      "type": "来源与时间",
+      "candidate": false,
+      "note": "各来源注明截至何时，滞后或未知不得解释为零。"
+    },
+    {
+      "name": "支付进度",
+      "type": "只读结论",
+      "candidate": false,
+      "note": "按订单条件显示，不能由通知投递结果反推。"
+    },
+    {
+      "name": "履约进度",
+      "type": "只读结论",
+      "candidate": false,
+      "note": "标明责任方、已交付和待证范围。银行扣款不自动证明交付。"
+    },
+    {
+      "name": "应付进度",
+      "type": "只读结论",
+      "candidate": false,
+      "note": "将合同条件、确认记录和未结分开，缺证与已证为零分开。"
+    },
+    {
+      "name": "余额可用",
+      "type": "只读金额",
+      "candidate": false,
+      "note": "仅取获权账户在相应截点的可用额，拒绝将外部本金合入本方。"
+    },
+    {
+      "name": "来源与处理进度",
+      "type": "授权内分项结果",
+      "note": "分别标明直付占用或余额预留、已扣、已按约交付、待查范围。未知不填零。",
+      "candidate": false
+    },
+    {
+      "name": "回款处置进度",
+      "type": "授权内分项结果",
+      "note": "区分已收回、已匹配、获准解除与新退汇待定。实退不等于客户可用。",
+      "candidate": false
+    },
+    {
+      "name": "待核事项",
+      "type": "受限进度说明",
+      "note": "给出可披露的待查原因、责任方、截点及后续安排。无权查看的细节不得通过汇总差额泄露。",
+      "candidate": false
+    },
+    {
+      "name": "可披露的结果范围",
+      "type": "授权范围与截点",
+      "note": "分别说明交易目标、适用的责任结果、证据截至时间及待核事项。无权推知的总体结论不返回。",
+      "candidate": false
+    }
+  ],
+  "relations": [],
+  "evidence": {
+    "source": "docs/business/transactions.md#experience",
+    "ownerRef": "",
+    "removable": false,
+    "references": [
+      {
+        "label": "交易与经济结果 · 业务推导",
+        "href": "docs/business/transactions.md#results"
+      },
+      {
+        "label": "确认时点与提交边界",
+        "href": "docs/business/transactions.md#due-cut"
+      },
+      {
+        "label": "委托执行与机构直供",
+        "href": "docs/business/commercial.md#fit"
+      },
+      {
+        "label": "两种履约来源及失败处置",
+        "href": "docs/business/transactions.md#fulfillment"
+      },
+      {
+        "label": "原协议与终局证据",
+        "href": "domains/rail/README.md#finality"
+      },
+      {
+        "label": "直付和提现的处理边界",
+        "href": "domains/outbound/README.md#evidence-flow"
+      },
+      {
+        "label": "回款匹配与处置",
+        "href": "domains/finance/README.md#return"
+      },
+      {
+        "label": "原案续办",
+        "href": "docs/operations/recovery.md#handoff"
+      },
+      {
+        "label": "通知与查询",
+        "href": "docs/business/transactions.md#experience"
+      },
+      {
+        "label": "交易结束与责任闭合",
+        "href": "docs/business/transactions.md#closure"
+      },
+      {
+        "label": "跨域复核与闭合",
+        "href": "docs/architecture/business-model.md#cross-check"
+      },
+      {
+        "label": "回执拆分与旧接口",
+        "href": "docs/business/transactions.md#split-receipt"
+      },
+      {
+        "label": "分段回执的接手核对",
+        "href": "docs/engineering/development.md#handoff-check"
+      },
+      {
+        "label": "商户如何核对三处结果",
+        "href": "docs/business/transactions.md#merchant-support"
+      }
+    ],
+    "checks": [
+      {
+        "label": "视图",
+        "href": "docs/architecture/model-map.md#views"
+      },
+      {
+        "label": "E05",
+        "href": "acceptance/scenarios.md#e05"
+      },
+      {
+        "label": "BA15",
+        "href": "acceptance/business.md#ba15"
+      },
+      {
+        "label": "分笔付款与合同对照",
+        "href": "acceptance/receipts.md#result-pairs"
+      },
+      {
+        "label": "RC22 旧单及权限",
+        "href": "acceptance/receipts.md#rc22"
+      },
+      {
+        "label": "RC24 反查与缺证",
+        "href": "acceptance/receipts.md#rc24"
+      },
+      {
+        "label": "账户与交付分列",
+        "href": "acceptance/usd-delivery.md#walk"
+      },
+      {
+        "label": "双来源履约对照",
+        "href": "acceptance/usd-delivery.md#paired-payout"
+      },
+      {
+        "label": "L15 两种来源的部分退回",
+        "href": "acceptance/ledger.md#return"
+      },
+      {
+        "label": "U29～34 终局对照",
+        "href": "acceptance/usd-delivery.md#bank"
+      },
+      {
+        "label": "同一笔交易的不同结束时点",
+        "href": "acceptance/receipts.md#closure-cases"
+      },
+      {
+        "label": "C01～11",
+        "href": "acceptance/responsibility.md#cross-check"
+      },
+      {
+        "label": "拆分与回退 SP01～08",
+        "href": "acceptance/evolution.md#split-receipt"
+      },
+      {
+        "label": "分段回执接手 HT01～08",
+        "href": "acceptance/evolution.md#handoff-check"
+      },
+      {
+        "label": "商户排障 MX01～10",
+        "href": "acceptance/business.md#merchant-support"
+      }
+    ],
+    "citations": []
+  }
+}

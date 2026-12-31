@@ -1,0 +1,80 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "AST02",
+  "name": "收付工具与持有证据",
+  "group": "AST",
+  "topic": "AST0",
+  "owner": "rail",
+  "status": "待补",
+  "summary": "工具有机构、持有证据、能力方向、版本与时效，授权由 control 另判",
+  "note": "按原时段区分持有声明与可操作授权。持有证明和撤权条件须按机构及产品核实。",
+  "condition": "",
+  "gaps": [
+    "关系",
+    "生命周期",
+    "约束"
+  ],
+  "answers": {
+    "对象": "机构命名空间中的实际工具及各段持有或控制声明。独立保留证据来源、版本、方向和有效期。",
+    "关系": "关联参与方、用途批准和业务目标快照。声明可以并存，能收款不能推出有权提现。",
+    "职责": "rail 维护工具和受控证据引用。party 解释持有关系，control 核授权，outbound 固定本次目标。",
+    "生命周期": "登记、核验、按用途启用。更换持有人或撤权时停相应新动作，存量仍按原目标查证。",
+    "约束": "声明冲突时保留双方证据，不推定同名。共同授权未齐不发，查权和付款权分开。",
+    "场景验证": "BA05 换绑或撤权。对照托管只读、直接供给、共同批准缺一人三种安排。"
+  },
+  "caps": [
+    "instrument.register",
+    "beneficiary.verify"
+  ],
+  "fields": [
+    {
+      "name": "控制声明与证据",
+      "type": "主体、工具、用途与有效期",
+      "note": "证据替换保留历史，不能据技术连接授予指令权。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "AST03",
+      "kind": "引用",
+      "label": "关联底层收款工具",
+      "note": "标识不证明独立存款或付款权，虚拟户须能查底层安排。"
+    }
+  ],
+  "evidence": {
+    "source": "docs/business/instruments.md#binding",
+    "ownerRef": "domains/rail/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从账上存量到实际交付",
+        "href": "docs/business/treasury.md#asset-proof"
+      },
+      {
+        "label": "控制、许可与查证范围",
+        "href": "domains/rail/README.md#control-proof"
+      }
+    ],
+    "checks": [
+      {
+        "label": "定义",
+        "href": "docs/architecture/model-map.md#definitions"
+      },
+      {
+        "label": "BA04",
+        "href": "acceptance/business.md#ba04"
+      },
+      {
+        "label": "BA05",
+        "href": "acceptance/business.md#ba05"
+      },
+      {
+        "label": "同一资金池的七个时点及反例",
+        "href": "acceptance/usd-delivery.md#asset-checks"
+      }
+    ],
+    "citations": []
+  }
+}

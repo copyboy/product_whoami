@@ -14,6 +14,8 @@
 | **Blog** | 技术文章、学习笔记、深度研究（MDX 格式） |
 | **Projects** | 作品展示（China Neighbor、Modern Blog Template 等） |
 | **Web3 专栏** | 区块链学习路线图（Bitcoin → Ethereum → DApp → DeFi → DAO） |
+| **Human × AI 话题** | 人机协作话题页（信源策展 + 原创内容，`/topics/human-ai-collaboration`） |
+| **OnerX 模型工作台** | workspace_a1 模型工作台的只读静态快照（`/onerx/`，见下方「OnerX 模型工作台」） |
 | **Search** | 基于 Fuse.js 的全文搜索 |
 | **i18n** | astro-i18next 多语言支持 |
 
@@ -56,6 +58,7 @@ src/
 │   ├── blog/           # 博客列表/详情
 │   ├── categories/     # 分类页
 │   ├── projects/       # 项目展示
+│   ├── topics/         # 话题栏目页（human-ai-collaboration）
 │   ├── tags/           # 标签页
 │   ├── web3/           # Web3 专栏
 │   │   ├── index.astro         # 主页
@@ -110,48 +113,29 @@ featured?: boolean (default: false)
 
 ---
 
-## GitNexus Integration
+## OnerX 模型工作台（/onerx/）
 
-This project is indexed by GitNexus as **product_whoami** (3101 symbols, 3097 relationships, 0 execution flows).
+线上 `https://i.zhangqingdong.cn/onerx/` 是 `workspace_a1` 里 OnerX 模型工作台（本地 `127.0.0.1:4381`，`#view=3` 总体架构）的**只读静态快照**，入口在博客侧栏导航 OnerX。
 
-### Always Do
+**更新流程（模型有变动时）：**
 
-- **MUST run impact analysis before editing any symbol.** Before modifying a function, class, or method, run `gitnexus_impact({target: "symbolName", direction: "upstream"})` and report the blast radius to the user.
-- **MUST run `gitnexus_detect_changes()` before committing** to verify your changes only affect expected symbols.
-- **MUST warn the user** if impact analysis returns HIGH or CRITICAL risk before proceeding.
+1. 在 `~/Workspace/workspace_a1` 的本地工作台改完模型（自动写 `model-studio/models/*.json`）。
+2. 在 product_whoami 运行 `pnpm sync:onerx`（**需要 Node 22+**，当前系统 `node` 22 即可；`workspace_a1` 不在默认路径时用 `ONERX_WORKSPACE=...` 或 `-- --src <dir>`）。
+3. commit + push，Cloudflare Pages 部署后线上即更新。
 
-### Tools Quick Reference
+**生成物与来源：**
 
-| Tool | Command |
-|------|---------|
-| Query by concept | `gitnexus_query({query: "auth validation"})` |
-| Symbol context | `gitnexus_context({name: "validateUser"})` |
-| Blast radius | `gitnexus_impact({target: "X", direction: "upstream"})` |
-| Pre-commit check | `gitnexus_detect_changes({scope: "staged"})` |
-| Safe rename | `gitnexus_rename({symbol_name: "old", new_name: "new", dry_run: true})` |
+| 路径 | 说明 |
+|------|------|
+| `scripts/onerx-sync.mjs` | 同步脚本：用 `model-studio/catalog.mjs` 生成与 `/api/data` 同构的 `data.json`，复制 `app.js`，把 `app.css` 作用域化 + 自动暗色 + `extra.css` 后写出，快照模型源 JSON（`snapshot/model-studio/models/`）和 `docs/`、`domains/`、`acceptance/` + `README.md` + `CURRENT.md` 文档 |
+| `scripts/onerx/css.mjs` | CSS 作用域化（`.onerx-root` 前缀）与 `html.dark` 暗色自动推导（颜色亮度映射，只重写颜色声明） |
+| `scripts/onerx/extra.css` | 博客配色对齐（主色 indigo-600 / slate）、`.app` 高度铺满、隐藏编辑入口的样式、暗色变量与渐变覆盖 |
+| `src/pages/onerx.astro` | `/onerx/` 页面：用 `ThreeColumnLayout wide`（复用左侧 Navigation / 移动端 MobileNav，无右栏，主区满高）内嵌工作台；容器 `.onerx-root`；内联 fetch shim（`/api/data`、`/api/doc`、`/api/source` → 静态快照，写请求 403）与只读脚本（隐藏编辑按钮、拦中心节点/ER 属性点击）、版本 query |
+| `src/layouts/ThreeColumnLayout.astro` | `wide` 属性（仅 OnerX 用；默认三栏行为不变） |
+| `public/onerx/` | **生成物，不要手改**（`data.json`、`app.js`、`app.css`、`snapshot/`） |
+| `public/_headers` | `/onerx/*` 覆盖长缓存为 `max-age=0, must-revalidate` |
 
-### Impact Risk Levels
-
-| Depth | Meaning | Action |
-|-------|---------|--------|
-| d=1 | WILL BREAK — direct callers | MUST update these |
-| d=2 | LIKELY AFFECTED — indirect deps | Should test |
-| d=3 | MAY NEED TESTING — transitive | Test if critical path |
-
-### Self-Check Before Finishing
-
-1. `gitnexus_impact` was run for all modified symbols
-2. No HIGH/CRITICAL risk warnings were ignored
-3. `gitnexus_detect_changes()` confirms changes match expected scope
-4. All d=1 (WILL BREAK) dependents were updated
-
-### Keeping Index Fresh
-
-After committing code changes, re-run analyze to update the index:
-
-```bash
-npx gitnexus analyze
-```
+样式一致性：OnerX 页面复用博客侧栏与页面底色，浅/暗色跟随博客 `html.dark`；`app.css` 是作用域化版本，不会污染博客其它页面。模型数据唯一来源是 workspace_a1；本仓库不存第二套模型。改只读交互/配色改 `scripts/onerx/extra.css` 或 `src/pages/onerx.astro`，改应用本身去 workspace_a1 的 `model-studio` 后 `npm run build`，再回来 `pnpm sync:onerx`。
 
 ---
 
@@ -194,12 +178,6 @@ This project has 47+ skills available. **Follow the decision flow below.**
 
 ## Commit Guidelines
 
-Before committing, verify scope with:
-
-```bash
-gitnexus_detect_changes({scope: "staged"})
-```
-
 ### 应该提交的内容
 
 - 新功能 / 页面 / 组件
@@ -230,104 +208,17 @@ npm run type-check  # TypeScript 检查
 npm run format      # Prettier 格式化
 ```
 
-<!-- gitnexus:start -->
-# GitNexus — Code Intelligence
+---
 
-This project is indexed by GitNexus as **product_whoami** (4921 symbols, 5241 relationships, 28 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
+## Node.js / pnpm 守则(2026-10-04 追加)
 
-> If any GitNexus tool warns the index is stale, run `npx gitnexus analyze` in terminal first.
+- Node / pnpm 版本以 `.nvmrc` + `engines` + `packageManager` 声明为准,禁止擅自升级;装依赖一律 pnpm,禁止 `npm install` / `yarn add`。
+- 迁移 SOP、幽灵依赖处理、磁盘卫生、公司项目例外:见 `~/Workspace/NODE-SPEC.md`。
 
-## Always Do
+---
 
-- **MUST run impact analysis before editing any symbol.** Before modifying a function, class, or method, run `gitnexus_impact({target: "symbolName", direction: "upstream"})` and report the blast radius (direct callers, affected processes, risk level) to the user.
-- **MUST run `gitnexus_detect_changes()` before committing** to verify your changes only affect expected symbols and execution flows.
-- **MUST warn the user** if impact analysis returns HIGH or CRITICAL risk before proceeding with edits.
-- When exploring unfamiliar code, use `gitnexus_query({query: "concept"})` to find execution flows instead of grepping. It returns process-grouped results ranked by relevance.
-- When you need full context on a specific symbol — callers, callees, which execution flows it participates in — use `gitnexus_context({name: "symbolName"})`.
+## 其他语言包管理(2026-10-05 追加)
 
-## When Debugging
-
-1. `gitnexus_query({query: "<error or symptom>"})` — find execution flows related to the issue
-2. `gitnexus_context({name: "<suspect function>"})` — see all callers, callees, and process participation
-3. `READ gitnexus://repo/product_whoami/process/{processName}` — trace the full execution flow step by step
-4. For regressions: `gitnexus_detect_changes({scope: "compare", base_ref: "main"})` — see what your branch changed
-
-## When Refactoring
-
-- **Renaming**: MUST use `gitnexus_rename({symbol_name: "old", new_name: "new", dry_run: true})` first. Review the preview — graph edits are safe, text_search edits need manual review. Then run with `dry_run: false`.
-- **Extracting/Splitting**: MUST run `gitnexus_context({name: "target"})` to see all incoming/outgoing refs, then `gitnexus_impact({target: "target", direction: "upstream"})` to find all external callers before moving code.
-- After any refactor: run `gitnexus_detect_changes({scope: "all"})` to verify only expected files changed.
-
-## Never Do
-
-- NEVER edit a function, class, or method without first running `gitnexus_impact` on it.
-- NEVER ignore HIGH or CRITICAL risk warnings from impact analysis.
-- NEVER rename symbols with find-and-replace — use `gitnexus_rename` which understands the call graph.
-- NEVER commit changes without running `gitnexus_detect_changes()` to check affected scope.
-
-## Tools Quick Reference
-
-| Tool | When to use | Command |
-|------|-------------|---------|
-| `query` | Find code by concept | `gitnexus_query({query: "auth validation"})` |
-| `context` | 360-degree view of one symbol | `gitnexus_context({name: "validateUser"})` |
-| `impact` | Blast radius before editing | `gitnexus_impact({target: "X", direction: "upstream"})` |
-| `detect_changes` | Pre-commit scope check | `gitnexus_detect_changes({scope: "staged"})` |
-| `rename` | Safe multi-file rename | `gitnexus_rename({symbol_name: "old", new_name: "new", dry_run: true})` |
-| `cypher` | Custom graph queries | `gitnexus_cypher({query: "MATCH ..."})` |
-
-## Impact Risk Levels
-
-| Depth | Meaning | Action |
-|-------|---------|--------|
-| d=1 | WILL BREAK — direct callers/importers | MUST update these |
-| d=2 | LIKELY AFFECTED — indirect deps | Should test |
-| d=3 | MAY NEED TESTING — transitive | Test if critical path |
-
-## Resources
-
-| Resource | Use for |
-|----------|---------|
-| `gitnexus://repo/product_whoami/context` | Codebase overview, check index freshness |
-| `gitnexus://repo/product_whoami/clusters` | All functional areas |
-| `gitnexus://repo/product_whoami/processes` | All execution flows |
-| `gitnexus://repo/product_whoami/process/{name}` | Step-by-step execution trace |
-
-## Self-Check Before Finishing
-
-Before completing any code modification task, verify:
-1. `gitnexus_impact` was run for all modified symbols
-2. No HIGH/CRITICAL risk warnings were ignored
-3. `gitnexus_detect_changes()` confirms changes match expected scope
-4. All d=1 (WILL BREAK) dependents were updated
-
-## Keeping the Index Fresh
-
-After committing code changes, the GitNexus index becomes stale. Re-run analyze to update it:
-
-```bash
-npx gitnexus analyze
-```
-
-If the index previously included embeddings, preserve them by adding `--embeddings`:
-
-```bash
-npx gitnexus analyze --embeddings
-```
-
-To check whether embeddings exist, inspect `.gitnexus/meta.json` — the `stats.embeddings` field shows the count (0 means no embeddings). **Running analyze without `--embeddings` will delete any previously generated embeddings.**
-
-> Claude Code users: A PostToolUse hook handles this automatically after `git commit` and `git merge`.
-
-## CLI
-
-| Task | Read this skill file |
-|------|---------------------|
-| Understand architecture / "How does X work?" | `.claude/skills/gitnexus/gitnexus-exploring/SKILL.md` |
-| Blast radius / "What breaks if I change X?" | `.claude/skills/gitnexus/gitnexus-impact-analysis/SKILL.md` |
-| Trace bugs / "Why is X failing?" | `.claude/skills/gitnexus/gitnexus-debugging/SKILL.md` |
-| Rename / extract / split / refactor | `.claude/skills/gitnexus/gitnexus-refactoring/SKILL.md` |
-| Tools, resources, schema reference | `.claude/skills/gitnexus/gitnexus-guide/SKILL.md` |
-| Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md` |
-
-<!-- gitnexus:end -->
+- Python 一律 uv:`.python-version` 精确钉版 + `pyproject.toml` + `uv.lock`;装依赖 `uv add`、运行 `uv run`,**禁止 pip install**(含全局与 `--break-system-packages`);全局 CLI 工具用 `uv tool install`。
+- Go:GOCACHE / GOMODCACHE 已用 `go env -w` 全局重定向到 `~/Documents/repository/`,**不得改回**;依赖操作只用 `go get` / `go mod tidy`。
+- 全语言缓存速查与磁盘清理优先级:见 `~/Workspace/PKG-SPEC.md`;ms-playwright / puppeteer 浏览器二进制**不得清理**。

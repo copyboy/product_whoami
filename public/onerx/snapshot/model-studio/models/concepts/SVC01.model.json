@@ -1,0 +1,104 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "SVC01",
+  "name": "基础能力与产品定义",
+  "group": "SVC",
+  "topic": "SVC0",
+  "owner": "product",
+  "status": "有据",
+  "summary": "按承诺和必需能力区分产品，版本有并存与退出条件",
+  "note": "缺必要履行或恢复路径不供给。升级不能覆盖原承诺",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "基础能力用稳定身份、版本、输入、已证明的结果、失败及恢复语义描述。产品另有稳定产品身份和不可变发布版本，明确目标客户、承诺结果、必要步骤、可选项、成功条件、取消退款、争议、价格入口和终止边界。产品版本与发布批次分开。",
+    "关系": "同一能力可被多个产品版本使用，一个产品可要求多个能力共同成立，或允许任选一条等价路径。列出每组必备、替代和可选依赖的适用场合。订单收单和自有充值可以共用来款识别，两者形成的权益不同。",
+    "职责": "product 定义客户能买到的结果及版本依赖。各提供域确认自身行为能保证什么。发布产品只形成可供选择的定义。经营主体能否供给、商户能否使用、一次请求能否执行分层判断。",
+    "生命周期": "草拟 → 完整性审查 → 发布待生效 → 可供给 → 停止新售 → 仅服务存量 → 退役。旧新版本可按主体、客群、开通批次或时段并存，但须有显式适用规则和旧单读法。新增退款条件或改变承诺另发版本，已接受订单沿原版。",
+    "约束": "必须覆盖从履行到失败恢复的必要能力。无可完成的必要路径则阻止对应发布或供给。可选能力缺失只可关闭其明列选项。等价替换必须保持责任、资产、交付条件及可恢复性。停止新售不自动撤销已有开通。",
+    "场景验证": "SV01 共用收款能力的产品升级，一条依赖缺退款能力，比较新售、旧客户和存量单。关联 E02。"
+  },
+  "caps": [
+    "product.offer"
+  ],
+  "fields": [
+    {
+      "name": "产品身份",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "发布版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "目标客户",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "承诺结果",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "SVC02",
+      "label": "必需能力限制可供给范围",
+      "kind": "约束",
+      "note": "逐版核履行到失败恢复所必需的路径，等价替换要保持可恢复性。产品发布不授予供给资格。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/product/services.md#svc01",
+    "ownerRef": "domains/product/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "产品边界与组合",
+        "href": "docs/business/services.md#product-map"
+      }
+    ],
+    "checks": [
+      {
+        "label": "定义",
+        "href": "docs/architecture/model-map.md#definitions"
+      },
+      {
+        "label": "E02",
+        "href": "acceptance/scenarios.md#e02"
+      },
+      {
+        "label": "SV01",
+        "href": "acceptance/services.md#sv01"
+      },
+      {
+        "label": "关系边界 GR01～08",
+        "href": "acceptance/relationships.md#model-links"
+      },
+      {
+        "label": "六类业务的交接 PM01～10",
+        "href": "acceptance/services.md#product-map"
+      }
+    ],
+    "citations": [
+      {
+        "section": "场景验证",
+        "label": "SV01",
+        "href": "acceptance/services.md#sv01"
+      },
+      {
+        "section": "场景验证",
+        "label": "E02",
+        "href": "acceptance/scenarios.md#e02"
+      }
+    ]
+  }
+}

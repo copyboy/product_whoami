@@ -1,0 +1,125 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN06",
+  "name": "经营来款与待认领项",
+  "group": "TXN",
+  "topic": "TXN1",
+  "owner": "inbound",
+  "status": "有据",
+  "summary": "允许无订单先收款，来源不清时独立待认领",
+  "note": "保留无单补证、拆认、逾期、退回保护和合法处置条件",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "每个已证取得且走待认领路径的外部子项有一个来源记录，含实际持有主体、原量与单位、池、可认领范围、限制和处理期限。无订单的经营收款另有业务引用、付款方、用途、受益人及材料。",
+    "关系": "来源指回 AST12 及其证据，一项可有多个待核原因和目标候选。多笔可合认，一笔可拆认。经营收款可以事后补充合同，不虚构收单订单。",
+    "职责": "inbound 保管来源分配和补证进度。rail 证明取得。原归属未清由入款运营跟进，涉及证据冲突转 recon 协同，退回执行另由获权出款流程承担。",
+    "生命周期": "取得建源 → 无匹配、部分分配或全分配。补证重新判断剩余，到期转逾期核查，留责任人、核查日和升级路径。获准退回先保护原份额，未执行且排除迟发才解，已处置转独立处置量。未决不得结案。",
+    "约束": "按数量核对守原额。未证实取得前只有 rail 的待核材料，不能先建可分量。退回已有认领的份额须先核可撤及下游用途。仅未经消费且依法获准的未分量可走独立退回。缺受领方、处置权、来源保护或可用出款路径不发送。已立退回责任时原份额只能清该责任。",
+    "场景验证": "RC03、RC09 逐项核错网、区间、拆认、逾期及未处置量。"
+  },
+  "caps": [
+    "collection.receive",
+    "inbound.claim"
+  ],
+  "fields": [
+    {
+      "name": "外部子项",
+      "type": "来源引用",
+      "candidate": false,
+      "note": "以实际变动定位，未证取得不能产生可分配量。"
+    },
+    {
+      "name": "持有主体",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "原量",
+      "type": "资产数量",
+      "candidate": false,
+      "note": "保留资产和单位版本，处理中的量不能再次认领。"
+    },
+    {
+      "name": "单位",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "处理期限",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN08",
+      "label": "共享来款剩余量",
+      "kind": "约束",
+      "note": "同一子项只用一次。允许先来款后确定用途，候选匹配不能消耗来源。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/inbound/README.md#receipts",
+    "ownerRef": "domains/inbound/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "href": "domains/inbound/receipts.md#txn06",
+        "label": "六问"
+      },
+      {
+        "label": "交易与经济结果 · 业务推导",
+        "href": "docs/business/transactions.md#results"
+      },
+      {
+        "label": "产品边界与组合",
+        "href": "docs/business/services.md#product-map"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "E10",
+        "href": "acceptance/scenarios.md#e10"
+      },
+      {
+        "label": "RC09",
+        "href": "acceptance/receipts.md#rc09"
+      },
+      {
+        "label": "六类业务的交接 PM01～10",
+        "href": "acceptance/services.md#product-map"
+      }
+    ],
+    "citations": [
+      {
+        "section": "关系",
+        "label": "AST12",
+        "href": "domains/rail/README.md#ast12"
+      },
+      {
+        "section": "约束",
+        "label": "数量核对",
+        "href": "domains/inbound/receipts.md#amounts"
+      },
+      {
+        "section": "场景验证",
+        "label": "RC03",
+        "href": "acceptance/receipts.md#rc03"
+      },
+      {
+        "section": "场景验证",
+        "label": "RC09",
+        "href": "acceptance/receipts.md#rc09"
+      }
+    ]
+  }
+}

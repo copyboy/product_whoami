@@ -1,0 +1,1851 @@
+{
+  "$schema": "../schema/scenario.schema.json",
+  "version": 2,
+  "id": "payment-integrity",
+  "name": "一笔付款，受理完整吗？",
+  "assumptions": "余额付款，甲乙份额隔离，无费用、不拆分。观察到受理为止。各分支给定不同的已提交记录和逐行匹配数，错误分支供识别差异，不代表允许的业务行为。",
+  "basis": "acceptance/ledger.md#payment-integrity",
+  "exceptions": "acceptance/ledger.md#payment-faults",
+  "journal": "domains/finance/README.md",
+  "normalLabel": "完整受理",
+  "units": {
+    "USD": 2,
+    "count": 0
+  },
+  "fields": {
+    "merchant": {
+      "label": "付款商户",
+      "unit": "text",
+      "actor": "merchant"
+    },
+    "opening": {
+      "label": "甲期初",
+      "unit": "USD",
+      "input": 70000
+    },
+    "other": {
+      "label": "乙期初",
+      "unit": "USD",
+      "input": 30000
+    },
+    "amount": {
+      "label": "本次付款",
+      "unit": "USD",
+      "input": 20000
+    },
+    "stray": {
+      "label": "异常单行",
+      "unit": "USD",
+      "input": 1000
+    },
+    "held": {
+      "label": "甲预留",
+      "unit": "USD",
+      "initial": 0
+    },
+    "quota": {
+      "label": "限额已占",
+      "unit": "USD",
+      "initial": 0
+    },
+    "debit": {
+      "label": "借方合计",
+      "unit": "USD",
+      "initial": 0
+    },
+    "credit": {
+      "label": "贷方合计",
+      "unit": "USD",
+      "initial": 0
+    },
+    "free": {
+      "label": "甲可用",
+      "unit": "USD",
+      "formula": "opening - held"
+    },
+    "orders": {
+      "label": "受理",
+      "unit": "count",
+      "initial": 0
+    },
+    "instructions": {
+      "label": "原指令",
+      "unit": "count",
+      "initial": 0
+    },
+    "todos": {
+      "label": "待办",
+      "unit": "count",
+      "initial": 0
+    },
+    "permits": {
+      "label": "外发许可",
+      "unit": "count",
+      "initial": 0
+    },
+    "planned": {
+      "label": "应有行数",
+      "unit": "count",
+      "initial": 0
+    },
+    "found": {
+      "label": "实际行数",
+      "unit": "count",
+      "initial": 0
+    },
+    "matched": {
+      "label": "逐项相符",
+      "unit": "count",
+      "initial": 0
+    },
+    "required": {
+      "label": "应有待办",
+      "unit": "count",
+      "initial": 0
+    },
+    "extra": {
+      "label": "多出行",
+      "unit": "count",
+      "formula": "found - matched"
+    },
+    "missing": {
+      "label": "缺失行",
+      "unit": "count",
+      "formula": "planned - matched"
+    },
+    "lost": {
+      "label": "缺失待办",
+      "unit": "count",
+      "formula": "required - taskMatches"
+    },
+    "over": {
+      "label": "借方差额",
+      "unit": "USD",
+      "formula": "debit - due",
+      "signed": true
+    },
+    "reply": {
+      "label": "入口应答",
+      "unit": "text",
+      "initial": "尚未提交"
+    },
+    "status": {
+      "label": "复核结论",
+      "unit": "text",
+      "initial": "已确认，未受理"
+    },
+    "due": {
+      "label": "应有借方",
+      "unit": "USD",
+      "initial": 0
+    },
+    "otherHeld": {
+      "label": "乙预留",
+      "unit": "USD",
+      "initial": 0
+    },
+    "otherFree": {
+      "label": "乙可用",
+      "unit": "USD",
+      "formula": "other - otherHeld - issue"
+    },
+    "pre": {
+      "label": "提交前判定",
+      "unit": "text",
+      "initial": "待受理"
+    },
+    "surplusTasks": {
+      "label": "多出待办",
+      "unit": "count",
+      "formula": "todos - taskMatches"
+    },
+    "taskMatches": {
+      "label": "原待办匹配数",
+      "unit": "count",
+      "initial": 0
+    },
+    "visible": {
+      "label": "投影可用",
+      "unit": "USD",
+      "initial": 70000
+    },
+    "issue": {
+      "label": "不平额",
+      "unit": "USD",
+      "initial": 0
+    }
+  },
+  "checks": [
+    [
+      "opening",
+      "=",
+      "free + held",
+      "请复核 甲期初"
+    ],
+    [
+      "debit",
+      "=",
+      "credit + issue",
+      "借贷差异与分支原件不符"
+    ],
+    [
+      "permits",
+      "=",
+      0,
+      "请复核 外发许可"
+    ],
+    [
+      "matched",
+      "<=",
+      "found",
+      "匹配行超出实际"
+    ],
+    [
+      "matched",
+      "<=",
+      "planned",
+      "匹配行超出预期"
+    ],
+    [
+      "other",
+      "=",
+      "otherFree + otherHeld + issue",
+      "乙的账面变动与异常分支不符"
+    ]
+  ],
+  "cards": {
+    "funds": {
+      "type": "metrics",
+      "title": "客户余额与限额 · USD",
+      "fields": [
+        "free",
+        "held",
+        "otherFree",
+        "otherHeld",
+        "quota"
+      ]
+    },
+    "facts": {
+      "type": "table",
+      "title": "付款是否完整",
+      "columns": [
+        "观察项",
+        "本次结果"
+      ],
+      "rows": [
+        [
+          "提交前判定",
+          "{pre}"
+        ],
+        [
+          "入口应答",
+          "{reply}"
+        ],
+        [
+          "受理 / 原指令 / 待办",
+          "{orders} / {instructions} / {todos}"
+        ],
+        [
+          "缺失 / 多出待办",
+          "{lost} / {surplusTasks}"
+        ],
+        [
+          "外发许可",
+          "{permits}"
+        ],
+        [
+          "复核",
+          "{status}"
+        ]
+      ]
+    },
+    "journal": {
+      "type": "table",
+      "title": "逐行核账 · USD",
+      "columns": [
+        "观察项",
+        "本次结果"
+      ],
+      "rows": [
+        [
+          "借方 / 贷方",
+          "{debit} / {credit}"
+        ],
+        [
+          "应有 / 实际 / 相符",
+          "{planned} / {found} / {matched} 行"
+        ],
+        [
+          "缺失 / 多出",
+          "{missing} / {extra} 行"
+        ],
+        [
+          "应有借方 / 差额",
+          "{due} / {over}"
+        ]
+      ]
+    }
+  },
+  "show": [
+    "funds",
+    "facts",
+    "journal"
+  ],
+  "overview": [
+    {
+      "label": "甲可用",
+      "value": "{free}"
+    },
+    {
+      "label": "甲预留",
+      "value": "{held}"
+    },
+    {
+      "label": "待办",
+      "value": "{todos}"
+    },
+    {
+      "label": "实际行数",
+      "value": "{found}"
+    },
+    {
+      "label": "缺失行",
+      "value": "{missing}"
+    },
+    {
+      "label": "多出行",
+      "value": "{extra}"
+    }
+  ],
+  "overviewNote": "甲可用与预留为 USD。待办按项、分录按行计数。对照各分支的终点。",
+  "finish": "verify",
+  "steps": [
+    {
+      "op": "confirm",
+      "title": "确认付款",
+      "hint": "还没有占款",
+      "explain": "{merchant} 已确认由甲单元向供应商付 {amount} USD。乙单元的余额不能用于这笔付款。",
+      "proof": "核原意图、确认版本、付款来源和可用范围。",
+      "models": [
+        "REL11",
+        "SVC07",
+        "TXN16"
+      ],
+      "set": {},
+      "summary": "{status} · 外发许可 {permits}",
+      "checks": [
+        [
+          "held",
+          "=",
+          0,
+          "请复核 甲预留"
+        ],
+        [
+          "found",
+          "=",
+          0,
+          "请复核 实际行数"
+        ],
+        [
+          "otherFree",
+          "=",
+          "other",
+          "乙可用受影响"
+        ],
+        [
+          "otherHeld",
+          "=",
+          0,
+          "乙出现多余预留"
+        ]
+      ],
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "payout.third",
+            "mandate.authorize"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "accept",
+      "title": "受理与预留一起生效",
+      "hint": "已预留 {held} USD",
+      "explain": "从甲可用转入指定预留，同时占额，建立原指令和待办。银行尚未收到付款。",
+      "proof": "核同一明细下的受理、占额、预留、凭证、原指令和待办。",
+      "models": [
+        "TXN16",
+        "SVC08",
+        "ACC04",
+        "ACC06",
+        "ACC07",
+        "AST10"
+      ],
+      "set": {
+        "held": "amount",
+        "quota": "amount",
+        "orders": 1,
+        "instructions": 1,
+        "todos": 1,
+        "required": 1,
+        "planned": 2,
+        "found": 2,
+        "matched": 2,
+        "debit": "amount",
+        "credit": "amount",
+        "reply": "受理成功",
+        "status": "已受理，待核对",
+        "due": "amount",
+        "pre": "允许受理",
+        "taskMatches": 1,
+        "visible": "opening - amount"
+      },
+      "summary": "{status} · 外发许可 {permits}",
+      "requires": [
+        "confirm"
+      ],
+      "entries": [
+        "J14"
+      ],
+      "checks": [
+        [
+          "held",
+          "=",
+          "amount",
+          "请复核 甲预留"
+        ],
+        [
+          "quota",
+          "=",
+          "amount",
+          "请复核 限额已占"
+        ],
+        [
+          "orders",
+          "=",
+          1,
+          "请复核 受理"
+        ],
+        [
+          "instructions",
+          "=",
+          1,
+          "请复核 原指令"
+        ],
+        [
+          "todos",
+          "=",
+          1,
+          "请复核 待办"
+        ],
+        [
+          "planned",
+          "=",
+          2,
+          "请复核 应有行数"
+        ],
+        [
+          "found",
+          "=",
+          2,
+          "请复核 实际行数"
+        ],
+        [
+          "matched",
+          "=",
+          2,
+          "请复核 逐项相符"
+        ],
+        [
+          "debit",
+          "=",
+          "amount",
+          "请复核 借方合计"
+        ],
+        [
+          "otherFree",
+          "=",
+          "other",
+          "乙可用受影响"
+        ],
+        [
+          "otherHeld",
+          "=",
+          0,
+          "乙出现多余预留"
+        ]
+      ],
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "payout.third",
+            "withdraw.reserve",
+            "ledger.post"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "verify",
+      "title": "从原件反查全部记录",
+      "hint": "钱只占用了一次",
+      "explain": "借甲可用、贷甲预留，各 {amount} USD。用原件逐行核对，来源、归属、用途和次数都相符。",
+      "proof": "另核原任务。允许接续原单，实际发送仍需单独取得许可。",
+      "models": [
+        "ACC04",
+        "ACC06",
+        "ACC07",
+        "ACC08",
+        "AST09"
+      ],
+      "set": {
+        "status": "受理完整，尚未外发"
+      },
+      "summary": "{status} · 外发许可 {permits}",
+      "requires": [
+        "accept"
+      ],
+      "entries": [
+        "J14"
+      ],
+      "checks": [
+        [
+          "held",
+          "=",
+          "amount",
+          "请复核 甲预留"
+        ],
+        [
+          "quota",
+          "=",
+          "amount",
+          "请复核 限额已占"
+        ],
+        [
+          "orders",
+          "=",
+          1,
+          "请复核 受理"
+        ],
+        [
+          "instructions",
+          "=",
+          1,
+          "请复核 原指令"
+        ],
+        [
+          "todos",
+          "=",
+          1,
+          "请复核 待办"
+        ],
+        [
+          "planned",
+          "=",
+          2,
+          "请复核 应有行数"
+        ],
+        [
+          "found",
+          "=",
+          2,
+          "请复核 实际行数"
+        ],
+        [
+          "matched",
+          "=",
+          2,
+          "请复核 逐项相符"
+        ],
+        [
+          "debit",
+          "=",
+          "amount",
+          "请复核 借方合计"
+        ],
+        [
+          "otherFree",
+          "=",
+          "other",
+          "乙可用受影响"
+        ],
+        [
+          "otherHeld",
+          "=",
+          0,
+          "乙出现多余预留"
+        ]
+      ],
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "ledger.post",
+            "withdraw.reserve"
+          ]
+        }
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "id": "rollback",
+      "name": "预留后失败，整笔回滚",
+      "code": "AT02",
+      "after": "confirm",
+      "compare": "verify",
+      "basis": "acceptance/ledger.md#payment-faults",
+      "steps": [
+        {
+          "op": "rollback",
+          "title": "报错后查清零新增",
+          "hint": "原确认仍在",
+          "explain": "内部处理已临时写入预留，随后返回失败对象。外层终止整笔受理。画面只列提交后的事实。",
+          "proof": "从独立会话核回滚结果、完整变动和队列。仅看到失败提示不能认定已回滚。",
+          "models": [
+            "TXN16",
+            "SVC08",
+            "ACC04",
+            "ACC06",
+            "ACC07",
+            "AST10"
+          ],
+          "set": {
+            "reply": "处理失败",
+            "status": "已证回滚，无新增",
+            "pre": "预留写入后失败，必须回滚"
+          },
+          "summary": "{status} · 外发许可 {permits}",
+          "requires": [
+            "confirm"
+          ],
+          "entries": [
+            "J14"
+          ],
+          "checks": [
+            [
+              "held",
+              "=",
+              0,
+              "请复核 甲预留"
+            ],
+            [
+              "quota",
+              "=",
+              0,
+              "请复核 限额已占"
+            ],
+            [
+              "orders",
+              "=",
+              0,
+              "请复核 受理"
+            ],
+            [
+              "instructions",
+              "=",
+              0,
+              "请复核 原指令"
+            ],
+            [
+              "todos",
+              "=",
+              0,
+              "请复核 待办"
+            ],
+            [
+              "found",
+              "=",
+              0,
+              "请复核 实际行数"
+            ],
+            [
+              "debit",
+              "=",
+              0,
+              "请复核 借方合计"
+            ],
+            [
+              "credit",
+              "=",
+              0,
+              "请复核 贷方合计"
+            ],
+            [
+              "otherFree",
+              "=",
+              "other",
+              "乙可用受影响"
+            ],
+            [
+              "otherHeld",
+              "=",
+              0,
+              "乙出现多余预留"
+            ]
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "ledger.post",
+                "withdraw.reserve"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "failed",
+      "name": "应回滚却完整落账",
+      "code": "AT03",
+      "after": "confirm",
+      "compare": "verify",
+      "basis": "acceptance/ledger.md#payment-faults",
+      "steps": [
+        {
+          "op": "failed",
+          "title": "应回滚却完整落账",
+          "hint": "多出 {extra} 行",
+          "explain": "预留写入后，业务已判失败。外层吞掉异常，错误地提交整笔。账面看似正常。",
+          "proof": "对照独立的失败记录。受理、占额、原指令、待办和全部分录都不应生效。隔离核查，阻止后继发送。",
+          "models": [
+            "SVC08",
+            "TXN16",
+            "ACC04",
+            "ACC06",
+            "ACC07"
+          ],
+          "set": {
+            "held": "amount",
+            "quota": "amount",
+            "orders": 1,
+            "instructions": 1,
+            "todos": 1,
+            "required": 0,
+            "planned": 0,
+            "found": 2,
+            "matched": 0,
+            "debit": "amount",
+            "credit": "amount",
+            "reply": "受理成功",
+            "status": "违规提交，隔离核查",
+            "due": 0,
+            "pre": "预留后失败，必须回滚",
+            "taskMatches": 0,
+            "visible": "opening - amount"
+          },
+          "summary": "{status} · 外发许可 {permits}",
+          "requires": [
+            "confirm"
+          ],
+          "entries": [
+            "J14"
+          ],
+          "warning": true,
+          "checks": [
+            [
+              "extra",
+              "=",
+              2,
+              "复核错误支观察量"
+            ],
+            [
+              "over",
+              "=",
+              "amount",
+              "复核错误支观察量"
+            ],
+            [
+              "todos",
+              "=",
+              1,
+              "复核错误支观察量"
+            ],
+            [
+              "otherFree",
+              "=",
+              "other",
+              "乙可用受影响"
+            ],
+            [
+              "otherHeld",
+              "=",
+              0,
+              "乙出现多余预留"
+            ],
+            [
+              "surplusTasks",
+              "=",
+              1,
+              "漏报多余待办"
+            ],
+            [
+              "lost",
+              "=",
+              0,
+              "无应有待办"
+            ]
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "ledger.post",
+                "withdraw.reserve"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "timeout",
+      "name": "提交后丢回复",
+      "code": "AT04",
+      "after": "confirm",
+      "compare": "verify",
+      "basis": "acceptance/ledger.md#payment-faults",
+      "steps": [
+        {
+          "op": "timeout",
+          "title": "商户看到超时",
+          "hint": "先别再付款",
+          "explain": "本支假设提交已成功。表里展示事后核实的账实，超时当下调用方尚不知结果。",
+          "proof": "按原意图查提交结论，查不清时限制重复占用和新执行。",
+          "models": [
+            "TXN16",
+            "SVC08",
+            "ACC04",
+            "ACC06",
+            "ACC07",
+            "AST10"
+          ],
+          "set": {
+            "held": "amount",
+            "quota": "amount",
+            "orders": 1,
+            "instructions": 1,
+            "todos": 1,
+            "required": 1,
+            "planned": 2,
+            "found": 2,
+            "matched": 2,
+            "debit": "amount",
+            "credit": "amount",
+            "reply": "超时",
+            "status": "调用方待查",
+            "due": "amount",
+            "pre": "允许受理",
+            "taskMatches": 1,
+            "visible": "opening - amount"
+          },
+          "summary": "{status} · 外发许可 {permits}",
+          "requires": [
+            "confirm"
+          ],
+          "entries": [
+            "J14"
+          ],
+          "checks": [
+            [
+              "held",
+              "=",
+              "amount",
+              "请复核 甲预留"
+            ],
+            [
+              "quota",
+              "=",
+              "amount",
+              "请复核 限额已占"
+            ],
+            [
+              "orders",
+              "=",
+              1,
+              "请复核 受理"
+            ],
+            [
+              "instructions",
+              "=",
+              1,
+              "请复核 原指令"
+            ],
+            [
+              "todos",
+              "=",
+              1,
+              "请复核 待办"
+            ],
+            [
+              "planned",
+              "=",
+              2,
+              "请复核 应有行数"
+            ],
+            [
+              "found",
+              "=",
+              2,
+              "请复核 实际行数"
+            ],
+            [
+              "matched",
+              "=",
+              2,
+              "请复核 逐项相符"
+            ],
+            [
+              "debit",
+              "=",
+              "amount",
+              "请复核 借方合计"
+            ],
+            [
+              "otherFree",
+              "=",
+              "other",
+              "乙可用受影响"
+            ],
+            [
+              "otherHeld",
+              "=",
+              0,
+              "乙出现多余预留"
+            ]
+          ],
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "payout.third"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "recover",
+          "title": "查回已受理的原单",
+          "hint": "沿原任务继续",
+          "explain": "独立核对只找到一份完整结果，重新发现原待办。没有第二笔预留。",
+          "proof": "核原指令、原任务、凭证与来源占用身份。",
+          "models": [
+            "TXN16",
+            "ACC04",
+            "AST10"
+          ],
+          "set": {
+            "status": "查回原单，不重付"
+          },
+          "summary": "{status} · 外发许可 {permits}",
+          "requires": [
+            "timeout"
+          ],
+          "entries": [
+            "J14"
+          ],
+          "checks": [
+            [
+              "held",
+              "=",
+              "amount",
+              "请复核 甲预留"
+            ],
+            [
+              "quota",
+              "=",
+              "amount",
+              "请复核 限额已占"
+            ],
+            [
+              "orders",
+              "=",
+              1,
+              "请复核 受理"
+            ],
+            [
+              "instructions",
+              "=",
+              1,
+              "请复核 原指令"
+            ],
+            [
+              "todos",
+              "=",
+              1,
+              "请复核 待办"
+            ],
+            [
+              "planned",
+              "=",
+              2,
+              "请复核 应有行数"
+            ],
+            [
+              "found",
+              "=",
+              2,
+              "请复核 实际行数"
+            ],
+            [
+              "matched",
+              "=",
+              2,
+              "请复核 逐项相符"
+            ],
+            [
+              "debit",
+              "=",
+              "amount",
+              "请复核 借方合计"
+            ],
+            [
+              "otherFree",
+              "=",
+              "other",
+              "乙可用受影响"
+            ],
+            [
+              "otherHeld",
+              "=",
+              0,
+              "乙出现多余预留"
+            ]
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "payout.third",
+                "withdraw.reserve"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "replay",
+      "code": "AT05",
+      "name": "两个入口同时受理",
+      "after": "confirm",
+      "compare": "verify",
+      "basis": "acceptance/ledger.md#payment-faults",
+      "steps": [
+        {
+          "op": "replay",
+          "title": "两个入口同时受理",
+          "hint": "只允许一份完整结果",
+          "explain": "原请求先提交，另一入口换号重提同一意图，撤销临时写入后查回原结果。",
+          "proof": "核相同意图和有效授权，分别检查原待办、凭证与额度占用。同键改额须拒绝。",
+          "models": [
+            "TXN16",
+            "SVC08",
+            "ACC04",
+            "ACC06",
+            "ACC07",
+            "AST10"
+          ],
+          "set": {
+            "held": "amount",
+            "quota": "amount",
+            "orders": 1,
+            "instructions": 1,
+            "todos": 1,
+            "required": 1,
+            "planned": 2,
+            "found": 2,
+            "matched": 2,
+            "debit": "amount",
+            "credit": "amount",
+            "reply": "返回原结果",
+            "status": "重复请求，复用原单",
+            "due": "amount",
+            "pre": "允许受理",
+            "taskMatches": 1,
+            "visible": "opening - amount"
+          },
+          "summary": "{status} · 外发许可 {permits}",
+          "requires": [
+            "confirm"
+          ],
+          "entries": [
+            "J14"
+          ],
+          "checks": [
+            [
+              "orders",
+              "=",
+              1,
+              "核对本支 受理"
+            ],
+            [
+              "quota",
+              "=",
+              "amount",
+              "核对本支 限额已占"
+            ],
+            [
+              "todos",
+              "=",
+              1,
+              "核对本支 待办"
+            ],
+            [
+              "held",
+              "=",
+              "amount",
+              "核对本支 甲预留"
+            ],
+            [
+              "extra",
+              "=",
+              0,
+              "核对本支 多出行"
+            ]
+          ],
+          "warning": false,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "payout.third",
+                "withdraw.reserve"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orphan",
+      "name": "分录正确，却丢了待办",
+      "code": "AT06",
+      "after": "confirm",
+      "compare": "verify",
+      "basis": "acceptance/ledger.md#payment-faults",
+      "steps": [
+        {
+          "op": "orphan",
+          "title": "账对了，付款却无人续办",
+          "hint": "缺 {lost} 项待办",
+          "explain": "这是必须检出的错误提交。两行分录齐全，但原明细没有可恢复的任务。",
+          "proof": "核完整任务清册，隔离差异，禁止重新受理或直接补发。",
+          "models": [
+            "TXN16",
+            "SVC08",
+            "ACC04",
+            "ACC06",
+            "ACC07",
+            "AST10"
+          ],
+          "set": {
+            "held": "amount",
+            "quota": "amount",
+            "orders": 1,
+            "instructions": 1,
+            "todos": 0,
+            "required": 1,
+            "planned": 2,
+            "found": 2,
+            "matched": 2,
+            "debit": "amount",
+            "credit": "amount",
+            "reply": "受理成功",
+            "status": "缺待办，隔离核查",
+            "due": "amount",
+            "pre": "允许受理",
+            "taskMatches": 0,
+            "visible": "opening - amount"
+          },
+          "summary": "{status} · 外发许可 {permits}",
+          "requires": [
+            "confirm"
+          ],
+          "entries": [
+            "J14"
+          ],
+          "checks": [
+            [
+              "lost",
+              "=",
+              1,
+              "请复核 少待办"
+            ],
+            [
+              "found",
+              "=",
+              2,
+              "请复核 实际行数"
+            ],
+            [
+              "otherFree",
+              "=",
+              "other",
+              "乙可用受影响"
+            ],
+            [
+              "otherHeld",
+              "=",
+              0,
+              "乙出现多余预留"
+            ]
+          ],
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.reserve",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pair",
+      "name": "另一组多了一借一贷",
+      "code": "AT07",
+      "after": "confirm",
+      "compare": "verify",
+      "basis": "acceptance/ledger.md#payment-lines",
+      "steps": [
+        {
+          "op": "pair",
+          "title": "另一组多了一借一贷",
+          "hint": "多出 {extra} 行",
+          "explain": "另一凭证子组把乙的 {stray} USD 转入预留。两边同时多记，借贷仍相等。",
+          "proof": "逐组查乙的原件。乙没有付款指示，乙预留应为零。",
+          "models": [
+            "SVC08",
+            "TXN16",
+            "ACC04",
+            "ACC06",
+            "ACC07"
+          ],
+          "set": {
+            "held": "amount",
+            "quota": "amount",
+            "orders": 1,
+            "instructions": 1,
+            "todos": 1,
+            "required": 1,
+            "planned": 2,
+            "found": 4,
+            "matched": 2,
+            "debit": "amount + stray",
+            "credit": "amount + stray",
+            "reply": "受理成功",
+            "status": "跨组多记，隔离核查",
+            "due": "amount",
+            "pre": "允许受理",
+            "otherHeld": "stray",
+            "taskMatches": 1,
+            "visible": "opening - amount"
+          },
+          "summary": "{status} · 外发许可 {permits}",
+          "requires": [
+            "confirm"
+          ],
+          "entries": [
+            "J14"
+          ],
+          "warning": true,
+          "checks": [
+            [
+              "extra",
+              "=",
+              2,
+              "复核错误支观察量"
+            ],
+            [
+              "otherFree",
+              "=",
+              "other - stray",
+              "复核错误支观察量"
+            ],
+            [
+              "otherHeld",
+              "=",
+              "stray",
+              "复核错误支观察量"
+            ],
+            [
+              "over",
+              "=",
+              "stray",
+              "复核错误支观察量"
+            ]
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "ledger.post"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "single",
+      "code": "AT07",
+      "name": "只多出一条借方",
+      "after": "confirm",
+      "compare": "verify",
+      "basis": "acceptance/ledger.md#payment-lines",
+      "steps": [
+        {
+          "op": "single",
+          "title": "只多出一条借方",
+          "hint": "借贷差 {issue} USD",
+          "explain": "另组只有一行，借乙可用 {stray} USD，无对应贷行。乙账面比原件少了 {stray} USD。",
+          "proof": "追到另组的乙可用借行，核原始变动和入账依据。错误余额不得用于付款。",
+          "models": [
+            "TXN16",
+            "SVC08",
+            "ACC04",
+            "ACC06",
+            "ACC07",
+            "AST10"
+          ],
+          "set": {
+            "held": "amount",
+            "quota": "amount",
+            "orders": 1,
+            "instructions": 1,
+            "todos": 1,
+            "required": 1,
+            "planned": 2,
+            "found": 3,
+            "matched": 2,
+            "debit": "amount + stray",
+            "credit": "amount",
+            "reply": "受理成功",
+            "status": "单边多记，隔离核查",
+            "due": "amount",
+            "pre": "允许受理",
+            "taskMatches": 1,
+            "visible": "opening - amount",
+            "issue": "stray"
+          },
+          "summary": "{status} · 外发许可 {permits}",
+          "requires": [
+            "confirm"
+          ],
+          "entries": [
+            "J14"
+          ],
+          "checks": [
+            [
+              "extra",
+              "=",
+              1,
+              "核对本支 多出行"
+            ],
+            [
+              "issue",
+              "=",
+              "stray",
+              "核对本支 不平额"
+            ],
+            [
+              "otherHeld",
+              "=",
+              0,
+              "核对本支 乙预留"
+            ],
+            [
+              "otherFree",
+              "=",
+              "other - stray",
+              "核对本支 乙可用"
+            ]
+          ],
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "ledger.post"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extra",
+      "name": "余额正确，却多出四行",
+      "code": "AT08",
+      "after": "confirm",
+      "compare": "verify",
+      "basis": "acceptance/ledger.md#payment-lines",
+      "steps": [
+        {
+          "op": "extra",
+          "title": "多记再反向记，余额没变",
+          "hint": "多出 {extra} 行",
+          "explain": "原两行仍在。另一凭证子组中，乙被额外转入预留 {stray} USD，又被原额转回。借贷相等，乙期末仍是 {otherFree} USD。",
+          "proof": "核全量增量，两次无依据的转移各多一借一贷。两个方向的合计均超出 {over} USD。",
+          "models": [
+            "ACC04",
+            "ACC06",
+            "ACC07",
+            "ACC08"
+          ],
+          "set": {
+            "held": "amount",
+            "quota": "amount",
+            "orders": 1,
+            "instructions": 1,
+            "todos": 1,
+            "required": 1,
+            "planned": 2,
+            "found": 6,
+            "matched": 2,
+            "debit": "amount + stray + stray",
+            "credit": "amount + stray + stray",
+            "reply": "受理成功",
+            "status": "多记，隔离核查",
+            "due": "amount",
+            "pre": "允许受理",
+            "taskMatches": 1,
+            "visible": "opening - amount"
+          },
+          "summary": "{status} · 外发许可 {permits}",
+          "requires": [
+            "confirm"
+          ],
+          "entries": [
+            "J14"
+          ],
+          "checks": [
+            [
+              "extra",
+              "=",
+              4,
+              "请复核 多出行"
+            ],
+            [
+              "missing",
+              "=",
+              0,
+              "请复核 缺失行"
+            ],
+            [
+              "over",
+              "=",
+              "stray + stray",
+              "请复核 借方超额"
+            ],
+            [
+              "otherFree",
+              "=",
+              "other",
+              "乙可用受影响"
+            ],
+            [
+              "otherHeld",
+              "=",
+              0,
+              "乙出现多余预留"
+            ]
+          ],
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "ledger.post"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wrong",
+      "name": "行数正确，却挂错付款",
+      "code": "AT09",
+      "after": "confirm",
+      "compare": "verify",
+      "basis": "acceptance/ledger.md#payment-lines",
+      "steps": [
+        {
+          "op": "wrong",
+          "title": "贷方指向了另一笔付款",
+          "hint": "缺 {missing} 行，多 {extra} 行",
+          "explain": "原始金额、方向与余额都正常。按付款明细逐行核对，只有借方能匹配原件。",
+          "proof": "列明缺少的原贷行及多出的错误贷行。仅查行数和借贷合计会漏掉。",
+          "models": [
+            "TXN16",
+            "ACC06",
+            "ACC07"
+          ],
+          "set": {
+            "held": "amount",
+            "quota": "amount",
+            "orders": 1,
+            "instructions": 1,
+            "todos": 1,
+            "required": 1,
+            "planned": 2,
+            "found": 2,
+            "matched": 1,
+            "debit": "amount",
+            "credit": "amount",
+            "reply": "受理成功",
+            "status": "引用错配，隔离核查",
+            "due": "amount",
+            "pre": "允许受理",
+            "taskMatches": 1,
+            "visible": "opening - amount"
+          },
+          "summary": "{status} · 外发许可 {permits}",
+          "requires": [
+            "confirm"
+          ],
+          "entries": [
+            "J14"
+          ],
+          "checks": [
+            [
+              "found",
+              "=",
+              2,
+              "请复核 实际行数"
+            ],
+            [
+              "missing",
+              "=",
+              1,
+              "请复核 缺失行"
+            ],
+            [
+              "extra",
+              "=",
+              1,
+              "请复核 多出行"
+            ],
+            [
+              "over",
+              "=",
+              0,
+              "请复核 借方超额"
+            ],
+            [
+              "otherFree",
+              "=",
+              "other",
+              "乙可用受影响"
+            ],
+            [
+              "otherHeld",
+              "=",
+              0,
+              "乙出现多余预留"
+            ]
+          ],
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "ledger.post"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "split",
+      "code": "AT09",
+      "name": "合计不变，擅自拆行",
+      "after": "confirm",
+      "compare": "verify",
+      "basis": "acceptance/ledger.md#payment-lines",
+      "steps": [
+        {
+          "op": "split",
+          "title": "合计不变，擅自拆行",
+          "hint": "原行缺 {missing}，另多 {extra}",
+          "explain": "借、贷各被拆成两条等额记录。本例只有一份不可拆的来源，任何一条都与原件金额不符。",
+          "proof": "核原明细、子组、方向和每行金额，不能先合计再对账。",
+          "models": [
+            "TXN16",
+            "SVC08",
+            "ACC04",
+            "ACC06",
+            "ACC07",
+            "AST10"
+          ],
+          "set": {
+            "held": "amount",
+            "quota": "amount",
+            "orders": 1,
+            "instructions": 1,
+            "todos": 1,
+            "required": 1,
+            "planned": 2,
+            "found": 4,
+            "matched": 0,
+            "debit": "amount",
+            "credit": "amount",
+            "reply": "受理成功",
+            "status": "擅自拆行，隔离核查",
+            "due": "amount",
+            "pre": "允许受理",
+            "taskMatches": 1,
+            "visible": "opening - amount"
+          },
+          "summary": "{status} · 外发许可 {permits}",
+          "requires": [
+            "confirm"
+          ],
+          "entries": [
+            "J14"
+          ],
+          "checks": [
+            [
+              "missing",
+              "=",
+              2,
+              "核对本支 缺失行"
+            ],
+            [
+              "extra",
+              "=",
+              4,
+              "核对本支 多出行"
+            ],
+            [
+              "over",
+              "=",
+              0,
+              "核对本支 借方差额"
+            ]
+          ],
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "ledger.post"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "projection",
+      "code": "AT10",
+      "name": "账已提交，投影仍旧",
+      "after": "confirm",
+      "compare": "verify",
+      "basis": "acceptance/ledger.md#payment-lines",
+      "steps": [
+        {
+          "op": "projection",
+          "title": "账已提交，投影仍旧",
+          "hint": "旧投影显示 {visible} USD",
+          "explain": "权威分录已经生效，但甲的查询投影仍显示期初数。不能据此继续动款。",
+          "proof": "先核对提交截点和完整分录。投影落后不能补记一笔同样的凭证。",
+          "models": [
+            "TXN16",
+            "SVC08",
+            "ACC04",
+            "ACC06",
+            "ACC07",
+            "AST10",
+            "ACC08"
+          ],
+          "set": {
+            "held": "amount",
+            "quota": "amount",
+            "orders": 1,
+            "instructions": 1,
+            "todos": 1,
+            "required": 1,
+            "planned": 2,
+            "found": 2,
+            "matched": 2,
+            "debit": "amount",
+            "credit": "amount",
+            "reply": "受理成功",
+            "status": "限制使用旧投影",
+            "due": "amount",
+            "pre": "允许受理",
+            "taskMatches": 1,
+            "visible": "opening"
+          },
+          "summary": "{status} · 外发许可 {permits}",
+          "requires": [
+            "confirm"
+          ],
+          "entries": [
+            "J14"
+          ],
+          "checks": [
+            [
+              "visible",
+              "=",
+              "opening",
+              "核对本支 投影可用"
+            ],
+            [
+              "found",
+              "=",
+              2,
+              "核对本支 实际行数"
+            ]
+          ],
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "ledger.post",
+                "withdraw.reserve"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "rebuilt",
+          "title": "重建投影，不补记账",
+          "hint": "恢复为 {visible} USD",
+          "explain": "从原分录重建同截点余额，甲投影恢复到 {visible} USD。",
+          "proof": "凭证和分录数量不增加。",
+          "models": [
+            "ACC04",
+            "ACC06",
+            "ACC07",
+            "ACC08"
+          ],
+          "set": {
+            "visible": "free",
+            "status": "投影已追平"
+          },
+          "summary": "{status} · 外发许可 {permits}",
+          "requires": [
+            "projection"
+          ],
+          "entries": [
+            "J14"
+          ],
+          "checks": [
+            [
+              "held",
+              "=",
+              "amount",
+              "请复核 甲预留"
+            ],
+            [
+              "quota",
+              "=",
+              "amount",
+              "请复核 限额已占"
+            ],
+            [
+              "orders",
+              "=",
+              1,
+              "请复核 受理"
+            ],
+            [
+              "instructions",
+              "=",
+              1,
+              "请复核 原指令"
+            ],
+            [
+              "todos",
+              "=",
+              1,
+              "请复核 待办"
+            ],
+            [
+              "planned",
+              "=",
+              2,
+              "请复核 应有行数"
+            ],
+            [
+              "found",
+              "=",
+              2,
+              "请复核 实际行数"
+            ],
+            [
+              "matched",
+              "=",
+              2,
+              "请复核 逐项相符"
+            ],
+            [
+              "debit",
+              "=",
+              "amount",
+              "请复核 借方合计"
+            ],
+            [
+              "otherFree",
+              "=",
+              "other",
+              "乙可用受影响"
+            ],
+            [
+              "otherHeld",
+              "=",
+              0,
+              "乙出现多余预留"
+            ],
+            [
+              "visible",
+              "=",
+              "free",
+              "投影未追平"
+            ]
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "ledger.post",
+                "withdraw.reserve"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

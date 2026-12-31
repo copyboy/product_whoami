@@ -1,0 +1,118 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "AST03",
+  "name": "收款标识分配",
+  "group": "AST",
+  "topic": "AST0",
+  "owner": "rail",
+  "status": "待补",
+  "summary": "虚拟户、地址、附言按上下文和分配区间定位，迟报查原归属",
+  "note": "旧标识按原区间回查。真实复用间隔、迟报覆盖及退休条件待证。",
+  "condition": "",
+  "gaps": [
+    "生命周期",
+    "约束",
+    "场景验证"
+  ],
+  "answers": {
+    "对象": "分配身份指向实际工具、持有主体、网络及资产、机构命名空间、地址或虚拟户、必要标签、适用范围、分配版本和有效区间。短期展示码和实际收款定位分开。",
+    "关系": "一个工具可有多个标识或多段分配。标识可指向一个经营单元、特定尝试或共享收款范围。共享时须另取可判归属的证据。",
+    "职责": "rail 维护分配和历史查询，inbound 解释候选。分配给客户并不证明实际控制或资金归属。",
+    "生命周期": "可分配 → 生效 → 停止展示或撤销 → 留存旧映射。回收重配先核重叠风险和可辨的历史边界，不能辨别则不自动重用。回收前清点未决与迟报。原机构命名空间和分配时段可重建才可退役旧读取能力。",
+    "约束": "按约定时钟、区间端点和完整标识组合核排他范围。争同一组合及重叠期间。无有效时点、标签丢失或重叠冲突只交候选。按发生时点归属的协议不得拿回调到达时间代替。",
+    "场景验证": "RC03 同一地址换单元、延迟回调、区间边界各查原映射。"
+  },
+  "caps": [
+    "collection.assign",
+    "inbound.claim"
+  ],
+  "fields": [
+    {
+      "name": "分配身份",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "实际工具",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "持有主体",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "机构命名空间",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "分配版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN06",
+      "kind": "引用",
+      "label": "提供原时段归属候选",
+      "note": "按可信发生时点判历史分配，归属不清时保留待认领。"
+    }
+  ],
+  "evidence": {
+    "source": "docs/business/instruments.md#paths",
+    "ownerRef": "domains/rail/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "href": "domains/rail/README.md#ast03",
+        "label": "收单范围六问"
+      },
+      {
+        "label": "从账上存量到实际交付",
+        "href": "docs/business/treasury.md#asset-proof"
+      },
+      {
+        "label": "控制、许可与查证范围",
+        "href": "domains/rail/README.md#control-proof"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "BA04",
+        "href": "acceptance/business.md#ba04"
+      },
+      {
+        "label": "E10",
+        "href": "acceptance/scenarios.md#e10"
+      },
+      {
+        "label": "RC03",
+        "href": "acceptance/receipts.md#rc03"
+      },
+      {
+        "label": "同一资金池的七个时点及反例",
+        "href": "acceptance/usd-delivery.md#asset-checks"
+      }
+    ],
+    "citations": [
+      {
+        "section": "场景验证",
+        "label": "RC03",
+        "href": "acceptance/receipts.md#rc03"
+      }
+    ]
+  }
+}

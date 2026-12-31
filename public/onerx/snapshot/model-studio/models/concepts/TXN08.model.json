@@ -1,0 +1,166 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN08",
+  "name": "认领分配与撤回",
+  "group": "TXN",
+  "topic": "TXN1",
+  "owner": "inbound",
+  "status": "有据",
+  "summary": "按外部子项和认领明细分配，可多对多，保留剩余与反转依据",
+  "note": "保留多对多数量与撤认、反转和下游消费的竞争",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "认领行有不可变身份、来源子项及份额、去向业务、适用时的尝试、依据版本、原单位、本次量与决定。撤回或反转另有原行、范围、原因和本次变动身份。",
+    "关系": "多对多按明细逐条落定，候选没有消费权。每行指向一个目的。每份已认领量可追至未转列、经济分配、充值或经批准的后续处置。重分须有撤回链。",
+    "职责": "inbound 判残量、归属和撤认。客户或运营仅提交证明或申请。rail 不选商户，outbound 不直接改认领。已提交的 ClaimAllocated 供核对，单条事件不能代替达标或应付确认。",
+    "生命周期": "候选 → 有效归属 → 未转列或已消费。归属错误可部分撤回，未用且无保护时恢复可分量。证据冲突先限制，有效来源减少按原行另记缺口。已消费只能走关联调整。",
+    "约束": "对来源、原行、订单目标和所有实际共享限制在同一提交重核，逐份处理量大于零，不得超过两端剩余。缺归属、先后依据或可拆条款时不按比例猜、不静默截短。并发失败重读原余量。反转命中已用来源时，历史消耗保留。来源级未定位差额与逐行已定位缺口互斥，映射到多笔成交时只核原量一次。恢复逐份核原反转行仍缺量和总缺口。恢复后的再次失效另核当时有效份额，已用量补回支持不增加可再用量。",
+    "场景验证": "RC12、RC14、RC17～18 核撤认、反转和消费竞态。"
+  },
+  "caps": [
+    "inbound.claim",
+    "rail.confirm",
+    "collection.receive"
+  ],
+  "fields": [
+    {
+      "name": "来源子项",
+      "type": "外部变动引用",
+      "candidate": false,
+      "note": "多份证明对应同一变动时只给一份原量。"
+    },
+    {
+      "name": "来源份额",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "去向业务",
+      "type": "业务引用",
+      "candidate": false,
+      "note": "每行只指向一个目的。候选不能占用已认领量。"
+    },
+    {
+      "name": "依据版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "本次量",
+      "type": "资产数量",
+      "candidate": false,
+      "note": "按原资产单位限定，正向认领量为正且不超过两端剩余。"
+    },
+    {
+      "name": "认领行标识",
+      "type": "业务标识",
+      "candidate": false,
+      "note": "同一有效分配只计一次，撤回和反转另引原行。"
+    },
+    {
+      "name": "已用来源缺口",
+      "type": "原子项、变化依据、已用量与定位状态",
+      "note": "保留原量、当前失去支持量及恢复依据。不同去向的同一缺口不重复归集。",
+      "candidate": false
+    },
+    {
+      "name": "恢复分配",
+      "type": "原反转行与本次恢复份额",
+      "candidate": false,
+      "note": "逐行记录本次量和仍缺量，同次核来源有效版本。"
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN10",
+      "label": "按来源份额追至清分",
+      "kind": "引用",
+      "note": "仅实收在先的清分使用此关联。有效认领可合并或拆分，受来源和业务两端剩余量限制。对手权利不能作为来款认领。",
+      "left": "0..*",
+      "right": "0..*"
+    }
+  ],
+  "evidence": {
+    "source": "domains/inbound/README.md#boundary",
+    "ownerRef": "domains/inbound/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "href": "domains/inbound/receipts.md#txn08",
+        "label": "六问"
+      },
+      {
+        "label": "交易与经济结果 · 业务推导",
+        "href": "docs/business/transactions.md#results"
+      },
+      {
+        "label": "共享余额的来源与反转",
+        "href": "docs/business/funds.md#mixed"
+      },
+      {
+        "label": "多次反转和重核",
+        "href": "docs/operations/reconciliation.md#restoration"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "TX-02",
+        "href": "acceptance/invariants.md#tx-02"
+      },
+      {
+        "label": "BA08",
+        "href": "acceptance/business.md#ba08"
+      },
+      {
+        "label": "RC12",
+        "href": "acceptance/receipts.md#rc12"
+      },
+      {
+        "label": "分笔付款与合同对照",
+        "href": "acceptance/receipts.md#result-pairs"
+      },
+      {
+        "label": "RC14 并发撤认",
+        "href": "acceptance/receipts.md#rc14"
+      },
+      {
+        "label": "多单贯通",
+        "href": "acceptance/mixed.md#late"
+      },
+      {
+        "label": "M13～20",
+        "href": "acceptance/mixed.md#restore"
+      }
+    ],
+    "citations": [
+      {
+        "section": "职责",
+        "label": "ClaimAllocated",
+        "href": "domains/inbound/README.md#boundary"
+      },
+      {
+        "section": "场景验证",
+        "label": "RC12",
+        "href": "acceptance/receipts.md#rc12"
+      },
+      {
+        "section": "场景验证",
+        "label": "RC14",
+        "href": "acceptance/receipts.md#rc14"
+      },
+      {
+        "section": "场景验证",
+        "label": "RC17～18",
+        "href": "acceptance/receipts.md#rc17"
+      }
+    ]
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "REL11",
+  "name": "委托与逐笔确认",
+  "group": "REL",
+  "topic": "REL2",
+  "owner": "control",
+  "status": "有据",
+  "summary": "代发起、确认及预授权分列，逐项核资格与使用量",
+  "note": "撤权按每一明细的许可时点判断，可能外发者只查原指令",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "委托记录谁有权授予、谁被代表、谁代办、可做的动作、目标范围、确认模式、期限、撤销条件与版本。逐笔确认另有明细身份、确认人、所见内容版本、决定、时间与有效期。预授权按明确范围和累计使用量逐笔留下使用引用。",
+    "关系": "一份委托可支持多次符合条件的申请。每项确认只绑定一项明确内容，可有多个审批决定，须满足适用的审批组合。批量确认绑定不可替换的明细集合及逐项内容。周期计划只产生候选意图，仍按明细取权。",
+    "职责": "control 管理委托、确认、额度和复核结果。outbound 保存申请及内容版本，finance 保护来源，rail 承担指令和一次许可。按 Q05 默认不准代动款，平台仅获代发起时须由权利人一侧按要求确认。预授权须有单独依据。",
+    "生命周期": "拟授予 → 有效 → 限制、到期或撤销。明细可待确认、通过、拒绝或因内容变化失效。生效期间才可新增使用。已用同一确认只回查原作用结果。许可前复核，许可后按阻断时点处理。续签不能复活已失效确认。",
+    "约束": "绑定主体、商户、单元、权利人、代表链、来源账户或义务份额、金额资产、费用及报价条件、用途、受款人和工具版本、入口、期限及约定通道限制。受保护内容改变即重判，逐笔模式须重新确认。预授权逐项验单笔和累计上限。拆批、换键、换日不抹去已用量和未决风险。代录和代发起不能代确认。按有权者所见的明细版本和环节核审批组合，状态字段不作决定，重放或切换角色不得重复计票。",
+    "场景验证": "R11 交错确认、撤权、许可及批次重投。R17 比较两个任务和手工并发使用最后额度。结合 BA06 核无权代确认。AX01～03 核同名确认动作替换、审批写入和目标改版。"
+  },
+  "caps": [
+    "mandate.authorize",
+    "payout.third",
+    "settlement.schedule"
+  ],
+  "fields": [
+    {
+      "name": "授予方",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "代表方",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "代办方",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "目标范围",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "确认模式",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "SVC07",
+      "label": "逐动作核委托内容",
+      "kind": "约束",
+      "note": "代发起不包含确认、发送或查其他人的权利"
+    }
+  ],
+  "evidence": {
+    "source": "domains/control/authorization.md#rel11",
+    "ownerRef": "domains/control/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从原约到两笔提现",
+        "href": "docs/architecture/business-model.md#trace"
+      },
+      {
+        "label": "付款动作与决定依据",
+        "href": "domains/control/authorization.md#action-authority"
+      }
+    ],
+    "checks": [
+      {
+        "label": "决策",
+        "href": "docs/architecture/model-map.md#decisions"
+      },
+      {
+        "label": "BA06",
+        "href": "acceptance/business.md#ba06"
+      },
+      {
+        "label": "L21",
+        "href": "acceptance/ledger.md#l21"
+      },
+      {
+        "label": "R11",
+        "href": "acceptance/relationships.md#r11"
+      },
+      {
+        "label": "R12",
+        "href": "acceptance/relationships.md#r12"
+      },
+      {
+        "label": "R17",
+        "href": "acceptance/relationships.md#r17"
+      },
+      {
+        "label": "R18",
+        "href": "acceptance/relationships.md#r18"
+      },
+      {
+        "label": "五组贯通",
+        "href": "acceptance/trace.md#reverse"
+      },
+      {
+        "label": "动作与权限 AX01～10",
+        "href": "acceptance/evolution.md#action-binding"
+      },
+      {
+        "label": "S07 跨域反例与证据边界",
+        "href": "acceptance/evolution.md#s07"
+      }
+    ],
+    "citations": [
+      {
+        "section": "职责",
+        "label": "Q05",
+        "href": "docs/decisions.md#q05"
+      },
+      {
+        "section": "生命周期",
+        "label": "阻断时点",
+        "href": "domains/control/authorization.md#cut"
+      },
+      {
+        "section": "场景验证",
+        "label": "R11",
+        "href": "acceptance/relationships.md#r11"
+      },
+      {
+        "section": "场景验证",
+        "label": "R17",
+        "href": "acceptance/relationships.md#r17"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA06",
+        "href": "acceptance/business.md#ba06"
+      }
+    ]
+  }
+}

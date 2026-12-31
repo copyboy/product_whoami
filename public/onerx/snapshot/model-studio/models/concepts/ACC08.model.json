@@ -1,0 +1,84 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "ACC08",
+  "name": "余额投影与重建截点",
+  "group": "ACC",
+  "topic": "ACC1",
+  "owner": "finance",
+  "status": "有据",
+  "summary": "按无遗漏的已提交范围重建，保留后续增量，投影错误不补账",
+  "note": "复核先后提交颠倒和重建期间新增，查询按角色裁剪",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "在确定账簿、账户、资产与连续提交截点上，按分户重建期初、有效增减和期末。",
+    "关系": "以已提交分录为依据，另查限制与预留。客户视图及账单沿用相同范围和截点。",
+    "职责": "finance 重建、复核和切换投影，展示方按当前授权裁剪。投影不能产生新资金事实。",
+    "生命周期": "从可信快照补至无空洞截点，隔离复核并追平并发新增，切换失败保留旧版。先逐行验证起点，备份恢复另核原许可及外部动作，缺证不放行。",
+    "约束": "最大行号不能证明连续。仅投影偏离才重建。重放不补账、不发通知、不触发渠道。切换前后按提交边界区分起点、追平量及后继写入，逐份核实覆盖。用量或限制冲突时不切换，超时先核生效版本。回退也须追平并同时核对投影和版本。",
+    "场景验证": "L23 先后提交颠倒且重建期间有新增，最终每行一次。L17 区分少显示与真实漏账。由快照覆盖内漏行和备份早于许可区分账务重建与外发查证。HC06 在三个提交位置补 40，重建后均只认 100。"
+  },
+  "caps": [
+    "ledger.post",
+    "merchant.query"
+  ],
+  "fields": [
+    {
+      "name": "重建依据",
+      "type": "范围、可信起点与提交边界",
+      "note": "校验覆盖区间、行数、控制总量及差异。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "ACC13",
+      "kind": "核对",
+      "label": "核对期初变动和期末",
+      "note": "余额构成与明细同截点，局部查询不据此推全额。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/finance/README.md#rebuild",
+    "ownerRef": "domains/finance/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "一份责任怎样入账和核对",
+        "href": "domains/finance/README.md#responsibility"
+      },
+      {
+        "label": "逐份分录、并发与差异复核",
+        "href": "domains/finance/README.md#proof-parts"
+      },
+      {
+        "label": "承接跨期核对",
+        "href": "domains/finance/README.md#cutover"
+      }
+    ],
+    "checks": [
+      {
+        "label": "视图",
+        "href": "docs/architecture/model-map.md#views"
+      },
+      {
+        "label": "F03",
+        "href": "acceptance/invariants.md#f03"
+      },
+      {
+        "label": "L23",
+        "href": "acceptance/ledger.md#l23"
+      },
+      {
+        "label": "六个时点与差异反查",
+        "href": "acceptance/ledger.md#responsibility-checks"
+      },
+      {
+        "label": "跨期承接 HC01～08",
+        "href": "acceptance/responsibility.md#cutover"
+      }
+    ],
+    "citations": []
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "SVC10",
+  "name": "费率与结算条款",
+  "group": "SVC",
+  "topic": "SVC2",
+  "owner": "pricing-fx",
+  "status": "有据",
+  "summary": "明确条款优先、计价方向、阶梯、接受与回溯调整",
+  "note": "原费可复算，固定承诺、实际成交及交割分别有据",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "条款以约定身份、版本、适用范围和费用或结算项目定位。写明计费对象、触发事件、时间口径、基数、单位、费率、承担人、计价方向、加点、阶梯、上下限、费用资产、舍入及退费，区分付款人、商户及经营主体各自承担的结果。",
+    "关系": "一个服务可同时引用多项独立条款，一项收费或承诺必须有可解释的有效条款组合。服务默认、商户特约、单元差异和活动例外按原协议逐项覆盖或叠加。报价、商户结算承诺、资金成交及交割分别引用，不要求一对一。",
+    "职责": "party 维护约定来源，product 确认可用范围，pricing-fx 维护计算含义与版本、已接受的价格及成交分配。来源产品留接受事实、原费用及经济分配，outbound 管应付，finance 承担实际账务。条款不直接增加可用余额。",
+    "生命周期": "拟定 → 核准待生效 → 生效 → 停新报价或替代 → 存量解释。接受前到期停止使用，按需重新报价并取得接受。已接受结果锁原依据，后到实收仍核原履行条件。退款、追补、退费和回溯调整另留关联与金额。",
+    "约束": "逐项有明确适用与优先依据才可覆盖。缺少必需费率不能填零，同级冲突不猜。相同费用净扣与另收互斥。已固定商户目标时不得因实际成交变化重报原价。缺折算、尾差或损失依据时暂停相关承诺或调整。",
+    "场景验证": "SV10 区分加点、固定承诺、实际兑换与交割。SV18 检查同级特约、阶梯跨期和退款。SV27 核折算依据。SV30、SV31 对照特约是否命中、优先依据和重试后下一笔费用。参照 E14、BA20～21。"
+  },
+  "caps": [
+    "fee.calculate",
+    "settlement.fx",
+    "acquiring.quote"
+  ],
+  "fields": [
+    {
+      "name": "约定身份",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "适用范围",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "计费对象",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "触发事件",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN09",
+      "label": "按原条款计算费项",
+      "kind": "约束",
+      "note": "逐项核触发、承担人及是否已含"
+    },
+    {
+      "to": "TXN04",
+      "label": "限定对客报价",
+      "kind": "约束",
+      "note": "按适用条款核方向、接受与有效期"
+    },
+    {
+      "to": "TXN05",
+      "kind": "约束",
+      "label": "区分固定毛额与净得",
+      "note": "按接受版本核承诺对象、金额和成立条件，模板不覆盖旧约"
+    }
+  ],
+  "evidence": {
+    "source": "domains/pricing-fx/README.md#svc10",
+    "ownerRef": "domains/pricing-fx/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从原约到两笔提现",
+        "href": "docs/architecture/business-model.md#trace"
+      }
+    ],
+    "checks": [
+      {
+        "label": "决策",
+        "href": "docs/architecture/model-map.md#decisions"
+      },
+      {
+        "label": "BA20",
+        "href": "acceptance/business.md#ba20"
+      },
+      {
+        "label": "E14",
+        "href": "acceptance/scenarios.md#e14"
+      },
+      {
+        "label": "SV10",
+        "href": "acceptance/services.md#sv10"
+      },
+      {
+        "label": "SV17",
+        "href": "acceptance/services.md#sv17"
+      },
+      {
+        "label": "SV18",
+        "href": "acceptance/services.md#sv18"
+      },
+      {
+        "label": "SV22",
+        "href": "acceptance/services.md#sv22"
+      },
+      {
+        "label": "SV27",
+        "href": "acceptance/services.md#sv27"
+      },
+      {
+        "label": "SV30",
+        "href": "acceptance/services.md#sv30"
+      },
+      {
+        "label": "SV31",
+        "href": "acceptance/services.md#sv31"
+      },
+      {
+        "label": "五组贯通",
+        "href": "acceptance/trace.md#reverse"
+      }
+    ],
+    "citations": [
+      {
+        "section": "场景验证",
+        "label": "SV10",
+        "href": "acceptance/services.md#sv10"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV18",
+        "href": "acceptance/services.md#sv18"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV27",
+        "href": "acceptance/services.md#sv27"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV30",
+        "href": "acceptance/services.md#sv30"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV31",
+        "href": "acceptance/services.md#sv31"
+      },
+      {
+        "section": "场景验证",
+        "label": "E14",
+        "href": "acceptance/scenarios.md#e14"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA20～21",
+        "href": "acceptance/business.md#ba20"
+      }
+    ]
+  }
+}

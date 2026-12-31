@@ -1,0 +1,170 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN19",
+  "name": "退款请求与可退份额",
+  "group": "TXN",
+  "topic": "TXN4",
+  "owner": "inbound",
+  "status": "待补",
+  "summary": "按原收款份额核定一次退款责任，分清可退上限、各方承担、出资和客户实际受领",
+  "note": "已立退款义务只清一次。退款交付后若又退汇，另按实回确定新责任。待核各产品可退期限、拆分权限与跨币种计量。待核真实机构代偿证据、退费和出资约定。",
+  "condition": "",
+  "gaps": [
+    "关系",
+    "生命周期",
+    "约束"
+  ],
+  "answers": {
+    "对象": "一次请求指向原收款中可辨认的份额及有权受领人。请求额、批准额、已立义务、已清偿和未清分别可查。",
+    "关系": "按 TXN10 追到原分配，核 TXN09 包含的退费，按 TXN12 判断自由未结。与 TXN20 共核同一份额。执行结果按 TXN18 区分交付与退回。退款代办不改变原支付责任。有效承接须继承原可退消耗、既有出资、已清偿和未决保护，不得再扣出资方。",
+    "职责": "inbound 判应退及剩余，原产品核承担，pricing-fx 核退费，control 核权限和限额，finance 记义务，outbound 判交付。无出资时保留责任与期限。",
+    "生命周期": "请求先查原约并保护，批准后核出资和共同生效条件。缺对方项保留待入账差异。已立义务按新增清偿消减，外发未知保留保护、禁重发并按原指令查证，未清归零且无待证执行才结案。",
+    "约束": "立应付即将占用转为消耗，未付也算。原可退范围扣除消耗、其余有效占用和争议保护的并集。已达后退汇另立的责任不再消耗原单。撤销执行不撤销义务，终止义务也不自动恢复可退额。当前不开放已消耗份额回退。失效只释放可解除的独占部分。已含退费不另付。交付只用退款义务，确证机构代偿部分不得再付。原退款指向的销售份额和实际提供资金的余额份额分别查权与限量。缺出资保留已成立责任，不能改扣相邻订单或重复退。",
+    "场景验证": "FA12～13 对比自由未结与已提现。逆向对照用 40 与 30 重叠 20 验上限 50，再用实回 12 区分未达与交付后退汇。"
+  },
+  "caps": [
+    "inbound.refund",
+    "dispute.resolve"
+  ],
+  "fields": [
+    {
+      "name": "退款请求与受领依据",
+      "type": "原份额引用",
+      "note": "关联请求、原收款、条款、资产及有权受领人。相同金额不能证明同一份额。",
+      "candidate": false
+    },
+    {
+      "name": "可退消耗与保护",
+      "type": "份额集合",
+      "note": "按同一截点查占用、消耗和争议覆盖。立应付时转换，交付不再消耗。",
+      "candidate": false
+    },
+    {
+      "name": "承担与出资明细",
+      "type": "调整引用",
+      "note": "同一调整关联可撤行、已含退费、获准来源、追索及缺口。原比例仅在原约支持时使用。",
+      "candidate": false
+    },
+    {
+      "name": "退款清偿与剩余",
+      "type": "责任与清偿分配",
+      "note": "按已立义务核唯一交付或代偿增量，另列未入账责任、待查范围和期限。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN20",
+      "label": "核对同一原份额",
+      "kind": "核对",
+      "note": "退款和争议保护取并集，机构确证代偿只消减同一未清部分。"
+    },
+    {
+      "to": "TXN12",
+      "label": "核对可撤未结",
+      "kind": "核对",
+      "note": "已转余额和已付量不能从原未结再减，仍在途先查原执行。"
+    },
+    {
+      "to": "TXN11",
+      "label": "按原约核分润是否随动",
+      "kind": "核对",
+      "note": "原费变化后独立核算伙伴目标，待追不撤销独立成立的客户退款。"
+    },
+    {
+      "to": "ACC06",
+      "label": "按新增效果核对分配",
+      "kind": "核对",
+      "note": "保留原责任和事实子项。已记实收只重分类，待查差异不得冒作清偿。"
+    },
+    {
+      "to": "TXN22",
+      "label": "按权限展示分项进度",
+      "kind": "引用",
+      "note": "对客只披露获权范围，未知留待查，客户受领与追偿分开。"
+    },
+    {
+      "to": "TXN23",
+      "label": "以已提交的变更为通知依据",
+      "kind": "引用",
+      "note": "仅通知允许披露的变化。重投不得重复立责、扣款或追收。"
+    },
+    {
+      "to": "ACC04",
+      "kind": "引用",
+      "label": "核退款实际出资份额",
+      "note": "仅适用于获准以余额出资。立退款应付后不再扣该余额"
+    }
+  ],
+  "evidence": {
+    "source": "domains/inbound/README.md#reverse",
+    "ownerRef": "domains/inbound/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "五类逆向变化及责任归属",
+        "href": "docs/business/transactions.md#reverse"
+      },
+      {
+        "label": "原分配与调整共同生效",
+        "href": "docs/business/commercial.md#allocation-cut"
+      },
+      {
+        "label": "退款、拒付与追偿的经济效果",
+        "href": "domains/finance/README.md#j24"
+      },
+      {
+        "label": "条件待证 · O03",
+        "href": "docs/decisions.md#o03"
+      },
+      {
+        "label": "处置权限及撤权",
+        "href": "domains/control/authorization.md#cut"
+      },
+      {
+        "label": "执行许可与证据",
+        "href": "docs/architecture/technology.md#execution-evidence"
+      },
+      {
+        "label": "共享余额的来源与反转",
+        "href": "docs/business/funds.md#mixed"
+      },
+      {
+        "label": "存量责任",
+        "href": "docs/business/commercial.md#legacy"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "BA13",
+        "href": "acceptance/business.md#ba13"
+      },
+      {
+        "label": "L16",
+        "href": "acceptance/ledger.md#l16"
+      },
+      {
+        "label": "同一笔分账的逆向对照",
+        "href": "acceptance/allocation.md#reverse-cases"
+      },
+      {
+        "label": "BA09",
+        "href": "acceptance/business.md#ba09"
+      },
+      {
+        "label": "多单贯通",
+        "href": "acceptance/mixed.md#compete"
+      },
+      {
+        "label": "H01～14",
+        "href": "acceptance/responsibility.md#cases"
+      }
+    ],
+    "citations": []
+  }
+}

@@ -1,0 +1,239 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN16",
+  "name": "出款意图与目标快照",
+  "group": "TXN",
+  "topic": "TXN3",
+  "owner": "outbound",
+  "status": "待补",
+  "summary": "按原意图固定来源、金额、受领人、目标版本与交付标准。受理和外发许可分别判断",
+  "note": "本段覆盖原应付直付与同名余额提现。第三方受领范围、允许部分受理的产品条件及机构能力仍须按约核实，不能从本例推广。",
+  "condition": "",
+  "gaps": [
+    "关系",
+    "生命周期",
+    "约束"
+  ],
+  "answers": {
+    "对象": "一项获权出款意图及可独立判断的明细，保留原经济目的、单元、操作者和代表关系、来源及份额、金额和资产、用途、受领方、目标和交付条件的版本。",
+    "关系": "直付沿 TXN13 → TXN16 回查原应付的未结、限制和占用，余额提现才沿 TXN16 → ACC04 核余额预留。两种来源互斥。每个已受理明细须能回查原指令及原目标。周期或代理入口同样逐项核权。同一目标的一笔余额提现可在获准范围内选用多份余额。预留分配不增加对外指令数量。",
+    "职责": "outbound 受理并固定业务意图。control 核验受领范围、授权及额度。原来源域保留保护，rail 另判指令和许可。受理不授予外发资格。",
+    "生命周期": "受理与来源保护、占额、原指令及待办同成。许可前换绑或撤权阻止旧目标发送，核实原任务已不能发送后才可按条件解除。许可提交结果不明先查原结果，已可能发送只查原指令。未决按原意图复查提交和终结依据，超期升级。已成续原单，已证全无才按原意图重新核权。",
+    "约束": "同名提现须核实权利人与账户持有人的对应以及当次动款授权。仅同名、仅可查看都不能受理，许可前重核，不得降为第三方路径。同一意图重放不得重占。不得同键替换目标或金额。未约定可拆时整项拒绝或另议，不能静默缩额。允许分段时保留原请求、受理与未受理部分及各自依据。不得同时占原应付和余额。第三方付款保留指定受益人、获准代收方和当次确认的原工具版本。逐项核原单元与提交依据，拒绝行不因日后开通自动受理。同额同目标不能替代原意图判断。受理结果须与来源保护、适用限额、原指令及可恢复待办一致。应答失败不能代替提交结论，结果未明不得另占或补发。原明细和应办动作决定续办范围。触发号、重放号或补办工单不能替代原付款意图，任务完成不证明已交付。",
+    "场景验证": "双来源对照分别改变同名账户持有人、本次动款权及许可前有效性。L21 核权限切换。两种来源同额对照核保护互斥。另验超额、受理中断、提交丢回复、查无及旧执行者仍可能迟发。TP02 换绑导致原授权失效时，区分许可前、可拦和可能已发。UA01～08 核两单元的第三方付款、读取、混合导入和旧任务。AT01～06 核内部和外部失败、查回与孤立记录。AR01～04 从受理原件反查丢唤醒、接手和撤权。"
+  },
+  "caps": [
+    "withdraw.create",
+    "payout.third",
+    "withdraw.reserve"
+  ],
+  "fields": [
+    {
+      "name": "原业务与明细",
+      "type": "业务引用",
+      "note": "按原经济目的和获准范围查重，不能用任务号替代。",
+      "candidate": false
+    },
+    {
+      "name": "来源类型与份额",
+      "type": "受保护来源引用",
+      "note": "每份在原应付直付和余额预留之间择一，外部池保护另核。",
+      "candidate": false
+    },
+    {
+      "name": "请求与受理量",
+      "type": "资产金额",
+      "note": "保留原量和单位。分段须有依据，未受理部分不能取得许可。",
+      "candidate": false
+    },
+    {
+      "name": "操作者与代表依据",
+      "type": "授权引用",
+      "note": "受理时保存原依据，许可前重核当前权限和额度。",
+      "candidate": false
+    },
+    {
+      "name": "受领人与目标版本",
+      "type": "目标快照",
+      "note": "含持有关系、用途和核验范围。同名异户或换绑不能替换原目标。",
+      "candidate": false
+    },
+    {
+      "name": "约定交付条件",
+      "type": "条款版本引用",
+      "note": "按原服务段确定交付标准，不以当前连接状态重解释。",
+      "candidate": false
+    },
+    {
+      "name": "原指令引用",
+      "type": "执行引用",
+      "note": "关联原外发与查证任务。换渠道或查证超时不产生新付款。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "AST10",
+      "label": "按明细查原指令",
+      "kind": "引用",
+      "note": "受理登记原指令和待办。外发许可独立判断，可能已发后查原引用，不切换目标或路径重付。"
+    },
+    {
+      "to": "ACC04",
+      "label": "余额提现保护原余额",
+      "kind": "依赖",
+      "note": "仅余额路径。按原账户来源预留，解除时按当下限制拆分可用与受限。直付只占原应付。"
+    },
+    {
+      "to": "TXN18",
+      "kind": "约束",
+      "label": "按原明细判履约",
+      "note": "以原受益人、目标版本、币种、交付标准及份额核对证明。部分结果不覆盖未决份额。"
+    },
+    {
+      "to": "TXN22",
+      "kind": "引用",
+      "label": "提供受理与待查进度",
+      "note": "尚无交付证明时仍能查询已受理明细，按当前授权裁剪，不暴露其他单元。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/outbound/README.md#target",
+    "ownerRef": "domains/outbound/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "两种履约来源及失败处置",
+        "href": "docs/business/transactions.md#fulfillment"
+      },
+      {
+        "label": "原协议与终局证据",
+        "href": "domains/rail/README.md#finality"
+      },
+      {
+        "label": "直付和提现的处理边界",
+        "href": "domains/outbound/README.md#evidence-flow"
+      },
+      {
+        "label": "撤权与许可先后",
+        "href": "domains/control/authorization.md#cut"
+      },
+      {
+        "label": "同名与实际持有人",
+        "href": "domains/control/authorization.md#rel12"
+      },
+      {
+        "label": "共享余额的来源与反转",
+        "href": "docs/business/funds.md#mixed"
+      },
+      {
+        "label": "第三方代收及回款",
+        "href": "domains/outbound/README.md#third-party"
+      },
+      {
+        "label": "单元付款与历史任务",
+        "href": "domains/outbound/README.md#unit-payment"
+      },
+      {
+        "label": "付款受理与提交边界",
+        "href": "domains/finance/construction.md#payment-integrity"
+      },
+      {
+        "label": "原付款如何自动接续",
+        "href": "docs/architecture/technology.md#payment-recovery"
+      },
+      {
+        "label": "从两种变更核对五组责任",
+        "href": "docs/engineering/system.md#construction-check"
+      },
+      {
+        "label": "退出或恢复备份后如何保留原责任",
+        "href": "docs/operations/recovery.md#exit-recovery"
+      },
+      {
+        "label": "交付与开放的分项依据",
+        "href": "docs/engineering/delivery.md#release-scope"
+      },
+      {
+        "label": "产品边界与组合",
+        "href": "docs/business/services.md#product-map"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "E17",
+        "href": "acceptance/scenarios.md#e17"
+      },
+      {
+        "label": "E18",
+        "href": "acceptance/scenarios.md#e18"
+      },
+      {
+        "label": "L21",
+        "href": "acceptance/ledger.md#l21"
+      },
+      {
+        "label": "双来源履约对照",
+        "href": "acceptance/usd-delivery.md#paired-payout"
+      },
+      {
+        "label": "L15 两种来源的部分退回",
+        "href": "acceptance/ledger.md#return"
+      },
+      {
+        "label": "U33 两端迟发",
+        "href": "acceptance/usd-delivery.md#u33"
+      },
+      {
+        "label": "R12 受领人核验",
+        "href": "acceptance/relationships.md#r12"
+      },
+      {
+        "label": "多单贯通",
+        "href": "acceptance/mixed.md#compete"
+      },
+      {
+        "label": "第三方付款 TP01～10",
+        "href": "acceptance/usd-delivery.md#third-party"
+      },
+      {
+        "label": "两单元付款权限 UA01～08",
+        "href": "acceptance/services.md#unit-payment"
+      },
+      {
+        "label": "事务与分录 AT01～10",
+        "href": "acceptance/ledger.md#payment-integrity"
+      },
+      {
+        "label": "自动发现与重放 AR01～10",
+        "href": "acceptance/recovery.md#payment-recovery"
+      },
+      {
+        "label": "S07 跨域反例与证据边界",
+        "href": "acceptance/evolution.md#s07"
+      },
+      {
+        "label": "解除与停用 CE01～10",
+        "href": "acceptance/evolution.md#construction-check"
+      },
+      {
+        "label": "退出与恢复 BC01～10",
+        "href": "acceptance/recovery.md#exit-recovery"
+      },
+      {
+        "label": "首项业务 DG01～10",
+        "href": "acceptance/evolution.md#release-scope"
+      },
+      {
+        "label": "六类业务的交接 PM01～10",
+        "href": "acceptance/services.md#product-map"
+      }
+    ],
+    "citations": []
+  }
+}

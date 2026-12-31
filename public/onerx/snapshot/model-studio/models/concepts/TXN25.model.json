@@ -1,0 +1,341 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN25",
+  "name": "交易与关联责任的闭合判断",
+  "group": "TXN",
+  "topic": "TXN5",
+  "owner": "来源视图",
+  "status": "待补",
+  "summary": "分开判断产品目标、单项责任和约定范围。注明截至何时已核清，哪些后续条件仍未结束。",
+  "note": "同一笔交易可按不同承诺范围多次核对。只读推导，不能替代来源域的决定。具体产品的终止依据、权利窗口及机构终局仍待取证。",
+  "condition": "按约定范围和可核实的来源版本判断。未证终局时不宣告最终闭合。",
+  "gaps": [
+    "约束",
+    "场景验证"
+  ],
+  "answers": {
+    "对象": "某笔交易或无订单来源，在指定主体、承诺段、资产、期间及核对目的下的一次判断。区分原事实何时有效、当时知道什么、后来何时重述。",
+    "关系": "以原约和触发事实列出应有项，沿分配查各责任段、承接关系与独立后续交易。反查外部事实、账务效果和差异案件，不能只查已有付款。每个引用仅在本范围适用时核对。原约及有效承接确定应有项。核同一截点的实际责任、账单及必要送达。只在相应范围要求时纳入账单，不能拿账单代替原始履约事实。",
+    "职责": "来源产品组织核查，各域认定自己的事实及剩余，recon 复核差异。只读组合不修改订单、余额、许可、案件或履约。TXN22 仅展示获准范围。",
+    "生命周期": "目标可以先结束，责任也可先成立。按同一截点分列未结和待证。范围内目标已定、应有项齐备且全部核清，才可判截至该时点闭合。终局还须满足原约后续条件。新业务追加关联，迟到反证使受影响结论待复核，保留旧版。",
+    "约束": "逐段核未结及终结依据，转出与承接双向核对。缺行、未知执行、期内保证或未复核错配不能靠净额为零消除。发布前复核范围及版本，旧快照不能覆盖新证据。未触发的普通退款窗口不凭空立债。 按范围、有效与获知截点和来源版本去重。原域接受反证后旧结论即失效，读时无法复核标待核。缺期限或无人接手由原域交有权运营升级，不因此结案。 分别核权益、账户可用及适用时的资金池执行条件。账单范围与投递或签收各按约定证据核对。",
+    "场景验证": "支付已付但清分待定。转余额 600、直付 400 后应付为零，账户权益仍在，账单缺页不能闭合。另验目标未达仍有待处置款、退款结清仍未追 26、跨单合付和旧版反证。 另核 RC09 无订单归属、版本不可达与跨方向重复使用。M09～12 从原实收查到各成交、转入、余额用途和未决损失，已证交付与当前范围是否核清分别判断。M19、M20 核旧结论失效与有据终局处置。差异可在损失已处置后结束，不能据此宣布商户余额债务终止。H01～14 分查新售与存量支持是否结束、旧责任是否移交、原指令及退款是否清偿、历史差异复核是否完整。"
+  },
+  "caps": [
+    "acquiring.order",
+    "settlement.due",
+    "inbound.refund",
+    "dispute.resolve",
+    "recon.close",
+    "merchant.query"
+  ],
+  "fields": [
+    {
+      "name": "核对范围",
+      "type": "主体与承诺段引用",
+      "note": "固定原交易或来款、合同版本、主体、资产、期间与边界。不能按可见行缩小原约。",
+      "candidate": false
+    },
+    {
+      "name": "证据截点",
+      "type": "来源版本与时间",
+      "note": "区分有效时点、获知时点和必需来源的覆盖进度，保留更正前后依据。",
+      "candidate": false
+    },
+    {
+      "name": "产品结果",
+      "type": "来源决定引用",
+      "note": "标明目标已达、未达而终止或尚待判的范围，无订单时另核处置目的。",
+      "candidate": false
+    },
+    {
+      "name": "责任去向",
+      "type": "原份额与终结依据",
+      "note": "列明适用项、承接方、已履行、调整、终止、未清及未判条件。按资产和责任段核量。",
+      "candidate": false
+    },
+    {
+      "name": "未结与待证",
+      "type": "事项及责任人引用",
+      "note": "未结和证据缺口可以并存。由原域保存期限依据和下一步，缺期限升级。",
+      "candidate": false
+    },
+    {
+      "name": "范围结论",
+      "type": "截点与条件",
+      "note": "分列截至当前是否闭合、后续权利窗口及约定终局条件，引用被替代或待复核的旧结论。",
+      "candidate": false
+    },
+    {
+      "name": "必要条件与证明",
+      "type": "原条款与事实引用",
+      "note": "逐项列应有条件和排除依据。送达属合同条件时须引用有效送达证据。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN01",
+      "label": "回查原产品目标与决定",
+      "kind": "引用",
+      "note": "产品目标完成不代替经济责任结束。"
+    },
+    {
+      "to": "TXN08",
+      "label": "核认领和未配来源",
+      "kind": "核对",
+      "note": "无订单或部分支付仍须逐份追查款项去向。"
+    },
+    {
+      "to": "TXN10",
+      "label": "按原分配查应有责任",
+      "kind": "核对",
+      "note": "缺受益行不能视为零。仅核本次适用份额。"
+    },
+    {
+      "to": "TXN11",
+      "label": "查独立分润责任",
+      "kind": "核对",
+      "note": "有约定时核对伙伴应得、已付和未追。"
+    },
+    {
+      "to": "TXN12",
+      "label": "逐段核未结及承接",
+      "kind": "核对",
+      "note": "转移须核旧段获释和新段生效，单纯委托不减原债。"
+    },
+    {
+      "to": "TXN18",
+      "label": "查交付终局和未决执行",
+      "kind": "核对",
+      "note": "实扣、受领、退回分别取证，未知不判完成。"
+    },
+    {
+      "to": "TXN19",
+      "label": "查独立退款责任",
+      "kind": "核对",
+      "note": "原交易已结束仍可另有未清退款。"
+    },
+    {
+      "to": "TXN20",
+      "label": "查争议及独立追偿",
+      "kind": "核对",
+      "note": "退款清偿与追偿收回分开结束。"
+    },
+    {
+      "to": "ACC05",
+      "label": "核转余额后的责任边界",
+      "kind": "核对",
+      "note": "原应付已履行的份额不能和账户现有权益相加。"
+    },
+    {
+      "to": "ACC06",
+      "label": "查账务效果及分配",
+      "kind": "核对",
+      "note": "逐项回查原业务、事实与新增效果，核销不自证免债。"
+    },
+    {
+      "to": "AST14",
+      "label": "核对机构交割的来源归属",
+      "kind": "核对",
+      "note": "涉及交割时，从清算和流水匹配追到原交易。只核清整批不能证明本笔已核清。"
+    },
+    {
+      "to": "AST16",
+      "label": "核对来源完整与截点",
+      "kind": "核对",
+      "note": "需要账单时，缺页不同于当期无交易。"
+    },
+    {
+      "to": "AST17",
+      "label": "核差异处置与复核",
+      "kind": "核对",
+      "note": "总额相等仍须检查错配。迟到矛盾使相关结论待核。"
+    },
+    {
+      "to": "TXN22",
+      "label": "提供获准展示的分项结论",
+      "kind": "引用",
+      "note": "对客另核当前权限，不能用全局标记泄露不可见事项。"
+    },
+    {
+      "to": "TXN06",
+      "kind": "核对",
+      "label": "查无订单来款的处置依据",
+      "note": "按实收来源查归属、已退和未决份额。"
+    },
+    {
+      "to": "TXN23",
+      "kind": "核对",
+      "label": "核约定的送达条件",
+      "note": "仅在原约要求送达时查相应证明。投递尝试不能证明受领。"
+    },
+    {
+      "to": "TXN09",
+      "kind": "核对",
+      "label": "核原费及已含退费",
+      "note": "从原条款查应有费用及去向，缺项不能按零结案"
+    },
+    {
+      "to": "AST13",
+      "kind": "核对",
+      "label": "核应有成交及未配份额",
+      "note": "仅在本范围涉及市场执行时核未决委托、成交剩余和归属"
+    },
+    {
+      "to": "ACC04",
+      "kind": "核对",
+      "label": "核相关预留及未决分配",
+      "note": "仅在选定范围涉及这些来源时检查，独立提现不自动延长原收款目标"
+    },
+    {
+      "to": "SVC12",
+      "kind": "核对",
+      "label": "核退出范围与未结责任",
+      "note": "只在涉及停用或承接的范围核对，退出清册不能代替单笔履约证据"
+    },
+    {
+      "to": "REL06",
+      "kind": "核对",
+      "label": "从原条款及承接范围列应有项",
+      "note": "逐项查适用版本、移交和后续权利，不能从已生成的指令反推完整性"
+    },
+    {
+      "to": "ACC13",
+      "kind": "核对",
+      "label": "核适用账单的版本与覆盖",
+      "note": "仅核本范围约定必需的账单，不凭账单推定已交付"
+    }
+  ],
+  "evidence": {
+    "source": "docs/business/transactions.md#closure",
+    "ownerRef": "docs/business/transactions.md#closure",
+    "removable": false,
+    "references": [
+      {
+        "label": "原意图和支付结果",
+        "href": "docs/business/transactions.md#results"
+      },
+      {
+        "label": "履行与剩余",
+        "href": "docs/business/transactions.md#fulfillment"
+      },
+      {
+        "label": "后续业务及追偿",
+        "href": "docs/business/transactions.md#reverse"
+      },
+      {
+        "label": "移交与承接的适用边界",
+        "href": "domains/outbound/README.md#assumption"
+      },
+      {
+        "label": "交割匹配与原始归属",
+        "href": "domains/rail/README.md#ast14"
+      },
+      {
+        "label": "来源完整与更正版",
+        "href": "docs/operations/reconciliation.md#cutoff"
+      },
+      {
+        "label": "按原案复核差异",
+        "href": "docs/operations/reconciliation.md#usd-case"
+      },
+      {
+        "label": "终局与迟发待证",
+        "href": "docs/decisions.md#o08"
+      },
+      {
+        "label": "从原约到两笔提现",
+        "href": "docs/architecture/business-model.md#trace"
+      },
+      {
+        "label": "共享余额的来源与反转",
+        "href": "docs/business/funds.md#mixed"
+      },
+      {
+        "label": "多次反转和重核",
+        "href": "docs/operations/reconciliation.md#restoration"
+      },
+      {
+        "label": "存量责任",
+        "href": "docs/business/commercial.md#legacy"
+      },
+      {
+        "label": "跨域复核与闭合",
+        "href": "docs/architecture/business-model.md#cross-check"
+      },
+      {
+        "label": "从报差到复核和复开",
+        "href": "docs/operations/reconciliation.md#case-resolution"
+      },
+      {
+        "label": "运营与交付的六项核对",
+        "href": "docs/engineering/delivery.md#operations-check"
+      },
+      {
+        "label": "首条服务与全局边界",
+        "href": "docs/architecture/model-map.md#global-check"
+      }
+    ],
+    "checks": [
+      {
+        "label": "同一笔交易的不同结束时点",
+        "href": "acceptance/receipts.md#closure-cases"
+      },
+      {
+        "label": "分笔和条件分支",
+        "href": "acceptance/receipts.md#result-pairs"
+      },
+      {
+        "label": "逆向同单对照",
+        "href": "acceptance/allocation.md#reverse-cases"
+      },
+      {
+        "label": "变化依据",
+        "href": "acceptance/invariants.md#tx-05"
+      },
+      {
+        "label": "核对至原始责任",
+        "href": "acceptance/invariants.md#f10"
+      },
+      {
+        "label": "无订单归属及退回",
+        "href": "acceptance/receipts.md#rc09"
+      },
+      {
+        "label": "五组贯通",
+        "href": "acceptance/trace.md#refund"
+      },
+      {
+        "label": "多单贯通",
+        "href": "acceptance/mixed.md#late"
+      },
+      {
+        "label": "M13～20",
+        "href": "acceptance/mixed.md#restore"
+      },
+      {
+        "label": "H01～14",
+        "href": "acceptance/responsibility.md#cases"
+      },
+      {
+        "label": "C01～11",
+        "href": "acceptance/responsibility.md#cross-check"
+      },
+      {
+        "label": "异常续办 OP01～10",
+        "href": "acceptance/recovery.md#case-resolution"
+      },
+      {
+        "label": "运营合审 DX01～10",
+        "href": "acceptance/evolution.md#operations-check"
+      },
+      {
+        "label": "全局交接 GX01～10",
+        "href": "acceptance/trace.md#global-check"
+      }
+    ],
+    "citations": []
+  }
+}

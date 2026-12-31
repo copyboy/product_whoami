@@ -1,0 +1,194 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN10",
+  "name": "经济分配与平台分账",
+  "group": "TXN",
+  "topic": "TXN2",
+  "owner": "inbound",
+  "status": "有据",
+  "summary": "本项限定收款分配。各受益人、原始来源和调整份额分别可追",
+  "note": "核多来源多受益、早确认、分次调整及已用量，履约另见 TXN12～13",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "一次清分把原支付目的下的一组有效来源分给有据的受益人。保留原承诺、模式、关系与规则版、各来源的计量及份额。每个受益明细固定责任人、权利人、成立条件、毛额、所负费用、净额、限制和调整链。",
+    "关系": "一组清分可覆盖多笔认领，每笔可拆给多方，按“来源份额 → 受益明细”逐项保留数量。实收在先取有效未转列认领，早确认改连 rail 已证的对手权利段，不要求实收。目标按约换算后分别链接 TXN09 原费与 TXN12 各项义务。单商户固定净得仍只立一个商户项。",
+    "职责": "inbound 维护收款分配及其调整。party 给出 REL07，product 解释服务，pricing-fx 计算费用与换算，control 核动作，outbound 管责任、占用及履约，finance 过账。平台提交分配方案不产生确权或代扣权。",
+    "生命周期": "普通分支达标后或早确认的独立条件满足后生成待核清单。依据变动先作废未用候选并重判。有效分配与首次确认同成，后续逐行跟踪限制、已用、调整、追索与核清。换约、平台退出或更正留原版，不重发原全额。",
+    "约束": "同一份额按统一收款、直收或分账三者之一分配。原单、承诺段、经济目的及实际来源共同限制，不能换受益行号、规则版、处理人或批次重领。核行和、列和、总额及两币依据，独立费用不得混扣。无合法拆分依据不做局部提交。",
+    "场景验证": "FA09～16 验多来源、多方、留存、调整、尾差及追回。保留 RC13～15、RC19、RC20 的单一商户、早确认、两币与失败条件。"
+  },
+  "caps": [
+    "platform.split",
+    "settlement.due"
+  ],
+  "fields": [
+    {
+      "name": "原支付目的",
+      "type": "业务引用",
+      "candidate": false,
+      "note": "与承诺段、受益人和来源共同限制首次确权。"
+    },
+    {
+      "name": "原承诺",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "模式",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "受益人",
+      "type": "角色引用",
+      "candidate": false,
+      "note": "按原分配模式逐项保留实际权利人。"
+    },
+    {
+      "name": "来源份额",
+      "type": "来源与数量",
+      "candidate": false,
+      "note": "实收在先取有效未消费的认领份额。约定早确认直接引用已证对手权利段，可无认领。后补实收按原段匹配、清应收并更新订单进度，不再首次确权。"
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN12",
+      "label": "按受益明细确认责任",
+      "kind": "约束",
+      "note": "每份已成立责任按原目的、承诺段和受益份额去重。丙直供时甲不复制本金应付。"
+    },
+    {
+      "to": "TXN19",
+      "label": "限定原可退和可撤范围",
+      "kind": "约束",
+      "note": "沿原受益行核未结、占用和已付。承担比例及出资另取原约和授权。"
+    },
+    {
+      "to": "TXN20",
+      "label": "定位受影响的原分配",
+      "kind": "引用",
+      "note": "先定位争议份额与各行已结量。已分配不等于可直接追回。"
+    },
+    {
+      "to": "REL09",
+      "kind": "核对",
+      "label": "逐行核本单角色与分配",
+      "note": "按受益人和责任段查权利份额，不以提交方代替"
+    }
+  ],
+  "evidence": {
+    "source": "docs/business/commercial.md#allocation",
+    "ownerRef": "domains/inbound/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "href": "domains/inbound/receipts.md#txn10",
+        "label": "收单与平台六问"
+      },
+      {
+        "label": "交易与经济结果 · 业务推导",
+        "href": "docs/business/transactions.md#results"
+      },
+      {
+        "label": "确认时点与提交边界",
+        "href": "docs/business/transactions.md#due-cut"
+      },
+      {
+        "label": "委托执行与机构直供",
+        "href": "docs/business/commercial.md#fit"
+      },
+      {
+        "label": "五类逆向变化及责任归属",
+        "href": "docs/business/transactions.md#reverse"
+      },
+      {
+        "label": "从原约到两笔提现",
+        "href": "docs/architecture/business-model.md#trace"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "BA09",
+        "href": "acceptance/business.md#ba09"
+      },
+      {
+        "label": "L03",
+        "href": "acceptance/ledger.md#l03"
+      },
+      {
+        "label": "RC14",
+        "href": "acceptance/receipts.md#rc14"
+      },
+      {
+        "label": "FA09～16",
+        "href": "acceptance/allocation.md#split"
+      },
+      {
+        "label": "共验 FA23～24",
+        "href": "acceptance/allocation.md#recovery"
+      },
+      {
+        "label": "分笔付款与合同对照",
+        "href": "acceptance/receipts.md#result-pairs"
+      },
+      {
+        "label": "RC19 对手权利",
+        "href": "acceptance/receipts.md#rc19"
+      },
+      {
+        "label": "同一笔分账的逆向对照",
+        "href": "acceptance/allocation.md#reverse-cases"
+      },
+      {
+        "label": "五组贯通",
+        "href": "acceptance/trace.md#reverse"
+      }
+    ],
+    "citations": [
+      {
+        "section": "关系",
+        "label": "TXN09",
+        "href": "domains/pricing-fx/README.md#txn09"
+      },
+      {
+        "section": "关系",
+        "label": "TXN12",
+        "href": "domains/outbound/README.md#txn12"
+      },
+      {
+        "section": "职责",
+        "label": "REL07",
+        "href": "domains/party/relationships.md#rel07"
+      },
+      {
+        "section": "场景验证",
+        "label": "FA09～16",
+        "href": "acceptance/allocation.md#split"
+      },
+      {
+        "section": "场景验证",
+        "label": "RC13～15",
+        "href": "acceptance/receipts.md#rc13"
+      },
+      {
+        "section": "场景验证",
+        "label": "RC19",
+        "href": "acceptance/receipts.md#early"
+      },
+      {
+        "section": "场景验证",
+        "label": "RC20",
+        "href": "acceptance/receipts.md#rc20"
+      }
+    ]
+  }
+}

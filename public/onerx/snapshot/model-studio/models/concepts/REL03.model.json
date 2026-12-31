@@ -1,0 +1,119 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "REL03",
+  "name": "商户身份",
+  "group": "REL",
+  "topic": "REL0",
+  "owner": "party",
+  "status": "有据",
+  "summary": "一方可有多个独立接入关系，关闭后保留原引用",
+  "note": "重复建户回原户。并户、换签和独立第二户各有依据",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "商户引用标识一份持续的客户管理关系。记录建立来源、客户参与方、接入范围、管理归属、状态及适用时间。主体服务、合同号、展示名、操作员和外部客户号各有自己的引用。",
+    "关系": "一个客户参与方可有多份独立接入关系。每个有效商户在给定时点须有可辨认的客户方，多方协议的其他当事人另列角色。一个商户可签多份主体协议、管理零至多个单元，并分别参与平台关系。若合作机构提供另一项服务，先查原客户关系能否覆盖，不能从主体数量直接推出商户数。",
+    "职责": "party 建立及关闭客户关系。product 确认每项服务，control 核实谁能访问，finance 按实际权利与用途判断开户。集团汇总、同一登录、改展示名均不合并客户。",
+    "生命周期": "申请获准且建户条件满足后，以申请及批准范围建立商户。可限制部分范围、暂停、复核恢复、停新增并清理存量，再关闭。整合管理可增汇总关系。确需并户时给出承接户、逐项对应、未承接清单和切点，旧户仍可按原号查证。",
+    "约束": "同一建户决定重复到达只得原户。另建第二户须能指出独立接入依据，不能借此绕过原参与方限制。单纯新增站点、换签或增加经营主体不触发新建商户。关闭不得回收其编号供他人复用。",
+    "场景验证": "R03 比较重复建户与独立第二户。两户共用客户参与方，关闭一户后仍各自还原旧账，另一户的查询权不扩大。"
+  },
+  "caps": [
+    "merchant.onboard",
+    "account.open"
+  ],
+  "fields": [
+    {
+      "name": "商户引用",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "客户参与方",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "接入范围",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "管理归属",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "状态",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "REL04",
+      "label": "核原户与单元生效区间",
+      "kind": "核对",
+      "note": "一户可以无单元。拆并后仍查原属，不自动继承操作权限。"
+    },
+    {
+      "to": "REL07",
+      "label": "区分本户自营与各平台关系",
+      "kind": "核对",
+      "note": "按原订单和合同定位适用关系，不能按当前上级重写历史归属。"
+    },
+    {
+      "to": "SVC03",
+      "label": "按原商户核具体开通",
+      "kind": "核对",
+      "note": "已建户不等于已开通。核供给、审核、协议、范围和有效期间。"
+    },
+    {
+      "to": "ACC02",
+      "label": "核责任主体和权益使用范围",
+      "kind": "核对",
+      "note": "商户相同仍须核权利人、资产、用途、单元与协议，不能据此合并余额。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/party/relationships.md#rel03",
+    "ownerRef": "domains/party/README.md#boundary",
+    "removable": false,
+    "references": [],
+    "checks": [
+      {
+        "label": "定义",
+        "href": "docs/architecture/model-map.md#definitions"
+      },
+      {
+        "label": "E02",
+        "href": "acceptance/scenarios.md#e02"
+      },
+      {
+        "label": "R03",
+        "href": "acceptance/relationships.md#r03"
+      },
+      {
+        "label": "R13",
+        "href": "acceptance/relationships.md#r13"
+      },
+      {
+        "label": "关系边界 GR01～08",
+        "href": "acceptance/relationships.md#model-links"
+      }
+    ],
+    "citations": [
+      {
+        "section": "场景验证",
+        "label": "R03",
+        "href": "acceptance/relationships.md#r03"
+      }
+    ]
+  }
+}

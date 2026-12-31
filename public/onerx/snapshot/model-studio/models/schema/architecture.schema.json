@@ -1,0 +1,1040 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OnerX 业务架构 v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "const": "./schema/architecture.schema.json"
+    },
+    "version": {
+      "const": 1
+    },
+    "modelFiles": {
+      "const": "concepts/*.model.json"
+    },
+    "areas": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "goal": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "sub": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "document": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "maxLength": 12000,
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "anchor": {
+                  "type": "string",
+                  "maxLength": 12000
+                }
+              },
+              "required": [
+                "file",
+                "anchor"
+              ]
+            },
+            "topics": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 12000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "summary": {
+                    "type": "string",
+                    "maxLength": 12000
+                  },
+                  "models": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9_-]{1,23}$"
+                    },
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "name",
+                  "summary",
+                  "models"
+                ]
+              }
+            }
+          },
+          "required": [
+            "name",
+            "sub",
+            "document",
+            "topics"
+          ]
+        },
+        "unified": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "sub": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "document": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "maxLength": 12000,
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "anchor": {
+                  "type": "string",
+                  "maxLength": 12000
+                }
+              },
+              "required": [
+                "file",
+                "anchor"
+              ]
+            },
+            "topics": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 12000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "summary": {
+                    "type": "string",
+                    "maxLength": 12000
+                  },
+                  "scenario": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,50}$"
+                  },
+                  "models": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9_-]{1,23}$"
+                    },
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "name",
+                  "summary",
+                  "models"
+                ]
+              }
+            }
+          },
+          "required": [
+            "name",
+            "sub",
+            "document",
+            "topics"
+          ]
+        },
+        "govern": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "sub": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "document": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "maxLength": 12000,
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "anchor": {
+                  "type": "string",
+                  "maxLength": 12000
+                }
+              },
+              "required": [
+                "file",
+                "anchor"
+              ]
+            },
+            "topics": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 12000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "summary": {
+                    "type": "string",
+                    "maxLength": 12000
+                  },
+                  "models": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9_-]{1,23}$"
+                    },
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "name",
+                  "summary",
+                  "models"
+                ]
+              }
+            }
+          },
+          "required": [
+            "name",
+            "sub",
+            "document",
+            "topics"
+          ]
+        },
+        "operations": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "sub": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "document": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "maxLength": 12000,
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "anchor": {
+                  "type": "string",
+                  "maxLength": 12000
+                }
+              },
+              "required": [
+                "file",
+                "anchor"
+              ]
+            },
+            "topics": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 12000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "summary": {
+                    "type": "string",
+                    "maxLength": 12000
+                  },
+                  "models": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9_-]{1,23}$"
+                    },
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "name",
+                  "summary",
+                  "models"
+                ]
+              }
+            }
+          },
+          "required": [
+            "name",
+            "sub",
+            "document",
+            "topics"
+          ]
+        },
+        "income": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "sub": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "document": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "maxLength": 12000,
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "anchor": {
+                  "type": "string",
+                  "maxLength": 12000
+                }
+              },
+              "required": [
+                "file",
+                "anchor"
+              ]
+            },
+            "topics": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 12000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "summary": {
+                    "type": "string",
+                    "maxLength": 12000
+                  },
+                  "models": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9_-]{1,23}$"
+                    },
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "name",
+                  "summary",
+                  "models"
+                ]
+              }
+            }
+          },
+          "required": [
+            "name",
+            "sub",
+            "document",
+            "topics"
+          ]
+        }
+      },
+      "required": [
+        "goal",
+        "unified",
+        "govern",
+        "operations",
+        "income"
+      ]
+    },
+    "containers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "core": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "children": {
+              "const": [
+                "base",
+                "TXN",
+                "result"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "children"
+          ]
+        },
+        "base": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "REL",
+                  "SVC",
+                  "TXN",
+                  "ACC",
+                  "AST"
+                ]
+              },
+              "uniqueItems": true,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "name",
+            "children"
+          ]
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "REL",
+                  "SVC",
+                  "TXN",
+                  "ACC",
+                  "AST"
+                ]
+              },
+              "uniqueItems": true,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "name",
+            "children"
+          ]
+        }
+      },
+      "required": [
+        "core",
+        "base",
+        "result"
+      ]
+    },
+    "groups": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "REL": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "question": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "name",
+            "question"
+          ]
+        },
+        "SVC": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "question": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "name",
+            "question"
+          ]
+        },
+        "TXN": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "question": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "name",
+            "question"
+          ]
+        },
+        "ACC": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "question": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "name",
+            "question"
+          ]
+        },
+        "AST": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "question": {
+              "type": "string",
+              "maxLength": 12000,
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "name",
+            "question"
+          ]
+        }
+      },
+      "required": [
+        "REL",
+        "SVC",
+        "TXN",
+        "ACC",
+        "AST"
+      ]
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,23}$"
+          },
+          "group": {
+            "enum": [
+              "REL",
+              "SVC",
+              "TXN",
+              "ACC",
+              "AST"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 12000,
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "id",
+          "group",
+          "name"
+        ]
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "enum": [
+              "goal",
+              "unified",
+              "govern",
+              "operations",
+              "income",
+              "core",
+              "REL",
+              "SVC",
+              "TXN",
+              "ACC",
+              "AST"
+            ]
+          },
+          "to": {
+            "enum": [
+              "goal",
+              "unified",
+              "govern",
+              "operations",
+              "income",
+              "core",
+              "REL",
+              "SVC",
+              "TXN",
+              "ACC",
+              "AST"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 12000,
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "both": {
+            "type": "boolean"
+          },
+          "dashed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "label",
+          "both",
+          "dashed"
+        ]
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9.-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "anchor": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "anchor"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "scenarioDirectory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "question": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "summary": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "models": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      "minItems": 1,
+                      "uniqueItems": true
+                    },
+                    "basis": {
+                      "type": "string",
+                      "pattern": "^(acceptance|docs|domains)/[a-zA-Z0-9_/-]+[.]md(#[a-zA-Z0-9_-]+)?$"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "question",
+                    "summary",
+                    "models",
+                    "basis"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "scenario": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "question": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "featured": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "scenario",
+                    "question"
+                  ]
+                }
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "name",
+          "items"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "scenarioActors": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "pattern": "^[^{}\\r\\n]*[^{}\\s][^{}\\r\\n]*$"
+          },
+          "role": {
+            "type": "string",
+            "maxLength": 60,
+            "pattern": "^[^{}\\r\\n]*[^{}\\s][^{}\\r\\n]*$"
+          }
+        },
+        "required": [
+          "name",
+          "role"
+        ]
+      }
+    },
+    "productDirectory": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "en": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "scope": {
+            "enum": [
+              "条件设计",
+              "规划参照"
+            ]
+          },
+          "promise": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "entry": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "result": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "boundary": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "groups": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "REL": {
+                "$ref": "#/definitions/productGroup"
+              },
+              "SVC": {
+                "$ref": "#/definitions/productGroup"
+              },
+              "TXN": {
+                "$ref": "#/definitions/productGroup"
+              },
+              "ACC": {
+                "$ref": "#/definitions/productGroup"
+              },
+              "AST": {
+                "$ref": "#/definitions/productGroup"
+              }
+            },
+            "required": [
+              "REL",
+              "SVC",
+              "TXN",
+              "ACC",
+              "AST"
+            ]
+          },
+          "handoffs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "to": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "kind": {
+                  "enum": [
+                    "条件衔接",
+                    "结果回查",
+                    "角色对照"
+                  ]
+                },
+                "condition": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "to",
+                "kind",
+                "condition"
+              ]
+            }
+          },
+          "scenario": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "explore": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "en",
+          "role",
+          "scope",
+          "promise",
+          "entry",
+          "result",
+          "boundary",
+          "groups",
+          "handoffs"
+        ]
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "version",
+    "modelFiles",
+    "areas",
+    "containers",
+    "groups",
+    "topics",
+    "links",
+    "capabilities",
+    "scenarioDirectory",
+    "productDirectory"
+  ],
+  "definitions": {
+    "productGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "focus": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "models": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        }
+      },
+      "required": [
+        "focus",
+        "models"
+      ]
+    }
+  }
+}

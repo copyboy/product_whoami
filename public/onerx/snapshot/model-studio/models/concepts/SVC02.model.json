@@ -1,0 +1,147 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "SVC02",
+  "name": "主体供给",
+  "group": "SVC",
+  "topic": "SVC0",
+  "owner": "product",
+  "status": "有据",
+  "summary": "完整责任段限定供给，产品可由多个主体分别提供",
+  "note": "承接 REL02。责任不清不可拼接不同主体或交给成本路由",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "主体供给以服务身份和版本定位。指定经营主体、产品版本、分段角色、地区、客户类型、资产与形态、方向、结算方式、允许入口、渠道资格、依据和有效区间。各限定条件保留成套组合。",
+    "关系": "一个产品可以由多主体分别提供。同一主体也可有不同供给。每段指向 REL02 的实际提供者、签约方、债务人、控制与交付职责以及前后段移交条件。客户签约前只可定义供给上限，不虚构客户关系。",
+    "职责": "product 校验供给与责任安排可相容。party 维护商业依据，rail 说明路径资格和实际证据，control 核目前的限制。财务视角的自营与直供沿原责任判断，合作方直接负债不能在本方复制。",
+    "生命周期": "拟议 → 按段核准 → 在指定范围生效 → 局部受限或暂停 → 恢复、替换或退出。变更执行机构须重查路径。改变承诺或义务人时须新关系和供给版本，并按 SVC12 管旧单。",
+    "约束": "同一次服务必须找齐全部必经段，保持主体、客户、形态和承诺可衔接。不可把甲主体的收单资格、乙主体的低价和丙的出款网络直接拼合。多方承接须明确责任划分。责任冲突或缺段不给该组合，成本路由不能消歧。",
+    "场景验证": "SV02 同产品两主体，比较单一匹配、互斥重叠和缺段直供。参照 R02、BA22。"
+  },
+  "caps": [
+    "product.offer",
+    "service.enable"
+  ],
+  "fields": [
+    {
+      "name": "服务身份",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "经营主体",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "产品版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "地区",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "结算方式",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "SVC03",
+      "label": "核商户开通的供给上限",
+      "kind": "约束",
+      "note": "主体可供不代表商户已获准使用"
+    }
+  ],
+  "evidence": {
+    "source": "domains/product/services.md#svc02",
+    "ownerRef": "domains/product/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从原约到两笔提现",
+        "href": "docs/architecture/business-model.md#trace"
+      },
+      {
+        "label": "交付与开放的分项依据",
+        "href": "docs/engineering/delivery.md#release-scope"
+      }
+    ],
+    "checks": [
+      {
+        "label": "定义",
+        "href": "docs/architecture/model-map.md#definitions"
+      },
+      {
+        "label": "BA02",
+        "href": "acceptance/business.md#ba02"
+      },
+      {
+        "label": "E02",
+        "href": "acceptance/scenarios.md#e02"
+      },
+      {
+        "label": "SV02",
+        "href": "acceptance/services.md#sv02"
+      },
+      {
+        "label": "SV04",
+        "href": "acceptance/services.md#sv04"
+      },
+      {
+        "label": "SV16",
+        "href": "acceptance/services.md#sv16"
+      },
+      {
+        "label": "五组贯通",
+        "href": "acceptance/trace.md#reverse"
+      },
+      {
+        "label": "首项业务 DG01～10",
+        "href": "acceptance/evolution.md#release-scope"
+      }
+    ],
+    "citations": [
+      {
+        "section": "note",
+        "label": "REL02",
+        "href": "docs/models.md#rel02"
+      },
+      {
+        "section": "关系",
+        "label": "REL02",
+        "href": "domains/party/relationships.md#rel02"
+      },
+      {
+        "section": "生命周期",
+        "label": "SVC12",
+        "href": "domains/product/services.md#svc12"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV02",
+        "href": "acceptance/services.md#sv02"
+      },
+      {
+        "section": "场景验证",
+        "label": "R02",
+        "href": "acceptance/relationships.md#r02"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA22",
+        "href": "acceptance/business.md#ba22"
+      }
+    ]
+  }
+}

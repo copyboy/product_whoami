@@ -1,0 +1,201 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "AST12",
+  "name": "外部变动、子项与反转",
+  "group": "AST",
+  "topic": "AST3",
+  "owner": "rail",
+  "status": "待补",
+  "summary": "银行按实际账户和流水范围、链上按网络和事件位置判别，反转另存",
+  "note": "跨连接去重，独立子项分开。跨机构唯一范围与反转依据仍待核。",
+  "condition": "",
+  "gaps": [
+    "关系",
+    "生命周期",
+    "约束"
+  ],
+  "answers": {
+    "对象": "以真实资金变动为单位。链上按网络、规范交易身份和稳定的转移位置区分子项，核代币、方向、收款方和原量。机构按实际账户、流水唯一范围及分项定位。确认映射版本与原始单位。",
+    "关系": "不同连接、回调、查询和对账单可映到同一实际变动。托管记录与链上转移先判同一次取得的不同证明，还是另一段独立资产移动，记对应和用途，不能双列可分来源。同一原指令可有多次独立实扣。多个连接证明同一子项时只应用一次。实退另取新流水，反转关联原变动。原取得的证明变化和补偿的实际资产变动分别判定，按同一真实移动归并证据。变化保留原引用与有效次序。",
+    "职责": "rail 维护子项、头寸、增减事实和引用别名。finance 管取得和减少的凭证。inbound 仅在认领范围管理归属。",
+    "生命周期": "发现 → 足证取得 → 冲突受限或证实部分、全部反转。另有恢复须按原变化链证明，不覆盖原件。先收反转时先留前置缺口，补核原事实与净量，不能在追齐期间暂时开放已知受损量。",
+    "约束": "同一物理位置若报出不同收款方、资产或金额，先判冲突，不能靠改字段造新身份。版本、接入商、尝试、区块观察批次均不扩大可分量。汇总与明细不得叠计，位置不稳定先待查。",
+    "场景验证": "RC02、RC17～18 对照同交易多位置、弱冲突和实际资产减少。M09～12 核原取得失效与实际减资的原件和关联，同一项减资只入账一次。"
+  },
+  "caps": [
+    "rail.confirm",
+    "inbound.claim",
+    "dispute.resolve"
+  ],
+  "fields": [
+    {
+      "name": "网络",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "交易身份",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "转移位置",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "方向",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "原量",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "原取得变化依据",
+      "type": "变化引用、前置版及覆盖范围",
+      "candidate": false,
+      "note": "分别指明更正的原项、实际移动和计量口径，记录有效与获知时点。"
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN08",
+      "label": "以真实子项为认领来源",
+      "kind": "引用",
+      "note": "每条实收认领指向一个原始子项。一个子项可未认领或分多次认领，回调和账单不是两笔。",
+      "left": "1",
+      "right": "0..*"
+    },
+    {
+      "to": "TXN18",
+      "label": "区分实际扣款与交付",
+      "kind": "核对",
+      "note": "实际变动按唯一子项匹配。扣款不自动证明目标入账，分别核实两项证据及其重叠量。"
+    },
+    {
+      "to": "TXN20",
+      "label": "核对外扣与回收子项",
+      "kind": "核对",
+      "note": "机构扣款不自证客户已受领。追偿按真实回款子项分配并识别重报。"
+    },
+    {
+      "to": "AST14",
+      "kind": "核对",
+      "label": "逐份匹配交收腿",
+      "note": "同一流水累计匹配不超原量，未分到订单的部分继续待核。"
+    },
+    {
+      "to": "ACC06",
+      "kind": "核对",
+      "label": "核实外部变动的账务效果",
+      "note": "同一来源反转和实际扣回分别取证，对同一资产减少不得重复记损"
+    }
+  ],
+  "evidence": {
+    "source": "domains/rail/README.md#registry",
+    "ownerRef": "domains/rail/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "href": "domains/rail/README.md#ast12",
+        "label": "收单范围六问"
+      },
+      {
+        "label": "实收与认领的数量边界",
+        "href": "domains/inbound/receipts.md#txn08"
+      },
+      {
+        "label": "两种履约来源及失败处置",
+        "href": "docs/business/transactions.md#fulfillment"
+      },
+      {
+        "label": "原协议与终局证据",
+        "href": "domains/rail/README.md#finality"
+      },
+      {
+        "label": "五类逆向变化及责任归属",
+        "href": "docs/business/transactions.md#reverse"
+      },
+      {
+        "label": "从账上存量到实际交付",
+        "href": "docs/business/treasury.md#asset-proof"
+      },
+      {
+        "label": "控制、许可与查证范围",
+        "href": "domains/rail/README.md#control-proof"
+      },
+      {
+        "label": "共享余额的来源与反转",
+        "href": "docs/business/funds.md#mixed"
+      },
+      {
+        "label": "多次反转和重核",
+        "href": "docs/operations/reconciliation.md#restoration"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "BA08",
+        "href": "acceptance/business.md#ba08"
+      },
+      {
+        "label": "L02",
+        "href": "acceptance/ledger.md#l02"
+      },
+      {
+        "label": "RC18",
+        "href": "acceptance/receipts.md#rc18"
+      },
+      {
+        "label": "双来源履约对照",
+        "href": "acceptance/usd-delivery.md#paired-payout"
+      },
+      {
+        "label": "同一笔分账的逆向对照",
+        "href": "acceptance/allocation.md#reverse-cases"
+      },
+      {
+        "label": "同一资金池的七个时点及反例",
+        "href": "acceptance/usd-delivery.md#asset-checks"
+      },
+      {
+        "label": "多单贯通",
+        "href": "acceptance/mixed.md#late"
+      },
+      {
+        "label": "M13～20",
+        "href": "acceptance/mixed.md#restore"
+      }
+    ],
+    "citations": [
+      {
+        "section": "职责",
+        "label": "认领范围",
+        "href": "domains/inbound/receipts.md#amounts"
+      },
+      {
+        "section": "场景验证",
+        "label": "RC02",
+        "href": "acceptance/receipts.md#rc02"
+      },
+      {
+        "section": "场景验证",
+        "label": "RC17～18",
+        "href": "acceptance/receipts.md#rc17"
+      }
+    ]
+  }
+}

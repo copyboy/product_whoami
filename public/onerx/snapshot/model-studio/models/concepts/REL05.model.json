@@ -1,0 +1,127 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "REL05",
+  "name": "入驻申请与材料版本",
+  "group": "REL",
+  "topic": "REL0",
+  "owner": "party",
+  "status": "有据",
+  "summary": "申请版本、补件和审核逐次对应，重复提交可定位原进度",
+  "note": "保留 原入驻定义。旧同意不扩大新范围，审核结论另见 SVC06",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "申请标识一次入驻意图。每次提交有不可覆盖的内容版本、申请人与实际提交方、拟签主体、商户与单元、产品用途、材料版本清单和提交依据。材料本身受限保存，业务方只取可见摘要。",
+    "关系": "一份申请有多次提交、补件请求和审核。每条审核指向确切提交版本、材料集合、审核范围和到期条件。复用原材料要核用途与有效性，不能复用其他申请的决定。重提保留前一申请引用。",
+    "职责": "按入驻事件，party 维护申请、版本、材料引用、当前进度及建户对应，control 维护 SVC06 决定。通过后签约、建户与服务开通分别核对条件，独立返回各自进度。",
+    "生命周期": "草拟 → 提交 → 审查 → 补件后新版本重审、通过、拒绝或撤回。替代时保留旧版和结论。已撤回、拒绝、过期的版本不因迟到审核自动恢复。终止后有新申请依据才重提。",
+    "约束": "相同申请、提交版本和相同内容重试只定位原结果及当前可见进度。同版本内容不同拒绝，两个并发补件以共同前版竞争，失配方先重读。审核只更新仍匹配的范围。旧版通过不得推进新版，另有独立生效依据的既存服务另判。",
+    "场景验证": "R05 两份补件同时改变同一版本，随后撤回和迟到同意。连同 BA01 核对当前进度、有效决定和商户数。"
+  },
+  "caps": [
+    "merchant.onboard"
+  ],
+  "fields": [
+    {
+      "name": "申请标识",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "内容版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "申请人",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "提交方",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "拟签主体",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "SVC06",
+      "label": "按提交版本核审核结论",
+      "kind": "核对",
+      "note": "核材料集合、范围、期限与当前申请版本，旧同意不可推进新版本。"
+    },
+    {
+      "to": "REL03",
+      "label": "按原申请核建户对应",
+      "kind": "核对",
+      "note": "重试不新增商户。申请获准、签约、建户与开通各查生效依据。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/party/relationships.md#rel05",
+    "ownerRef": "domains/party/README.md#boundary",
+    "removable": false,
+    "references": [],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "BA01",
+        "href": "acceptance/business.md#ba01"
+      },
+      {
+        "label": "R05",
+        "href": "acceptance/relationships.md#r05"
+      },
+      {
+        "label": "关系边界 GR01～08",
+        "href": "acceptance/relationships.md#model-links"
+      }
+    ],
+    "citations": [
+      {
+        "section": "note",
+        "label": "原入驻定义",
+        "href": "domains/party/README.md#onboard"
+      },
+      {
+        "section": "note",
+        "label": "SVC06",
+        "href": "docs/models.md#svc06"
+      },
+      {
+        "section": "职责",
+        "label": "入驻事件",
+        "href": "domains/party/README.md#onboard"
+      },
+      {
+        "section": "职责",
+        "label": "SVC06",
+        "href": "docs/models.md#svc06"
+      },
+      {
+        "section": "场景验证",
+        "label": "R05",
+        "href": "acceptance/relationships.md#r05"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA01",
+        "href": "acceptance/business.md#ba01"
+      }
+    ]
+  }
+}

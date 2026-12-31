@@ -1,0 +1,133 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "AST05",
+  "name": "协议版本与字段映射",
+  "group": "AST",
+  "topic": "AST1",
+  "owner": "rail",
+  "status": "待补",
+  "summary": "付款用途按路径及版本校验，保留旧消费者和最终序列化结果",
+  "note": "字段和状态按原版解释。真实报文映射仍待核，银行 B 的用途长度仅为设计反例。",
+  "condition": "",
+  "gaps": [
+    "关系",
+    "生命周期",
+    "约束"
+  ],
+  "answers": {
+    "对象": "特定机构路径和方向的请求、回执、查询及账单解释。保存字段规则、单位与状态的适用版本。",
+    "关系": "原指令绑定获准报文，外部证据按实际协议和原映射核对。业务交付标准另取原约。",
+    "职责": "rail 维护协议解释，Connector 按版本编解码并核许可绑定的发送内容，来源域判断商户承诺是否达成。报文合规不证明交付。",
+    "生命周期": "新旧版并行按原引用读回。未知值或版本冲突先留证。原码和旧量不能还原时不移除旧读者。",
+    "约束": "字段超限不得静默截断。成功码未说明证明力不能推断交付。新协议不能改写旧单。新明细按自身版本解码，另核原机构对历史范围的证明能力。未覆盖的旧单保留原解释与待查。按获准路径和版本核最终报文的必填、计量和保真要求。页面拦截不能替代实际发送入口校验。移除旧解释程序前，须能按原版本还原报文原值、计量、码义和已采信范围。新证据不得改写原报文的含义。",
+    "场景验证": "U29 同码旧版只受理，新版证明入账。L24 核用途长度和旧消费者，示例限制不作通用政策。EV01～08 旧实回 100 先配 W 60，后补累计 W 60、D 40，只新增匹配 D 40。EF01～09 只改父模型顺序或遗漏旧消费者时，分别核实际生效的约束、旧单与受影响入口。HV01、06、08 核旧值、迟到同码及回退读取。"
+  },
+  "caps": [
+    "rail.payout.purpose",
+    "merchant.connect",
+    "withdraw.recover"
+  ],
+  "fields": [
+    {
+      "name": "协议解释依据",
+      "type": "路径、方向、字段与版本",
+      "note": "还原当时的报文单位、码值含义及原始证据。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "AST11",
+      "kind": "约束",
+      "label": "按原版解释证明力",
+      "note": "旧版成功仅为受理时，不能用新版语义确认到账。"
+    }
+  ],
+  "evidence": {
+    "source": "docs/engineering/construction.md#protocol",
+    "ownerRef": "domains/rail/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从账上存量到实际交付",
+        "href": "docs/business/treasury.md#asset-proof"
+      },
+      {
+        "label": "控制、许可与查证范围",
+        "href": "domains/rail/README.md#control-proof"
+      },
+      {
+        "label": "跨版补证范围",
+        "href": "domains/rail/README.md#return-evidence"
+      },
+      {
+        "label": "从父模型到实际发送入口",
+        "href": "docs/engineering/construction.md#effective-purpose"
+      },
+      {
+        "label": "换连接后查原付款",
+        "href": "domains/rail/README.md#historical-query"
+      },
+      {
+        "label": "两版索引怎样定位协议使用方",
+        "href": "docs/engineering/knowledge.md#index-scope"
+      },
+      {
+        "label": "从实际制品查独立预期和观察",
+        "href": "docs/engineering/knowledge.md#artifact-proof"
+      },
+      {
+        "label": "协议停用后谁接旧单",
+        "href": "docs/operations/recovery.md#rail-exit"
+      }
+    ],
+    "checks": [
+      {
+        "label": "协议",
+        "href": "docs/architecture/model-map.md#protocols"
+      },
+      {
+        "label": "BA24",
+        "href": "acceptance/business.md#ba24"
+      },
+      {
+        "label": "L24",
+        "href": "acceptance/ledger.md#l24"
+      },
+      {
+        "label": "同一资金池的七个时点及反例",
+        "href": "acceptance/usd-delivery.md#asset-checks"
+      },
+      {
+        "label": "旧回款补证 EV01～08",
+        "href": "acceptance/evolution.md#return-evidence"
+      },
+      {
+        "label": "用途必填与消费者遗漏 EF01～09",
+        "href": "acceptance/evolution.md#effective-purpose"
+      },
+      {
+        "label": "旧单与退役 HV01～10",
+        "href": "acceptance/evolution.md#history-exit"
+      },
+      {
+        "label": "S07 跨域反例与证据边界",
+        "href": "acceptance/evolution.md#s07"
+      },
+      {
+        "label": "用途字段与索引退化 IX01～10",
+        "href": "acceptance/evolution.md#index-scope"
+      },
+      {
+        "label": "制品与付款保护 PV01～10",
+        "href": "acceptance/evolution.md#artifact-proof"
+      },
+      {
+        "label": "旧单移交 RX01～10",
+        "href": "acceptance/recovery.md#rail-exit"
+      }
+    ],
+    "citations": []
+  }
+}

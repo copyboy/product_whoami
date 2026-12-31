@@ -1,0 +1,110 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "ACC06",
+  "name": "经济效果与事实分配",
+  "group": "ACC",
+  "topic": "ACC1",
+  "owner": "finance",
+  "status": "有据",
+  "summary": "请求、原业务、外部事实和记账效果分层判重，按已用份额限量",
+  "note": "对照合并与分次证明，重复应用不能产生第二次现金或客户效果",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "每次新增效果按来源事实、经济目的和对应责任份额定位。外部事实可由多份证据共同证明。",
+    "关系": "按原分配连接业务、机构子项与凭证。收到现金、认领与交付可各有独立效果。",
+    "职责": "原域认定业务含义，rail 采信变动，finance 核原用量、同义重报、规则版本及可入账范围。",
+    "生命周期": "先查原效果，再核同次消费。待证或冲突保留原证据。更正另有身份，不能重置原事实使用量。",
+    "约束": "不同请求键不能复制同一目的。每份按其计量守恒。扣款和交付合并入账也须消耗两种事实依据。期初与增量共查原份额和已结历史。改号不能重置已用量。重叠与遗漏分别核，不以净额判重。多张指令争同一回款子项，共核未配量，再逐笔核原在途。匹配已入待认领的实回只重分类。返还另核已匹配未处置量，不重复消耗回款。以独立原件核应有经济效果及各自次数，反查无引用或错挂来源的实际增量。异键重提和临时改写均不产生新的经济依据。",
+    "场景验证": "L14、L20 核先后顺序、重复证明及失败回滚。先收款后匹配不能再增现金。HC02、HC03 期初 60 与增量 40 可能重复同一子份额。BX05～07 同一商户两路各差 100。退回归属不同，终值现金相同，可用分别为 300 和 200。AT05、07～10 核异键同事实、非预期效果与同额独立事项。"
+  },
+  "caps": [
+    "ledger.post",
+    "withdraw.recover"
+  ],
+  "fields": [
+    {
+      "name": "原事实",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "经济效果",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "有效份额",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "事实分配依据",
+      "type": "来源子项、目的与责任段",
+      "note": "核同一经济目的下已用、可用及本次增量，保留原规则。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "ACC07",
+      "kind": "引用",
+      "label": "按有效目的形成凭证组",
+      "note": "应记项逐行核对。无分录项保留依据，不为业务占用虚设分录。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/finance/README.md#identity",
+    "ownerRef": "domains/finance/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "一份责任怎样入账和核对",
+        "href": "domains/finance/README.md#responsibility"
+      },
+      {
+        "label": "承接跨期核对",
+        "href": "domains/finance/README.md#cutover"
+      },
+      {
+        "label": "付款受理与提交边界",
+        "href": "domains/finance/construction.md#payment-integrity"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "F01",
+        "href": "acceptance/invariants.md#f01"
+      },
+      {
+        "label": "L14",
+        "href": "acceptance/ledger.md#l14"
+      },
+      {
+        "label": "六个时点与差异反查",
+        "href": "acceptance/ledger.md#responsibility-checks"
+      },
+      {
+        "label": "跨期承接 HC01～08",
+        "href": "acceptance/responsibility.md#cutover"
+      },
+      {
+        "label": "两路动款 BX01～09",
+        "href": "acceptance/ledger.md#two-sources"
+      },
+      {
+        "label": "事务与分录 AT01～10",
+        "href": "acceptance/ledger.md#payment-integrity"
+      }
+    ],
+    "citations": []
+  }
+}

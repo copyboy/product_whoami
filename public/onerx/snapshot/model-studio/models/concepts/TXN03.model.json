@@ -1,0 +1,116 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN03",
+  "name": "支付尝试",
+  "group": "TXN",
+  "topic": "TXN0",
+  "owner": "inbound",
+  "status": "有据",
+  "summary": "一单可有多次尝试，各有报价、方式和有效期",
+  "note": "保留原尝试迟报和两次足额的并发反例",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "订单内一次选择以独立尝试号记录方式、渠道与可接受形态、原期限、接受方式、支付指引、停用原因。新报价或换方式另立尝试，浏览或重取同一指引不新立。",
+    "关系": "尝试归一单，可先待报价。关联其报价和标识分配版，无专属标识时注明匹配依据。一笔款可命中多个候选，认领行才确定实际去向。",
+    "职责": "inbound 决定是否继续对客提供该尝试，rail 维护收款标识及证据，pricing-fx 维护价格。撤指引不能撤掉已经发生的转移。",
+    "生命周期": "待选择 → 已可展示 → 被接受或拒绝、失效、被替换。另记是否仍接受新支付，已承诺履行窗口是否结束，已到款是否待核。切换时记录旧尝试停新时点和存量条件，关闭不停止接证。",
+    "约束": "新尝试重核形态、额度、价格及当前禁令。先筛允许履行的尝试。多解先隔离。若独立来款都合格，按条款规定的先后分配，不以任务抵达次序暗定优先级。指定按发生先后时需可判先后和完整窗口证明，缺失或同序无决胜条件先待核。",
+    "场景验证": "RC01 同一子项不能在两个尝试各用一次。RC05～07 旧价可履行、新价已失效、同时足额均保留各自来款。"
+  },
+  "caps": [
+    "acquiring.order",
+    "acquiring.quote"
+  ],
+  "fields": [
+    {
+      "name": "尝试号",
+      "type": "尝试标识",
+      "candidate": false,
+      "note": "归属原订单，重新选择方式与重取同一指引分开。"
+    },
+    {
+      "name": "方式",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "渠道",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "原期限",
+      "type": "时间条件",
+      "candidate": false,
+      "note": "晚报按可信发生时间和原约判断，不能沿用新尝试期限。"
+    },
+    {
+      "name": "支付指引",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN04",
+      "label": "采用付款报价版本",
+      "kind": "引用",
+      "note": "可先待报价。按本次接受的价格判履行，重新报价另立尝试，已锁部分不重估。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/inbound/README.md#receipts",
+    "ownerRef": "domains/inbound/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "href": "domains/inbound/receipts.md#txn03",
+        "label": "六问"
+      },
+      {
+        "label": "交易与经济结果 · 业务推导",
+        "href": "docs/business/transactions.md#results"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "BA26",
+        "href": "acceptance/business.md#ba26"
+      },
+      {
+        "label": "RC06",
+        "href": "acceptance/receipts.md#rc06"
+      },
+      {
+        "label": "分笔付款与合同对照",
+        "href": "acceptance/receipts.md#result-pairs"
+      }
+    ],
+    "citations": [
+      {
+        "section": "关系",
+        "label": "标识分配版",
+        "href": "domains/rail/README.md#ast03"
+      },
+      {
+        "section": "场景验证",
+        "label": "RC01",
+        "href": "acceptance/receipts.md#rc01"
+      },
+      {
+        "section": "场景验证",
+        "label": "RC05～07",
+        "href": "acceptance/receipts.md#rc05"
+      }
+    ]
+  }
+}

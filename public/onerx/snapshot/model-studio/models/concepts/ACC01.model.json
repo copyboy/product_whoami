@@ -1,0 +1,82 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "ACC01",
+  "name": "账簿、科目与分户",
+  "group": "ACC",
+  "topic": "ACC0",
+  "owner": "finance",
+  "status": "待补",
+  "summary": "主体、核算口径、账户、资产和资金性质共同确定分户角色",
+  "note": "历史映射需可复原。实际科目表、版本生效及分户退出条件待核 O06。",
+  "condition": "",
+  "gaps": [
+    "关系",
+    "生命周期",
+    "约束"
+  ],
+  "answers": {
+    "对象": "主体与口径确定账簿，科目说明经济性质，分户定位资产、权利归属和资金状态。",
+    "关系": "按生效版本把业务账户或内部资金来源连到分录及总账映射。",
+    "职责": "finance 管理可入账的分户和版本，主体与权利来源须有原约依据。",
+    "生命周期": "开户时确定映射，变更保留生效范围。旧分户停止新增前核未结，历史分录仍按原版解释。",
+    "约束": "不得跨簿、跨资产配平。主体、权利人或资产变化另开并按获准关系迁转。",
+    "场景验证": "L18 核换版、漏映及重复。对照同额串户，即使合计一致也须找到具体分户。"
+  },
+  "caps": [
+    "account.open",
+    "ledger.post"
+  ],
+  "fields": [
+    {
+      "name": "账簿与分户定位",
+      "type": "主体、口径、资产与科目版本",
+      "note": "按原记账时点解释借贷和资金性质。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "ACC02",
+      "kind": "核对",
+      "label": "依权利范围定位账户分户",
+      "note": "商户账户按主体、资产、用途匹配分户。内部分户不要求新开商户账户。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/finance/contracts.md#objects",
+    "ownerRef": "domains/finance/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "一份责任怎样入账和核对",
+        "href": "domains/finance/README.md#responsibility"
+      }
+    ],
+    "checks": [
+      {
+        "label": "定义",
+        "href": "docs/architecture/model-map.md#definitions"
+      },
+      {
+        "label": "F02",
+        "href": "acceptance/invariants.md#f02"
+      },
+      {
+        "label": "F09",
+        "href": "acceptance/invariants.md#f09"
+      },
+      {
+        "label": "六个时点与差异反查",
+        "href": "acceptance/ledger.md#responsibility-checks"
+      }
+    ],
+    "citations": [
+      {
+        "section": "note",
+        "label": "O06",
+        "href": "docs/decisions.md#o06"
+      }
+    ]
+  }
+}

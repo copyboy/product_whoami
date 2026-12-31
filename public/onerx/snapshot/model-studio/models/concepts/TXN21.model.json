@@ -1,0 +1,63 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN21",
+  "name": "跨主体调拨",
+  "group": "TXN",
+  "topic": "TXN4",
+  "owner": "outbound",
+  "status": "预留",
+  "summary": "默认隔离，获准才形成双方义务与独立清算",
+  "note": "有主体和协议后明确双边责任、未达冻结、失败处置和各自账簿核对",
+  "condition": "",
+  "gaps": [
+    "职责",
+    "生命周期",
+    "约束"
+  ],
+  "answers": {
+    "对象": "预留的跨主体调拨意图。默认各主体隔离，须另证合同与授权。",
+    "关系": "逐侧关联原持有人、用途、额度、清算路径、外部引用和各自账簿。不得套用同主体内部划转。",
+    "职责": "仅在获准假设下由 outbound 记意图，finance 分主体核算，rail 查交割，recon 双边核对。实际双方责任待约定。",
+    "生命周期": "无权不发起。获准后来源已扣而目标未达则保留在途，未知沿原引用查证，真实退回另记。",
+    "约束": "无获准的预先可用安排不得提前增记目标可用。共同入口不能授予调拨权，自动触发亦须核权。",
+    "场景验证": "BA12 分别检查未授权零动作和获准单边未达。不得虚构对侧成功、合并用款或补发第二笔。"
+  },
+  "caps": [
+    "entity.transfer"
+  ],
+  "fields": [],
+  "relations": [
+    {
+      "to": "AST10",
+      "label": "对照获准调拨假设",
+      "kind": "导航",
+      "note": "默认隔离。仅凭指令不能证明授权或对侧到账。"
+    }
+  ],
+  "evidence": {
+    "source": "docs/business/funds.md#transfer",
+    "ownerRef": "domains/outbound/README.md#boundary",
+    "removable": false,
+    "references": [],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "BA12",
+        "href": "acceptance/business.md#ba12"
+      },
+      {
+        "label": "L12",
+        "href": "acceptance/ledger.md#l12"
+      },
+      {
+        "label": "关系边界 GR01～08",
+        "href": "acceptance/relationships.md#model-links"
+      }
+    ],
+    "citations": []
+  }
+}

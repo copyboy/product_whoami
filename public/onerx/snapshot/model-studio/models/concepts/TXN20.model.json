@@ -1,0 +1,144 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN20",
+  "name": "争议、拒付与追偿",
+  "group": "TXN",
+  "topic": "TXN4",
+  "owner": "inbound",
+  "status": "待补",
+  "summary": "争议先保护，裁决、机构实扣与客户受领分别取证。追偿按独立债权和实收分配结清",
+  "note": "案件、清偿和追偿可以先后结束。有追索权才建债权，追偿可以没有拒付案件。待核各机构再申诉期限、翻转效力和扣回证明。待核追索成立、减免与损失转出授权。",
+  "condition": "",
+  "gaps": [
+    "生命周期",
+    "约束",
+    "场景验证"
+  ],
+  "answers": {
+    "对象": "争议案件定位提出方、原份额、金额、证据和期限。拒付决定和实际扣划独立。追偿另按债权人、债务人、资产、依据和到期识别。",
+    "关系": "TXN10 给原受益行，TXN19 给重叠保护和已清偿。AST12 提供实扣与追偿实收子项。伙伴追索沿原分润，不能从拒付直接推出。",
+    "职责": "inbound 管原收款争议，原产品确认追索权与承担，rail 核实扣及回款，control 核授权，finance 记录新增效果，recon 查冲突。伙伴责任仍归原产品。",
+    "生命周期": "立案先限制。合并须逐案核权，留存双方依据，仅共享保护。有效决定转换或解除相应保护。再申诉按原约查效力，改判追加版本并重核已付、在途与已追。案件按决定及申诉条件结案，追偿按回收或有据终止另结。",
+    "约束": "实扣未证代偿先查，重叠不重付。先付授权不产生当然追索权。已证本金等于已追回、其他有据消减与未追之和。收回不得超实收或未追，核销不自动免债。",
+    "场景验证": "BA13、L16 查 36 收回 10 后仍欠 26。逆向对照另核超收 4、改判后停追、已退款再扣与分润不随动。"
+  },
+  "caps": [
+    "dispute.resolve",
+    "inbound.refund"
+  ],
+  "fields": [
+    {
+      "name": "争议范围与期限",
+      "type": "案件引用",
+      "note": "保留提出方、原份额、临时限制、证据和申诉时限。",
+      "candidate": false
+    },
+    {
+      "name": "裁决及生效范围",
+      "type": "决定版本",
+      "note": "按依据追加申诉、改判及受影响范围，能回查原决定。",
+      "candidate": false
+    },
+    {
+      "name": "机构实扣与清偿",
+      "type": "事实分配",
+      "note": "保留扣款子项、匹配责任、已证代偿和冲突差异。",
+      "candidate": false
+    },
+    {
+      "name": "追偿权与剩余",
+      "type": "独立债权",
+      "note": "列明双方、来源、资产、本金、到期与有效消减。没有案件时仍可沿独立权源追溯。",
+      "candidate": false
+    },
+    {
+      "name": "回收分配",
+      "type": "实收子项引用",
+      "note": "按唯一实收和所偿债权核累计，超收另待认领，已入账实收不得再增现金。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "ACC06",
+      "label": "按新增效果核对分配",
+      "kind": "核对",
+      "note": "保留原责任和事实子项。已记实收只重分类，待查差异不得冒作清偿。"
+    },
+    {
+      "to": "TXN22",
+      "label": "按权限展示分项进度",
+      "kind": "引用",
+      "note": "对客只披露获权范围，未知留待查，客户受领与追偿分开。"
+    },
+    {
+      "to": "TXN23",
+      "label": "以已提交的变更为通知依据",
+      "kind": "引用",
+      "note": "仅通知允许披露的变化。重投不得重复立责、扣款或追收。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/inbound/README.md#reverse",
+    "ownerRef": "domains/inbound/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "五类逆向变化及责任归属",
+        "href": "docs/business/transactions.md#reverse"
+      },
+      {
+        "label": "原分配与调整共同生效",
+        "href": "docs/business/commercial.md#allocation-cut"
+      },
+      {
+        "label": "退款、拒付与追偿的经济效果",
+        "href": "domains/finance/README.md#j24"
+      },
+      {
+        "label": "条件待证 · O03",
+        "href": "docs/decisions.md#o03"
+      },
+      {
+        "label": "处置权限及撤权",
+        "href": "domains/control/authorization.md#cut"
+      },
+      {
+        "label": "执行许可与证据",
+        "href": "docs/architecture/technology.md#execution-evidence"
+      },
+      {
+        "label": "从报差到复核和复开",
+        "href": "docs/operations/reconciliation.md#case-resolution"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "BA13",
+        "href": "acceptance/business.md#ba13"
+      },
+      {
+        "label": "L16",
+        "href": "acceptance/ledger.md#l16"
+      },
+      {
+        "label": "同一笔分账的逆向对照",
+        "href": "acceptance/allocation.md#reverse-cases"
+      },
+      {
+        "label": "BA09",
+        "href": "acceptance/business.md#ba09"
+      },
+      {
+        "label": "异常续办 OP01～10",
+        "href": "acceptance/recovery.md#case-resolution"
+      }
+    ],
+    "citations": []
+  }
+}

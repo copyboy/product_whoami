@@ -14,3 +14,7 @@
 
 /*.html
   Cache-Control: public, max-age=3600 
+
+# OnerX 模型工作台只读快照（静态页 + 每次 sync 更新，不用长缓存）
+/onerx/*
+  Cache-Control: public, max-age=0, must-revalidate

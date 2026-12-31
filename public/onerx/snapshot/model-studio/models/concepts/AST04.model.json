@@ -1,0 +1,128 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "AST04",
+  "name": "机构渠道与分项能力",
+  "group": "AST",
+  "topic": "AST1",
+  "owner": "rail",
+  "status": "待补",
+  "summary": "按主体、方向及动作分别开通、降级、停用和退出，旧引用可查",
+  "note": "分项能力与存量查证分列。实际协议、凭据变更和退出保证须逐机构核实。",
+  "condition": "",
+  "gaps": [
+    "关系",
+    "生命周期",
+    "场景验证"
+  ],
+  "answers": {
+    "对象": "机构、服务段、签约主体和可提供的分项能力。收款、付款、查单、退回、账单各有范围。",
+    "关系": "能力引用适用协议、真实池、接入连接及受控凭据。连接变化不改变原责任和资金归属。",
+    "职责": "rail 核实机构能力，product 限服务范围，control 审当前资格，Connector 仅执行获准内容。",
+    "生命周期": "评估、分项开通、降级、停新和退出。更换凭据要验证实际可查的旧单与未完清册。",
+    "约束": "新增付款与查询可以分开停用。未交接的旧权限、未决资金及原始证据不能因退出消失。更换凭据或连接须另证历史查证的机构、账户、时段及可证范围。可发新款不能证明能查旧款。",
+    "场景验证": "换连接后用原成功码查旧单。不能读旧证时不自动核销或退役存量路径。HV04、05 核同号不同账户、覆盖期和获权接续。"
+  },
+  "caps": [
+    "rail.onboard",
+    "service.exit"
+  ],
+  "fields": [
+    {
+      "name": "分项能力范围",
+      "type": "机构、动作、版本和有效区间",
+      "note": "按主体、产品、资产、时段与可查性区分允许范围。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "AST05",
+      "kind": "引用",
+      "label": "按分项能力定位协议",
+      "note": "付款、查单、结单与退回分别核可用路径及历史版本。"
+    },
+    {
+      "to": "AST06",
+      "kind": "约束",
+      "label": "限定合格候选",
+      "note": "降级可以停发并保留查证能力，候选不等于许可。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/rail/README.md#liquidity",
+    "ownerRef": "domains/rail/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从账上存量到实际交付",
+        "href": "docs/business/treasury.md#asset-proof"
+      },
+      {
+        "label": "控制、许可与查证范围",
+        "href": "domains/rail/README.md#control-proof"
+      },
+      {
+        "label": "换连接后查原付款",
+        "href": "domains/rail/README.md#historical-query"
+      },
+      {
+        "label": "协议停用后谁接旧单",
+        "href": "docs/operations/recovery.md#rail-exit"
+      },
+      {
+        "label": "从客户贡献查人工与渠道约束",
+        "href": "docs/business/economics.md#scale-check"
+      },
+      {
+        "label": "交付与开放的分项依据",
+        "href": "docs/engineering/delivery.md#release-scope"
+      }
+    ],
+    "checks": [
+      {
+        "label": "定义",
+        "href": "docs/architecture/model-map.md#definitions"
+      },
+      {
+        "label": "BA19",
+        "href": "acceptance/business.md#ba19"
+      },
+      {
+        "label": "L22",
+        "href": "acceptance/ledger.md#l22"
+      },
+      {
+        "label": "P01～06",
+        "href": "acceptance/recovery.md#pool"
+      },
+      {
+        "label": "同一资金池的七个时点及反例",
+        "href": "acceptance/usd-delivery.md#asset-checks"
+      },
+      {
+        "label": "旧单与退役 HV01～10",
+        "href": "acceptance/evolution.md#history-exit"
+      },
+      {
+        "label": "旧单移交 RX01～10",
+        "href": "acceptance/recovery.md#rail-exit"
+      },
+      {
+        "label": "扩量判据 CP01～10",
+        "href": "acceptance/services.md#scale-check"
+      },
+      {
+        "label": "首项业务 DG01～10",
+        "href": "acceptance/evolution.md#release-scope"
+      }
+    ],
+    "citations": [
+      {
+        "section": "note",
+        "label": "同名提现的旧能力移交",
+        "href": "docs/operations/recovery.md#switch"
+      }
+    ]
+  }
+}

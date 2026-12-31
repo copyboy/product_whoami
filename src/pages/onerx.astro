@@ -1,0 +1,190 @@
+---
+// OnerX 模型工作台只读快照，嵌在博客三栏布局里（复用左侧导航，无右栏，主区占满视口）。
+// 快照资源（app.js / app.css / data.json / snapshot/）由 `pnpm sync:onerx` 生成到 public/onerx/。
+// app.css 已由同步脚本作用域化到 .onerx-root，并拼上自动暗色 + scripts/onerx/extra.css。
+import fs from 'node:fs';
+import path from 'node:path';
+import ThreeColumnLayout from '@layouts/ThreeColumnLayout.astro';
+
+const dataPath = path.resolve(process.cwd(), 'public/onerx/data.json');
+const revision = fs.existsSync(dataPath)
+  ? JSON.parse(fs.readFileSync(dataPath, 'utf8')).revision || ''
+  : '';
+---
+
+<ThreeColumnLayout
+  title="OnerX 模型工作台 | Gerrad's Digital Garden"
+  description="OnerX 跨境支付产品体系 · 业务架构与模型库（只读快照）"
+  wide
+>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="/onerx/app.css" />
+  </Fragment>
+
+  <div class="flex h-full w-full flex-col px-2 pb-2 pt-2 lg:px-4 lg:pb-4 lg:pt-4">
+    <div
+      class="relative flex-1 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+    >
+      <div id="root" class="onerx-root h-full" data-version={revision}></div>
+      <div
+        class="pointer-events-none absolute bottom-2 right-2 z-10 select-none rounded-full bg-slate-900/70 px-2.5 py-1 text-xs text-slate-100 backdrop-blur dark:bg-slate-700/80"
+      >
+        只读预览 · 模型库快照
+      </div>
+    </div>
+  </div>
+
+  <script is:inline>
+    // 把本地工作台的 /api/* 接口映射为同一目录下的静态快照（只读）。
+    (function () {
+      var base = '/onerx/';
+      var root = document.getElementById('root');
+      var version = (root && root.dataset.version) || '';
+      var originalFetch = window.fetch.bind(window);
+      var dataPromise = null;
+      var dataText = null;
+
+      function jsonResponse(body, status) {
+        return new Response(JSON.stringify(body), {
+          status: status || 200,
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        });
+      }
+      function headerValue(headers, name) {
+        if (!headers) return null;
+        if (typeof headers.get === 'function') return headers.get(name);
+        for (var k in headers)
+          if (k.toLowerCase() === name.toLowerCase()) return headers[k];
+        return null;
+      }
+      function loadData() {
+        if (!dataPromise) {
+          dataPromise = originalFetch(base + 'data.json?v=' + encodeURIComponent(version)).then(function (r) {
+            if (!r.ok) throw Error('快照数据读取失败');
+            return r.text();
+          }).then(function (text) {
+            dataText = text;
+            return JSON.parse(text);
+          });
+        }
+        return dataPromise;
+      }
+
+      window.fetch = function (input, init) {
+        var raw = typeof input === 'string' ? input : (input && input.url) || String(input);
+        var url;
+        try {
+          url = new URL(raw, location.href);
+        } catch (e) {
+          return originalFetch(input, init);
+        }
+        if (url.origin !== location.origin || url.pathname.indexOf('/api/') !== 0)
+          return originalFetch(input, init);
+        var method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+
+        if (url.pathname === '/api/data') {
+          if (method === 'PUT' || method === 'POST' || method === 'DELETE')
+            return Promise.resolve(
+              jsonResponse(
+                { error: '线上为只读预览：请在本地模型工作台修改 workspace_a1 的模型文件后重新运行 pnpm sync:onerx 发布。' },
+                403,
+              ),
+            );
+          return loadData().then(
+            function (data) {
+              var inm = headerValue(init && init.headers, 'If-None-Match');
+              if (inm && inm === '"' + data.revision + '"')
+                return new Response(null, { status: 304 });
+              return new Response(dataText, {
+                status: 200,
+                headers: { 'Content-Type': 'application/json; charset=utf-8' },
+              });
+            },
+            function (e) {
+              return jsonResponse({ error: e.message }, 500);
+            },
+          );
+        }
+
+        if (url.pathname === '/api/doc' || url.pathname === '/api/source') {
+          var file = url.searchParams.get('file') || '';
+          var missing = url.pathname === '/api/doc' ? '未找到可预览的项目文档' : '模型文件不存在';
+          if (!file || /(^|\/)\.\.(\/|$)/.test(file) || file.charAt(0) === '/')
+            return Promise.resolve(jsonResponse({ error: missing }, 404));
+          var target =
+            base +
+            'snapshot/' +
+            file
+              .split('/')
+              .map(encodeURIComponent)
+              .join('/');
+          return originalFetch(target).then(
+            function (r) {
+              if (!r.ok) return jsonResponse({ error: missing }, 404);
+              return r.text().then(function (text) {
+                return jsonResponse({ text: text }, 200);
+              });
+            },
+            function () {
+              return jsonResponse({ error: '读取失败' }, 500);
+            },
+          );
+        }
+
+        return originalFetch(input, init);
+      };
+    })();
+  </script>
+  <script is:inline>
+    // 按文字隐藏仍然渲染出来的编辑按钮，并拦住会打开编辑弹窗的点击（App 内没有全局只读开关）。
+    (function () {
+      var hidden = {
+        编辑: 1,
+        新建模型: 1,
+        编辑六问: 1,
+        编辑属性: 1,
+        编辑关系: 1,
+        关联业务能力: 1,
+        添加关系: 1,
+        移除关系: 1,
+        保存关系: 1,
+        保存模型: 1,
+      };
+      var scheduled = false;
+      function scan() {
+        var buttons = document.querySelectorAll('.onerx-root button');
+        for (var i = 0; i < buttons.length; i++) {
+          var b = buttons[i];
+          var text = (b.textContent || '').trim();
+          // 关系图中心节点卡片与 ER 属性列表也以「编辑」作 title，它们要保留显示，只拦点击
+          var keep = b.closest('.node');
+          if (hidden[text] || (!keep && /^编辑/.test(b.title || '')))
+            b.style.setProperty('display', 'none', 'important');
+        }
+      }
+      document.addEventListener(
+        'click',
+        function (e) {
+          var btn = e.target && e.target.closest && e.target.closest('button');
+          if (!btn) return;
+          if (btn.classList.contains('fields') || btn.closest('.node.focus')) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        },
+        true,
+      );
+      function schedule() {
+        if (scheduled) return;
+        scheduled = true;
+        requestAnimationFrame(function () {
+          scheduled = false;
+          scan();
+        });
+      }
+      scan();
+      new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+    })();
+  </script>
+  <script is:inline src="/onerx/app.js"></script>
+</ThreeColumnLayout>

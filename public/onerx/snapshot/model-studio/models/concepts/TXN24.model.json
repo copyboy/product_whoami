@@ -1,0 +1,61 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN24",
+  "name": "经营贡献与成本归集",
+  "group": "TXN",
+  "topic": "TXN5",
+  "owner": "经营视图",
+  "status": "待补",
+  "summary": "区分承诺、成交、到账、未计成本及风险，按口径核算",
+  "note": "明确费用去重、迟到成本重算和跨客户归属依据，不产生调账指令",
+  "condition": "",
+  "gaps": [
+    "关系",
+    "生命周期",
+    "场景验证"
+  ],
+  "answers": {
+    "对象": "按经营范围和截点观察可归属贡献，分清固定承诺、净成交、实际到账与未含成本。",
+    "关系": "追溯到原应付、成交分配、外部清算和费用来源。未归属差额与跨客户分配不自动纳入。",
+    "职责": "经营视图按来源组合。责任及交割由原域判定，视图不调账、不改应付、不发起资金动作。",
+    "生命周期": "缺费用或归属依据时明示不完整。迟到成本保留原截点解释，重算范围与归集规则仍待核。",
+    "约束": "净价已含费用不重扣。成交不足和清算短款分列，不跨客户抵消，不把贡献当完整利润。",
+    "场景验证": "BA20 的示意贡献为 1,000.80 减 1,000、0.30 和 0.10，余 0.40。BA21 两个 0.50 分别为成交差额与未到账，原应付均不变。"
+  },
+  "caps": [
+    "economics.measure"
+  ],
+  "fields": [],
+  "relations": [],
+  "evidence": {
+    "source": "docs/business/economics.md#contribution",
+    "ownerRef": "",
+    "removable": false,
+    "references": [
+      {
+        "label": "从客户贡献查人工与渠道约束",
+        "href": "docs/business/economics.md#scale-check"
+      }
+    ],
+    "checks": [
+      {
+        "label": "视图",
+        "href": "docs/architecture/model-map.md#views"
+      },
+      {
+        "label": "BA20",
+        "href": "acceptance/business.md#ba20"
+      },
+      {
+        "label": "BA21",
+        "href": "acceptance/business.md#ba21"
+      },
+      {
+        "label": "扩量判据 CP01～10",
+        "href": "acceptance/services.md#scale-check"
+      }
+    ],
+    "citations": []
+  }
+}

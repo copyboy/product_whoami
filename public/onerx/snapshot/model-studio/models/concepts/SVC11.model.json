@@ -1,0 +1,115 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "SVC11",
+  "name": "接入应用与环境授权",
+  "group": "SVC",
+  "topic": "SVC2",
+  "owner": "control",
+  "status": "预留",
+  "summary": "应用和环境分别授权，换绑后隔离原任务和通知",
+  "note": "待真实接入方、契约和授权范围。沙箱不授予生产使用权",
+  "condition": "六问已写，启用待定",
+  "gaps": [],
+  "answers": {
+    "对象": "应用引用定位接入方及一项技术用途。每个环境分别登记授权关系、版本、商户和单元、入口、动作、服务、通知接收范围、有效期及凭据受控引用。实际敏感值不进入业务说明或验收。",
+    "关系": "同一商户可有多个应用，一项应用可依多条明确授权代理多户。每次调用只选择获准的一户及指定范围。关联 REL10 的实际身份与代表链、开通及委托，环境与入口不可隐式继承。",
+    "职责": "control 管环境授权，product 管产品开通，接入入口核实调用身份，来源域约束通知与查询对象。联调通过只证明该环境下约定的检查结果，不能由此授予真实交易权限。",
+    "生命周期": "登记 → 限定环境批准 → 启用 → 更新凭据或重绑 → 暂停或撤销 → 旧任务和证据核查。换绑新建授权版本，旧应用不得查询新户。允许并行的过渡期须有独立明确依据。旧回调按原业务身份核实来源，保留证据并隔离解释，不借新授权修改旧单。",
+    "约束": "进入条件是接入方、环境、范围、适用契约及授权依据可核。沙箱与真实环境分别批准，禁止沙箱凭据、应用编号或通知配置跨环境触发真实动作。撤销后旧任务重核，不能把原户通知改送新户。",
+    "场景验证": "SV11 沙箱成功后直接请求生产，再换绑应用重投旧通知。核对 BA24 和原交易查证。"
+  },
+  "caps": [
+    "merchant.connect"
+  ],
+  "fields": [
+    {
+      "name": "应用引用",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "接入方",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "环境",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "入口",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "动作",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "SVC07",
+      "label": "对照应用与环境边界",
+      "kind": "导航",
+      "note": "预留接入不授予真实调用权，仍须逐次核权。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/control/eligibility.md#svc11",
+    "ownerRef": "domains/control/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "商户如何核对三处结果",
+        "href": "docs/business/transactions.md#merchant-support"
+      }
+    ],
+    "checks": [
+      {
+        "label": "定义",
+        "href": "docs/architecture/model-map.md#definitions"
+      },
+      {
+        "label": "BA24",
+        "href": "acceptance/business.md#ba24"
+      },
+      {
+        "label": "SV11",
+        "href": "acceptance/services.md#sv11"
+      },
+      {
+        "label": "商户排障 MX01～10",
+        "href": "acceptance/business.md#merchant-support"
+      },
+      {
+        "label": "关系边界 GR01～08",
+        "href": "acceptance/relationships.md#model-links"
+      }
+    ],
+    "citations": [
+      {
+        "section": "关系",
+        "label": "REL10",
+        "href": "domains/control/authorization.md#rel10"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV11",
+        "href": "acceptance/services.md#sv11"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA24",
+        "href": "acceptance/business.md#ba24"
+      }
+    ]
+  }
+}

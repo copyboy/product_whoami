@@ -1,0 +1,110 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "REL07",
+  "name": "平台与子商户关系",
+  "group": "REL",
+  "topic": "REL1",
+  "owner": "party",
+  "status": "有据",
+  "summary": "一户多平台逐项选择关系，按约区分三种权益归属",
+  "note": "退出后退款按原分配行调整，平台层级不自动授予操作权",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "一项平台接入关系标识平台商户、参与商户、适用业务、协议版本、收款模式、权利人判定依据、委托引用及区间。下游仅为平台履约对象时记录必要的参与方身份，不虚设独立商户或客户余额。",
+    "关系": "平台可接入多户，一户可加入多个平台并保有自营业务。每条关系分别绑定适用单元与模式。自营、平台甲、平台乙的适用条件独立。每份订单按签约范围和业务入口明确使用哪项关系，不按默认上级猜测。",
+    "职责": "party 确认参与关系及约定。来源产品按平台分配确定本次权利人与原分配行，pricing-fx 计算，outbound 维护应付，control 另验平台是否可见、代发起或确认。",
+    "生命周期": "邀约或申请 → 双方有据 → 在约定范围生效 → 限制、换模式或退出 → 旧单清理。切换模式留前后版本。退出后原关系下新增受限，退款、争议和尾款按原单、原条款及当前授权处理。重入重新建立适用期。",
+    "约束": "统一收款需有平台取得权益的依据，子商户直收归其本人，分账逐行认定。三者不可对同一份额叠用。平台关联、同集团或上下级链均不传递权利和操作权。缺少唯一适用关系时暂停相关归属，保留实际来款。",
+    "场景验证": "R07 一户两平台切换收款方式，退出前后的退款仍指原分配。R13 核对同一企业的自营和入驻互不污染。"
+  },
+  "caps": [
+    "partner.relate",
+    "platform.split"
+  ],
+  "fields": [
+    {
+      "name": "平台商户",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "参与商户",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "协议版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "收款模式",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN10",
+      "label": "按所选关系核分账资格",
+      "kind": "约束",
+      "note": "平台关系仅限定模式与范围，受益比例和扣费另取约定"
+    }
+  ],
+  "evidence": {
+    "source": "domains/party/relationships.md#rel07",
+    "ownerRef": "domains/party/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从原约到两笔提现",
+        "href": "docs/architecture/business-model.md#trace"
+      }
+    ],
+    "checks": [
+      {
+        "label": "定义",
+        "href": "docs/architecture/model-map.md#definitions"
+      },
+      {
+        "label": "BA09",
+        "href": "acceptance/business.md#ba09"
+      },
+      {
+        "label": "R07",
+        "href": "acceptance/relationships.md#r07"
+      },
+      {
+        "label": "R13",
+        "href": "acceptance/relationships.md#r13"
+      },
+      {
+        "label": "五组贯通",
+        "href": "acceptance/trace.md#reverse"
+      }
+    ],
+    "citations": [
+      {
+        "section": "职责",
+        "label": "平台分配",
+        "href": "docs/business/commercial.md#allocation"
+      },
+      {
+        "section": "场景验证",
+        "label": "R07",
+        "href": "acceptance/relationships.md#r07"
+      },
+      {
+        "section": "场景验证",
+        "label": "R13",
+        "href": "acceptance/relationships.md#r13"
+      }
+    ]
+  }
+}

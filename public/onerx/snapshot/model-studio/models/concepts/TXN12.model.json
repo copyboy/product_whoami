@@ -1,0 +1,205 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN12",
+  "name": "商户应付与调整",
+  "group": "TXN",
+  "topic": "TXN2",
+  "owner": "outbound",
+  "status": "有据",
+  "summary": "按承诺段确定谁从何时起欠谁多少，分别追踪原额、调整、已履约和未结",
+  "note": "保留原分配唯一、早确认、部分调整与已付追索。对客释放仍待 O02",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "每项债务定位原支付目的、责任段、债务人、权利人、原分配及份额、资产及精度、确认依据和生效时点、到期日、限制、原额与调整链。待判断的清分候选不计已确认应付。",
+    "关系": "一笔义务可汇集多条认领，同一来源可拆给多个受益项。各项分别关联 J03～05 凭证和后续履约分配。早确认先连对手权利，收款后补实际匹配。按分配回查支付、合同与原主体。",
+    "职责": "outbound 认定应付并维护未结，来源与价格分别由 inbound、pricing-fx 提供，finance 记账。渠道应收不能抵商户应付。不能从支付达标、通知成功、余额汇总或到账短差推定结清。",
+    "生命周期": "待核 → 已成立未到期或已到期 → 允许履约、受限或处理中 → 部分、全部履约。确认与到期可同刻。调整独立改净确认量或另立追索。已完成后退款、退汇和更正分别追加事实，不复活旧的可用份额。",
+    "约束": "一项既定权益的多次清分、不同任务和版本共用一次成立上限。原义务净确认减累计净履约为总未结。逐主体另计生效承入及转出。未结减占用和不可动部分的并集才可再分配。撤回、改约和追索不得重复减少同一责任。争议限制不等于冲销。",
+    "场景验证": "RC13～15 核断点与一次确认。RC18～21 核早确认、晚反转与部分调整，沿 L08 查余额与直付竞争。H02～04 区分未转入的应付和已转入余额。原履约不因余额承接重置。"
+  },
+  "caps": [
+    "settlement.due",
+    "merchant.usd.credit",
+    "settlement.direct"
+  ],
+  "fields": [
+    {
+      "name": "责任段",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "债务人",
+      "type": "责任主体引用",
+      "candidate": false,
+      "note": "按服务和有效承接确定。受托执行方不自动承接客户本金。"
+    },
+    {
+      "name": "权利人",
+      "type": "角色引用",
+      "candidate": false,
+      "note": "按原受益份额确定，操作人不因此取得权益。"
+    },
+    {
+      "name": "原分配及份额",
+      "type": "受益明细引用",
+      "candidate": false,
+      "note": "重试、更换批次或后补实收都要按原经济目的查重。"
+    },
+    {
+      "name": "资产及精度",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "到期日",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "原额",
+      "type": "资产金额",
+      "candidate": false,
+      "note": "保留成立时的资产与精度，后续调整逐项关联。"
+    },
+    {
+      "name": "成立时点",
+      "type": "业务时间",
+      "candidate": false,
+      "note": "依原约和成立证据确定，与到期、记录和可用时间分开。"
+    }
+  ],
+  "relations": [
+    {
+      "to": "ACC06",
+      "label": "核对应付与账务效果",
+      "kind": "核对",
+      "note": "本方确权与相应凭证同次提交。双方描述同一份责任，不相加。"
+    },
+    {
+      "to": "TXN13",
+      "label": "从未结份额分配履约",
+      "kind": "履约",
+      "note": "按债务人、资产和可处置份额分别核算。已转余额与直付占用互斥。"
+    },
+    {
+      "to": "TXN22",
+      "label": "提供原责任与未结",
+      "kind": "引用",
+      "note": "分列责任方、条件、未结及限制。应付未结不能代替账户可用余额。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/outbound/README.md",
+    "ownerRef": "domains/outbound/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "href": "domains/outbound/README.md#txn12",
+        "label": "六问"
+      },
+      {
+        "label": "交易与经济结果 · 业务推导",
+        "href": "docs/business/transactions.md#results"
+      },
+      {
+        "label": "确认时点与提交边界",
+        "href": "docs/business/transactions.md#due-cut"
+      },
+      {
+        "label": "委托执行与机构直供",
+        "href": "docs/business/commercial.md#fit"
+      },
+      {
+        "label": "存量责任",
+        "href": "docs/business/commercial.md#legacy"
+      },
+      {
+        "label": "交付与开放的分项依据",
+        "href": "docs/engineering/delivery.md#release-scope"
+      },
+      {
+        "label": "产品边界与组合",
+        "href": "docs/business/services.md#product-map"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "L01",
+        "href": "acceptance/ledger.md#l01"
+      },
+      {
+        "label": "L08",
+        "href": "acceptance/ledger.md#l08"
+      },
+      {
+        "label": "RC21",
+        "href": "acceptance/receipts.md#rc21"
+      },
+      {
+        "label": "分笔付款与合同对照",
+        "href": "acceptance/receipts.md#result-pairs"
+      },
+      {
+        "label": "RC13 同时成立",
+        "href": "acceptance/receipts.md#rc13"
+      },
+      {
+        "label": "RC19 早确认",
+        "href": "acceptance/receipts.md#rc19"
+      },
+      {
+        "label": "RC18 来源反转",
+        "href": "acceptance/receipts.md#rc18"
+      },
+      {
+        "label": "H01～14",
+        "href": "acceptance/responsibility.md#cases"
+      },
+      {
+        "label": "首项业务 DG01～10",
+        "href": "acceptance/evolution.md#release-scope"
+      },
+      {
+        "label": "六类业务的交接 PM01～10",
+        "href": "acceptance/services.md#product-map"
+      }
+    ],
+    "citations": [
+      {
+        "section": "关系",
+        "label": "J03～05",
+        "href": "domains/finance/README.md#j03"
+      },
+      {
+        "section": "约束",
+        "label": "生效承入及转出",
+        "href": "domains/outbound/README.md#assumption"
+      },
+      {
+        "section": "场景验证",
+        "label": "RC13～15",
+        "href": "acceptance/receipts.md#rc13"
+      },
+      {
+        "section": "场景验证",
+        "label": "RC18～21",
+        "href": "acceptance/receipts.md#rc18"
+      },
+      {
+        "section": "场景验证",
+        "label": "L08",
+        "href": "acceptance/ledger.md#l08"
+      }
+    ]
+  }
+}

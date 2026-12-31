@@ -1,0 +1,143 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "REL12",
+  "name": "受益人核验",
+  "group": "REL",
+  "topic": "REL2",
+  "owner": "control",
+  "status": "有据",
+  "summary": "按受领、持有、工具版本、用途和路径限定核验范围",
+  "note": "证据冲突或过期不放行。重绑不改原指令，同名失败不自动改走第三方",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "核验结论记录谁要向谁交付、谁持有或控制工具、谁受领、最终权利人、同名或指定第三方路径、工具与绑定版本、资产网络、用途、适用范围、证据清单、结论、责任人与复核条件。未知角色明示未知。",
+    "关系": "一人可绑定多个工具，一件工具可有多份分期证据。一次核验只覆盖确定的对象、工具版本、路径与用途。不同商户、服务、受款关系或用途必须另判。更换控制人即使显示名相同也会改变依据。",
+    "职责": "party 解释身份、rail 保存工具及持有控制证据，control 分别核验受领资格和该用途可否使用。product 限制可用路径，outbound 锁定实际目标。核验成功只证明所列范围，登记人不能据此替客户批准本次付款。",
+    "生命周期": "登记 → 待证 → 通过、拒绝或冲突待核。身份纠错、证明失效、撤销、受领关系改变或重绑触发受影响范围重核。核验决定和复核原因追加留痕。新证据仅在适用范围内取代旧依据，冲突需有明确消解结论后才可恢复。",
+    "约束": "同名需要权利人与持有人的可信对应。控制钱包不单独证明受益。指定第三方须另有获准产品、委托或本人授权、受领依据及目的。同名失败不得改走第三方。过期、同一时段证据矛盾、工具版本失配时不新增执行。旧指令不跟随重绑。代收要分开核商户付款授权和受益人指定代收的依据。",
+    "场景验证": "R12 逐一更换证据、用途和工具持有人，核同名与第三方。结合 BA05、L21 检查许可后的原目标。TP01～03 核持有、受领与授权范围，换绑不改旧目标。"
+  },
+  "caps": [
+    "beneficiary.verify",
+    "withdraw.create",
+    "payout.third"
+  ],
+  "fields": [
+    {
+      "name": "受领方",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "最终权利人",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "工具版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "资产网络",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "用途",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN16",
+      "label": "核验受领人及目标版本",
+      "kind": "约束",
+      "note": "可见账户不等于可向其付款。受理固定核验范围，许可前重新判断。"
+    },
+    {
+      "to": "AST02",
+      "kind": "核对",
+      "label": "核工具版本与持有证据",
+      "note": "按原时点查持有人和控制依据。持有不能单独证明有权代收。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/control/authorization.md#rel12",
+    "ownerRef": "domains/control/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "两种履约来源及失败处置",
+        "href": "docs/business/transactions.md#fulfillment"
+      },
+      {
+        "label": "撤权与许可先后",
+        "href": "domains/control/authorization.md#cut"
+      },
+      {
+        "label": "第三方代收及回款",
+        "href": "domains/outbound/README.md#third-party"
+      }
+    ],
+    "checks": [
+      {
+        "label": "决策",
+        "href": "docs/architecture/model-map.md#decisions"
+      },
+      {
+        "label": "BA05",
+        "href": "acceptance/business.md#ba05"
+      },
+      {
+        "label": "R12",
+        "href": "acceptance/relationships.md#r12"
+      },
+      {
+        "label": "R14",
+        "href": "acceptance/relationships.md#r14"
+      },
+      {
+        "label": "R17",
+        "href": "acceptance/relationships.md#r17"
+      },
+      {
+        "label": "双来源履约对照",
+        "href": "acceptance/usd-delivery.md#paired-payout"
+      },
+      {
+        "label": "U33 两端迟发",
+        "href": "acceptance/usd-delivery.md#u33"
+      },
+      {
+        "label": "第三方付款 TP01～10",
+        "href": "acceptance/usd-delivery.md#third-party"
+      }
+    ],
+    "citations": [
+      {
+        "section": "场景验证",
+        "label": "R12",
+        "href": "acceptance/relationships.md#r12"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA05",
+        "href": "acceptance/business.md#ba05"
+      },
+      {
+        "section": "场景验证",
+        "label": "L21",
+        "href": "acceptance/ledger.md#l21"
+      }
+    ]
+  }
+}

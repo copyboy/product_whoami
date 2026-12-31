@@ -1,0 +1,79 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "ACC12",
+  "name": "期间、估值与总账映射",
+  "group": "ACC",
+  "topic": "ACC3",
+  "owner": "finance",
+  "status": "待补",
+  "summary": "关账截点、记账日、原币数量与重发版本分开",
+  "note": "覆盖映射替换、晚到和重发。正式期间、估值和重开政策仍待 O06。",
+  "condition": "",
+  "gaps": [
+    "生命周期",
+    "约束",
+    "场景验证"
+  ],
+  "answers": {
+    "对象": "按主体账簿、期间和计量口径，将原币明细归到获准版本的财务汇总。",
+    "关系": "从汇总行反查原分录、分拆份额、估值依据及接收回执。",
+    "职责": "finance 核期间和映射覆盖。估值依获准政策独立计量，不改变原币量或商户可用。",
+    "生命周期": "关账与过账按同一边界判先后。旧版可重现，跨期补录保留原时间，未正式重开不改旧期。",
+    "约束": "每条来源按适用范围完整且不重复。拆分合计等于原行。漏映、双计或回执不明不确认输出。跨主体承接按各簿独立截止和未达清单对齐，原生效、获知、提交分列。获准带出的未达和待认领款仍须另核新期处理权限。",
+    "场景验证": "L18 复算原期总额 125、可用 95。更换映射重发不得追加业务分录。HC01、HC05 按关账先后核一次入账，保留旧期报告。"
+  },
+  "caps": [
+    "ledger.correct",
+    "ledger.post"
+  ],
+  "fields": [
+    {
+      "name": "映射与期间依据",
+      "type": "范围、截止序列与生效版本",
+      "note": "追到原币数量、计量差异、汇总批次及回执。",
+      "candidate": false
+    }
+  ],
+  "relations": [],
+  "evidence": {
+    "source": "domains/finance/README.md#rebuild",
+    "ownerRef": "domains/finance/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "一份责任怎样入账和核对",
+        "href": "domains/finance/README.md#responsibility"
+      },
+      {
+        "label": "承接跨期核对",
+        "href": "domains/finance/README.md#cutover"
+      }
+    ],
+    "checks": [
+      {
+        "label": "定义",
+        "href": "docs/architecture/model-map.md#definitions"
+      },
+      {
+        "label": "L18",
+        "href": "acceptance/ledger.md#l18"
+      },
+      {
+        "label": "六个时点与差异反查",
+        "href": "acceptance/ledger.md#responsibility-checks"
+      },
+      {
+        "label": "跨期承接 HC01～08",
+        "href": "acceptance/responsibility.md#cutover"
+      }
+    ],
+    "citations": [
+      {
+        "section": "note",
+        "label": "O06",
+        "href": "docs/decisions.md#o06"
+      }
+    ]
+  }
+}

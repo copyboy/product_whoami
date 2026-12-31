@@ -1,0 +1,178 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN02",
+  "name": "收单订单",
+  "group": "TXN",
+  "topic": "TXN0",
+  "owner": "inbound",
+  "status": "有据",
+  "summary": "订单保存支付目的，切换方式不清空累计认领",
+  "note": "保留达标、更正及有无独立清分条件的对照",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "一个订单描述购买用途、计价标的、可接受支付条件、允许的付款人、有效区间、累计规则和关闭依据。内部订单号稳定。按 REL09 区分购买者、实际付款方、商户和权益人。",
+    "关系": "一单零至多次尝试，零至多条认领，可先无来款。付款目标来自已接受的 TXN04，商户目标来自 TXN05。支付达标事实连接整单适用的认领集合、原承诺和后续分配。",
+    "职责": "inbound 按原约判断支付是否达标，维护关闭、更正及后续交接。不得直接出具机构终局、余额可用或已付商户的结论。",
+    "生命周期": "受理后待付 → 部分或足额待判 → 支付条件已满足。可无尝试关闭，可部分关闭并留款待处置。关闭停止新的支付邀约，已在允许期履行但迟报的原款仍按原约补判，不能偷偷重开。达标后反证另出更正及差错，不删达标历史。",
+    "约束": "按共同计量基础计算订单剩余。无跨报价承接依据时分组待核，不并加不同资产、不重估既认领量。所有入口争同一支付目的及其未用份额。首次完成固定目标至多一次，补证、重开、改服务版本不能重置上限。",
+    "场景验证": "RC06～08 核切换、关闭及多付。RC13 对比是否允许支付和应付存在间隙。"
+  },
+  "caps": [
+    "acquiring.order",
+    "inbound.claim"
+  ],
+  "fields": [
+    {
+      "name": "内部订单号",
+      "type": "订单标识",
+      "candidate": false,
+      "note": "稳定标识一次支付目的，重报和换方式不另建订单。"
+    },
+    {
+      "name": "购买用途",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "计价标的",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "有效区间",
+      "type": "时间区间",
+      "candidate": false,
+      "note": "按原约核支付发生时间，另核报价接受窗口。"
+    },
+    {
+      "name": "累计规则",
+      "type": "约定版本引用",
+      "candidate": false,
+      "note": "规定能否拆付、跨尝试承接及共同计量口径。"
+    },
+    {
+      "name": "支付判断",
+      "type": "业务结论",
+      "candidate": false,
+      "note": "按已提交的有效认领集合与原条件判定。补证或更正保留原结论。"
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN03",
+      "label": "订单下的支付尝试",
+      "left": "1",
+      "right": "0..*",
+      "kind": "组成",
+      "note": "每次尝试仅归一个订单。未选择方式时可无尝试，换方式保留原订单累计。"
+    },
+    {
+      "to": "TXN08",
+      "label": "按认领明细累计支付",
+      "kind": "引用",
+      "note": "订单可无认领。每条认领只有一个去向，其他用途不挂收单订单。撤认要核后续消费。",
+      "left": "0..1",
+      "right": "0..*"
+    },
+    {
+      "to": "TXN05",
+      "label": "核对商户结算承诺",
+      "kind": "引用",
+      "note": "按受益项和责任段找适用承诺。付款达标与商户应付可能在不同时间成立。"
+    },
+    {
+      "to": "TXN22",
+      "label": "提供订单支付进度",
+      "kind": "引用",
+      "note": "查询按原单读已提交进度和证据截点，不能只取最后一次尝试。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/inbound/README.md#receipts",
+    "ownerRef": "domains/inbound/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "href": "domains/inbound/receipts.md#txn02",
+        "label": "六问"
+      },
+      {
+        "label": "交易与经济结果 · 业务推导",
+        "href": "docs/business/transactions.md#results"
+      },
+      {
+        "label": "确认时点与提交边界",
+        "href": "docs/business/transactions.md#due-cut"
+      },
+      {
+        "label": "适用商业安排",
+        "href": "docs/business/services.md#handoff"
+      },
+      {
+        "label": "产品边界与组合",
+        "href": "docs/business/services.md#product-map"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "BA26",
+        "href": "acceptance/business.md#ba26"
+      },
+      {
+        "label": "L01",
+        "href": "acceptance/ledger.md#l01"
+      },
+      {
+        "label": "RC08",
+        "href": "acceptance/receipts.md#rc08"
+      },
+      {
+        "label": "分笔付款与合同对照",
+        "href": "acceptance/receipts.md#result-pairs"
+      },
+      {
+        "label": "RC13 支付与应付",
+        "href": "acceptance/receipts.md#rc13"
+      },
+      {
+        "label": "六类业务的交接 PM01～10",
+        "href": "acceptance/services.md#product-map"
+      }
+    ],
+    "citations": [
+      {
+        "section": "对象",
+        "label": "REL09",
+        "href": "docs/business/relationships.md#rel09"
+      },
+      {
+        "section": "关系",
+        "label": "TXN04",
+        "href": "domains/pricing-fx/README.md#txn04"
+      },
+      {
+        "section": "关系",
+        "label": "TXN05",
+        "href": "domains/pricing-fx/README.md#txn05"
+      },
+      {
+        "section": "场景验证",
+        "label": "RC06～08",
+        "href": "acceptance/receipts.md#rc06"
+      },
+      {
+        "section": "场景验证",
+        "label": "RC13",
+        "href": "acceptance/receipts.md#rc13"
+      }
+    ]
+  }
+}

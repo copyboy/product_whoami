@@ -1,0 +1,179 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "SVC07",
+  "name": "动作资格与拒绝理由",
+  "group": "SVC",
+  "topic": "SVC1",
+  "owner": "control",
+  "status": "有据",
+  "summary": "对每一步核身份、目的、依据、拒绝与下一动作",
+  "note": "受理、许可、查证、下载及退款分别复核，旧任务不取得新权",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "一次资格决定由原请求或明细、动作、判断阶段、实际身份与代表路径、入口、服务选择、受保护内容、审核与限制版本、决定时点和有效条件定位。明确允许、拒绝、待补件、待复核或当前无法确认。",
+    "关系": "同一交易可有多次资格决定。每次核对 REL10～12、本次服务和适用的受益人、风险、额度。独立读取、确认、退款与发送不能共用一张放行结果。已有委托也要符合本次目的和入口。",
+    "职责": "control 判断并保留内部原因、公开原因及可恢复条件。来源域在真正读取或提交动作时执行，rail 管发送许可。商户只得到可见范围内的结果和下一步，运营按授权可查明命中依据。",
+    "生命周期": "初查 → 提交时重判 → 对当前一步生效或止步。权限、内容、服务、时间、目标变化令旧结果不可用于新动作。已执行事项保留原决定，响应丢失凭原引用查进度。补证或重新获权后重新判断未完成步骤。",
+    "约束": "明确禁止优先。无访问权先拒绝且不暴露对象，缺证与冲突分别待补、待核。权威读失败不能放行。批量逐项取权，任务不能继承旧会话或人为增权。资格通过不能替代受保护的额度、来源和池检查。批头、账户和执行任务的技术身份不能替代原明细的单元授权。无权时查重回复不暴露原单，付款停用与读取、查证分别核。许可与换绑、降额或新增禁令竞争时，按生效次序核原占用、现时权限和存量条款。动作名称相同、通用写入可达或处理器被替换均不能放宽原动作资格。逐项核真实业务效果及当时有效的禁止与授权。",
+    "场景验证": "SV07 查、导出、下载、退款和发送之间撤权。SV20 比较外发许可前后，沿 R11 保留原单责任。UA01～08 核两单元的第三方付款、读取、混合导入和旧任务。AX01～10 核处理器、通用写入和角色变化，分查合法动作、越权及未证入口。"
+  },
+  "caps": [
+    "mandate.authorize",
+    "merchant.query",
+    "withdraw.send",
+    "payout.third"
+  ],
+  "fields": [
+    {
+      "name": "原请求",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "动作",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "判断阶段",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "实际身份",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "决定时点",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN01",
+      "label": "收单受理按本次取权",
+      "kind": "约束",
+      "note": "入口重试不扩权，也不新建相同收款目的"
+    },
+    {
+      "to": "TXN16",
+      "kind": "约束",
+      "label": "逐笔核提现与目标",
+      "note": "发起、确认各按当次有效身份、用途、内容与范围核对"
+    },
+    {
+      "to": "AST09",
+      "kind": "约束",
+      "label": "许可时重核发送资格",
+      "note": "控制决定不能单独许可外发，另核原指令、池与限额"
+    }
+  ],
+  "evidence": {
+    "source": "domains/control/eligibility.md#svc07",
+    "ownerRef": "domains/control/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从原约到两笔提现",
+        "href": "docs/architecture/business-model.md#trace"
+      },
+      {
+        "label": "单元付款与历史任务",
+        "href": "domains/control/eligibility.md#unit-payment"
+      },
+      {
+        "label": "付款动作与决定依据",
+        "href": "domains/control/authorization.md#action-authority"
+      },
+      {
+        "label": "从两种变更核对五组责任",
+        "href": "docs/engineering/system.md#construction-check"
+      },
+      {
+        "label": "首条服务与全局边界",
+        "href": "docs/architecture/model-map.md#global-check"
+      }
+    ],
+    "checks": [
+      {
+        "label": "决策",
+        "href": "docs/architecture/model-map.md#decisions"
+      },
+      {
+        "label": "AUTH-04",
+        "href": "acceptance/invariants.md#auth-04"
+      },
+      {
+        "label": "L21",
+        "href": "acceptance/ledger.md#l21"
+      },
+      {
+        "label": "SV07",
+        "href": "acceptance/services.md#sv07"
+      },
+      {
+        "label": "SV11",
+        "href": "acceptance/services.md#sv11"
+      },
+      {
+        "label": "SV20",
+        "href": "acceptance/services.md#sv20"
+      },
+      {
+        "label": "五组贯通",
+        "href": "acceptance/trace.md#reverse"
+      },
+      {
+        "label": "两单元付款权限 UA01～08",
+        "href": "acceptance/services.md#unit-payment"
+      },
+      {
+        "label": "动作与权限 AX01～10",
+        "href": "acceptance/evolution.md#action-binding"
+      },
+      {
+        "label": "S07 跨域反例与证据边界",
+        "href": "acceptance/evolution.md#s07"
+      },
+      {
+        "label": "解除与停用 CE01～10",
+        "href": "acceptance/evolution.md#construction-check"
+      },
+      {
+        "label": "全局交接 GX01～10",
+        "href": "acceptance/trace.md#global-check"
+      }
+    ],
+    "citations": [
+      {
+        "section": "关系",
+        "label": "REL10～12",
+        "href": "domains/control/authorization.md#rel10"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV07",
+        "href": "acceptance/services.md#sv07"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV20",
+        "href": "acceptance/services.md#sv20"
+      },
+      {
+        "section": "场景验证",
+        "label": "R11",
+        "href": "acceptance/relationships.md#r11"
+      }
+    ]
+  }
+}

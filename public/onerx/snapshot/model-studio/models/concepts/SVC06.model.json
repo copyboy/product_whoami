@@ -1,0 +1,139 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "SVC06",
+  "name": "审核结论与复核",
+  "group": "SVC",
+  "topic": "SVC1",
+  "owner": "control",
+  "status": "有据",
+  "summary": "审核结论绑定事项、范围与依据版本，按触发条件复核",
+  "note": "补件、开通、受益人三种审核分别判断。旧结论不能覆盖变化",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "每项审核有事项引用、审核类型、目标及版本、材料清单版本、申请人、适用范围、决定人及权限依据、决定版本、有效期、条件和复核触发项。结论分待补、待复核、拒绝、附条件同意及同意。",
+    "关系": "一份申请可分范围审核，同一份材料可被多次引用。每条结论只覆盖明确列出的对象、版本与范围。多个前置审核同时必需时分别取有效结论，未覆盖部分不能由整体通过状态补齐。",
+    "职责": "party、product 或工具登记方提交原事实。control 核审核方资格，保存依据及结论，受理域决定如何使用。受益人核验的专门结论归 REL12，本项提供共同审核语义，不另造第二个批准。",
+    "生命周期": "受理 → 核查 → 补件重审、拒绝或有时效的同意。附带条件逐条满足才可使用。更正、范围变化、过期、撤销或矛盾证据触发复核。按受影响部分限制新增，恢复需新的有效结论或明确解除依据。",
+    "约束": "同一事项、对象版本、审核环节及决定身份去重。旧同意迟到只记录历史。规则要求独立复核时不能由原提交者自行补齐。缺必要审核不默认为同意，已结束的真实交易不因审核变化消失。",
+    "场景验证": "SV06 同一材料用于入驻、开通和受领三种审核，分别撤回和更换版本。SV24、SV25 核有效期、条件缺项、补件与自批的区别。核 BA01、BA05。"
+  },
+  "caps": [
+    "merchant.onboard",
+    "service.enable",
+    "beneficiary.verify"
+  ],
+  "fields": [
+    {
+      "name": "事项引用",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "审核类型",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "目标版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "材料清单版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "申请人",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "SVC03",
+      "label": "按必需审核限制开通",
+      "kind": "约束",
+      "note": "只认本次适用的有效结论。材料复用不等于决定共用。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/control/eligibility.md#svc06",
+    "ownerRef": "domains/control/README.md#boundary",
+    "removable": false,
+    "references": [],
+    "checks": [
+      {
+        "label": "决策",
+        "href": "docs/architecture/model-map.md#decisions"
+      },
+      {
+        "label": "BA01",
+        "href": "acceptance/business.md#ba01"
+      },
+      {
+        "label": "BA05",
+        "href": "acceptance/business.md#ba05"
+      },
+      {
+        "label": "SV03",
+        "href": "acceptance/services.md#sv03"
+      },
+      {
+        "label": "SV06",
+        "href": "acceptance/services.md#sv06"
+      },
+      {
+        "label": "SV24",
+        "href": "acceptance/services.md#sv24"
+      },
+      {
+        "label": "SV25",
+        "href": "acceptance/services.md#sv25"
+      },
+      {
+        "label": "关系边界 GR01～08",
+        "href": "acceptance/relationships.md#model-links"
+      }
+    ],
+    "citations": [
+      {
+        "section": "职责",
+        "label": "REL12",
+        "href": "domains/control/authorization.md#rel12"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV06",
+        "href": "acceptance/services.md#sv06"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV24",
+        "href": "acceptance/services.md#sv24"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV25",
+        "href": "acceptance/services.md#sv25"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA01",
+        "href": "acceptance/business.md#ba01"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA05",
+        "href": "acceptance/business.md#ba05"
+      }
+    ]
+  }
+}

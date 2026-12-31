@@ -22,7 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-.gitnexus
 search-data.json
 
 # Claude Code local files

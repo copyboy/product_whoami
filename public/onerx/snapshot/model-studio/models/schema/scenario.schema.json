@@ -1,0 +1,955 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OnerX 通用业务推演 v2",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "const": "../schema/scenario.schema.json"
+    },
+    "version": {
+      "const": 2
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,60}$"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 2000,
+      "pattern": "\\S"
+    },
+    "assumptions": {
+      "type": "string",
+      "maxLength": 2000,
+      "pattern": "\\S"
+    },
+    "basis": {
+      "type": "string",
+      "pattern": "^(acceptance|docs|domains)/[a-zA-Z0-9_/-]+[.]md(#[a-zA-Z0-9_-]+)?$"
+    },
+    "exceptions": {
+      "type": "string",
+      "pattern": "^(acceptance|docs|domains)/[a-zA-Z0-9_/-]+[.]md(#[a-zA-Z0-9_-]+)?$"
+    },
+    "journal": {
+      "type": "string",
+      "pattern": "^(acceptance|docs|domains)/[a-zA-Z0-9_/-]+[.]md(#[a-zA-Z0-9_-]+)?$"
+    },
+    "units": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 8
+      }
+    },
+    "fields": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/field"
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/check"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "cards": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/card"
+      }
+    },
+    "show": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "overview": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "\\S"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "overviewNote": {
+      "type": "string",
+      "maxLength": 2000,
+      "pattern": "\\S"
+    },
+    "normalLabel": {
+      "type": "string",
+      "maxLength": 2000,
+      "pattern": "\\S"
+    },
+    "finish": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/step"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "branches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,60}$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "\\S"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "\\S"
+          },
+          "after": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+          },
+          "resume": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+          },
+          "compare": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+          },
+          "basis": {
+            "type": "string",
+            "pattern": "^(acceptance|docs|domains)/[a-zA-Z0-9_/-]+[.]md(#[a-zA-Z0-9_-]+)?$"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/step"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code",
+          "after",
+          "steps"
+        ]
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "relationshipMap": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nodes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "root": {
+              "$ref": "#/definitions/mapNode"
+            },
+            "partner": {
+              "$ref": "#/definitions/mapNode"
+            },
+            "left": {
+              "$ref": "#/definitions/mapNode"
+            },
+            "right": {
+              "$ref": "#/definitions/mapNode"
+            }
+          },
+          "required": [
+            "root",
+            "partner",
+            "left",
+            "right"
+          ]
+        },
+        "lines": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "partner": {
+              "$ref": "#/definitions/mapLine"
+            },
+            "left": {
+              "$ref": "#/definitions/mapLine"
+            },
+            "right": {
+              "$ref": "#/definitions/mapLine"
+            }
+          },
+          "required": [
+            "partner",
+            "left",
+            "right"
+          ]
+        },
+        "choices": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "at": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+              },
+              "uniqueItems": true
+            },
+            "options": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "pattern": "\\S"
+                  },
+                  "branch": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "pattern": "\\S"
+                  },
+                  "op": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+                  }
+                },
+                "required": [
+                  "label",
+                  "branch",
+                  "op"
+                ]
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "prompt",
+            "at",
+            "options"
+          ]
+        }
+      },
+      "required": [
+        "nodes",
+        "lines"
+      ]
+    }
+  },
+  "required": [
+    "$schema",
+    "version",
+    "id",
+    "name",
+    "assumptions",
+    "basis",
+    "exceptions",
+    "journal",
+    "units",
+    "fields",
+    "checks",
+    "cards",
+    "show",
+    "overview",
+    "overviewNote",
+    "normalLabel",
+    "finish",
+    "steps",
+    "branches"
+  ],
+  "definitions": {
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "unit": {
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "initial": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "maxLength": 2000,
+              "pattern": "\\S"
+            }
+          ]
+        },
+        "input": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "maxLength": 2000,
+              "pattern": "\\S"
+            }
+          ]
+        },
+        "formula": {
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "signed": {
+          "type": "boolean"
+        },
+        "actor": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+        }
+      },
+      "required": [
+        "unit",
+        "label"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "initial"
+          ]
+        },
+        {
+          "required": [
+            "input"
+          ]
+        },
+        {
+          "required": [
+            "formula"
+          ]
+        },
+        {
+          "required": [
+            "actor"
+          ],
+          "properties": {
+            "unit": {
+              "const": "text"
+            }
+          }
+        }
+      ]
+    },
+    "check": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+        },
+        {
+          "enum": [
+            "=",
+            ">",
+            ">=",
+            "<",
+            "<="
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "maxLength": 2000,
+              "pattern": "\\S"
+            }
+          ]
+        },
+        {
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "\\S"
+        }
+      ]
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "type": "string",
+          "pattern": "^(acceptance|docs|domains)/[a-zA-Z0-9_/-]+[.]md(#[a-zA-Z0-9_-]+)?$"
+        },
+        "flow": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "\\S"
+          },
+          "minItems": 3,
+          "uniqueItems": false,
+          "maxItems": 5,
+          "oneOf": [
+            {
+              "maxItems": 3
+            },
+            {
+              "minItems": 5
+            }
+          ]
+        },
+        "op": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "hint": {
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "explain": {
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "proof": {
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,23}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "before": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/check"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "set": {
+          "type": "object",
+          "minProperties": 0,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "\\S"
+              }
+            ]
+          }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/check"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "show": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "warning": {
+          "type": "boolean"
+        },
+        "preview": {
+          "type": "boolean"
+        },
+        "nextLabel": {
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "impact": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "\\S"
+        },
+        "focus": {
+          "enum": [
+            "root",
+            "partner",
+            "left",
+            "right"
+          ]
+        },
+        "uses": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "product",
+              "role",
+              "capabilities"
+            ],
+            "properties": {
+              "product": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16,
+                "pattern": "\\S"
+              },
+              "capabilities": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "op",
+        "title",
+        "hint",
+        "explain",
+        "proof",
+        "models",
+        "set",
+        "uses"
+      ]
+    },
+    "card": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "flow"
+            },
+            "title": {
+              "type": "string",
+              "maxLength": 2000,
+              "pattern": "\\S"
+            },
+            "unit": {
+              "type": "string",
+              "maxLength": 2000,
+              "pattern": "\\S"
+            },
+            "root": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "\\S"
+                },
+                "value": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "\\S"
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "label",
+                "value",
+                "note"
+              ]
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "pattern": "\\S"
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "pattern": "\\S"
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "pattern": "\\S"
+                  },
+                  "value": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "pattern": "\\S"
+                  },
+                  "status": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "code",
+                  "name",
+                  "note",
+                  "value",
+                  "status"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "type",
+            "title",
+            "unit",
+            "root",
+            "rows"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "metrics"
+            },
+            "title": {
+              "type": "string",
+              "maxLength": 2000,
+              "pattern": "\\S"
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "type",
+            "title",
+            "fields"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "table"
+            },
+            "title": {
+              "type": "string",
+              "maxLength": 2000,
+              "pattern": "\\S"
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "\\S"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "\\S"
+                },
+                "minItems": 1,
+                "uniqueItems": false
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "type",
+            "title",
+            "columns",
+            "rows"
+          ]
+        }
+      ]
+    },
+    "mapRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+        },
+        "equals": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "\\S"
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "\\S"
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "\\S"
+        },
+        "tone": {
+          "enum": [
+            "neutral",
+            "good",
+            "warn"
+          ]
+        }
+      },
+      "required": [
+        "field",
+        "equals",
+        "status"
+      ]
+    },
+    "mapNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "\\S"
+        },
+        "actor": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "\\S"
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "\\S"
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "\\S"
+        },
+        "tone": {
+          "enum": [
+            "neutral",
+            "good",
+            "warn"
+          ]
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/mapRule"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "role",
+        "status",
+        "detail"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "name"
+          ]
+        },
+        {
+          "required": [
+            "actor"
+          ]
+        }
+      ]
+    },
+    "mapLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "\\S"
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/mapRule"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "status"
+      ]
+    }
+  }
+}

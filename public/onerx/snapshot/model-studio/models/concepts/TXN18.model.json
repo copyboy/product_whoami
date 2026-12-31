@@ -1,0 +1,235 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN18",
+  "name": "履约结论与退回责任",
+  "group": "TXN",
+  "topic": "TXN3",
+  "owner": "outbound",
+  "status": "有据",
+  "summary": "按原承诺逐份判断交付。分清未执行、已扣未交付返还、交付后新退汇及证据冲突",
+  "note": "保留先后顺序及部分回款的反例。具体机构的终局条件仍查 O08",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "每次判断定位原责任、来源保护、目标版本、协议和交付标准。分别追踪实扣、已交付、实退、已匹配、已处置及仍待证实的份额。",
+    "关系": "TXN16 给原意图，rail 按原指令提供分项证明。已交付减少的是对应来源责任，直付扣原应付，余额提现核销原预留。交付后退汇另追受领关系。",
+    "职责": "outbound 判履约及退回责任，rail 判外部事实，finance 只记新增效果，control 处理额度与限制，recon 跟踪冲突。通知结果不能决定结清。",
+    "生命周期": "受理、实扣和交付独立。扣款先到时能证明在途才记在途，否则隔离。交付先到且有对机构负债依据才可先核销，保留未扣暴露。未执行解除、已扣未达返还、交付后退汇分别处理。",
+    "约束": "同一保护份额不能既核销又解除。累计回执仅对同口径新增部分生效。实退先匹配，返还还须不再交付、权属和费用明确、可处置。交付后退汇不复活旧保护。矛盾留证、限制受影响动作并复开原案。只有部分交付总数时，若缺必要的来源分配依据，记录已证进度和待分量，阻止重发及无据释放。已解除后又证交付，保留实证并单核清偿归属，不再消费原保护。换绑排除在途代收时，原工具实收不自动核销。后续新合意按独立生效依据判断，不能补造旧授权。原代收资格不能替代退汇受领权，同一待定份额不能同时转应付和余额。银行退费另核受益人和原费未退量，后续付款须独立核目标和授权，不重开已用退汇本金或原保护。同一明细的实扣与原目标收妥各核新增份额。未决升级保留原保护，后来证实仍按原项核销。",
+    "场景验证": "U29～34 验旧版、先扣、先达、部分、迟发和退回。L14～15 验增量与部分匹配。双来源对照另验 450 已交付、150 分次退回和迟到冲突。LD06 旧款收妥或实回均不重复解保。TP06、07 核两种权属和并发主张，旧交付 450 保留。RF06 原应付 48 已付，后退费只另认 2。BO02～05、09 核本地未知、只扣在途与两证齐，周期已付从 300 到 700。"
+  },
+  "caps": [
+    "withdraw.recover",
+    "settlement.direct",
+    "payout.return"
+  ],
+  "fields": [
+    {
+      "name": "原责任与保护",
+      "type": "来源份额引用",
+      "note": "限定主体、原业务明细、用途和资产，余额提现不得回扣原应付。",
+      "candidate": false
+    },
+    {
+      "name": "判定依据",
+      "type": "证据与条款版本",
+      "note": "关联原指令、实际子项、目标、覆盖期及采用的原协议，冲突留痕。",
+      "candidate": false
+    },
+    {
+      "name": "新增实扣量",
+      "type": "资产金额",
+      "note": "按唯一实扣去重，接替已反映的池占用，不代替交付证明。",
+      "candidate": false
+    },
+    {
+      "name": "新增交付量",
+      "type": "资产金额",
+      "note": "同范围累计只取未消费且可证的增量，合并证明也分别核对身份。",
+      "candidate": false
+    },
+    {
+      "name": "实退与匹配量",
+      "type": "回款份额",
+      "note": "实退按外部子项取证。已扣未达匹配不超过未分配回款和对应未清在途。",
+      "candidate": false
+    },
+    {
+      "name": "解除或返还量",
+      "type": "原保护份额",
+      "note": "未执行解除与扣后返还依据分开，部分返还须能独立终局且获准拆分。",
+      "candidate": false
+    },
+    {
+      "name": "退汇责任",
+      "type": "原交付与新责任引用",
+      "note": "已交付后收回先留待定，查清归属和费用再按约处置，不恢复已核销来源。",
+      "candidate": false
+    },
+    {
+      "name": "剩余保护量",
+      "type": "同截点派生量",
+      "note": "原保护量减累计交付核销量，再减累计已解除或返还量。三者同一来源和截点，核销与解除或返还的份额互斥。实扣或仅匹配的回款不抵减原保护。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN22",
+      "label": "分项展示交付与待查责任",
+      "kind": "引用",
+      "note": "分列约定交付、实际到账证据、剩余保护和退回处置进度，不把待证当零。"
+    },
+    {
+      "to": "TXN23",
+      "label": "按已提交结论形成通知依据",
+      "kind": "引用",
+      "note": "仅按已提交且允许通知的变化生成事件。失败或补投不再执行资金动作。"
+    },
+    {
+      "to": "TXN19",
+      "label": "核对交付和退回性质",
+      "kind": "核对",
+      "note": "按原退款交付证据区分未达与达后退汇，实回不自动恢复原销售可退额。"
+    },
+    {
+      "to": "ACC04",
+      "kind": "核对",
+      "label": "按交付分配核销预留",
+      "note": "仅用于余额出款，已交付和有据解除分别追至预留行"
+    }
+  ],
+  "evidence": {
+    "source": "domains/outbound/README.md#evidence-flow",
+    "ownerRef": "domains/outbound/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "两种履约来源及失败处置",
+        "href": "docs/business/transactions.md#fulfillment"
+      },
+      {
+        "label": "原协议与终局证据",
+        "href": "domains/rail/README.md#finality"
+      },
+      {
+        "label": "直付和提现的处理边界",
+        "href": "domains/outbound/README.md#evidence-flow"
+      },
+      {
+        "label": "回款匹配与处置",
+        "href": "domains/finance/README.md#return"
+      },
+      {
+        "label": "原案续办",
+        "href": "docs/operations/recovery.md#handoff"
+      },
+      {
+        "label": "五类逆向变化及责任归属",
+        "href": "docs/business/transactions.md#reverse"
+      },
+      {
+        "label": "共享余额的来源与反转",
+        "href": "docs/business/funds.md#mixed"
+      },
+      {
+        "label": "迟扣与新用途",
+        "href": "domains/outbound/README.md#late-debit"
+      },
+      {
+        "label": "第三方代收及回款",
+        "href": "domains/outbound/README.md#third-party"
+      },
+      {
+        "label": "实回分配与补款",
+        "href": "domains/finance/README.md#return-correction"
+      },
+      {
+        "label": "混合批次逐项闭合",
+        "href": "domains/outbound/README.md#batch-outcome"
+      },
+      {
+        "label": "分段回执的接手核对",
+        "href": "docs/engineering/development.md#handoff-check"
+      },
+      {
+        "label": "协议停用后谁接旧单",
+        "href": "docs/operations/recovery.md#rail-exit"
+      },
+      {
+        "label": "从报差到复核和复开",
+        "href": "docs/operations/reconciliation.md#case-resolution"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "L14",
+        "href": "acceptance/ledger.md#l14"
+      },
+      {
+        "label": "L15",
+        "href": "acceptance/ledger.md#l15"
+      },
+      {
+        "label": "双来源履约对照",
+        "href": "acceptance/usd-delivery.md#paired-payout"
+      },
+      {
+        "label": "L15 两种来源的部分退回",
+        "href": "acceptance/ledger.md#return"
+      },
+      {
+        "label": "U29～34 终局对照",
+        "href": "acceptance/usd-delivery.md#bank"
+      },
+      {
+        "label": "同一笔分账的逆向对照",
+        "href": "acceptance/allocation.md#reverse-cases"
+      },
+      {
+        "label": "多单贯通",
+        "href": "acceptance/mixed.md#compete"
+      },
+      {
+        "label": "解除后迟扣 LD01～07",
+        "href": "acceptance/recovery.md#late-debit"
+      },
+      {
+        "label": "第三方付款 TP01～10",
+        "href": "acceptance/usd-delivery.md#third-party"
+      },
+      {
+        "label": "回款更正 RF01～06",
+        "href": "acceptance/usd-delivery.md#return-correction"
+      },
+      {
+        "label": "未知与混合批次 BO01～10",
+        "href": "acceptance/recovery.md#batch-outcome"
+      },
+      {
+        "label": "分段回执接手 HT01～08",
+        "href": "acceptance/evolution.md#handoff-check"
+      },
+      {
+        "label": "旧单移交 RX01～10",
+        "href": "acceptance/recovery.md#rail-exit"
+      },
+      {
+        "label": "异常续办 OP01～10",
+        "href": "acceptance/recovery.md#case-resolution"
+      }
+    ],
+    "citations": [
+      {
+        "section": "note",
+        "label": "O08",
+        "href": "docs/decisions.md#o08"
+      }
+    ]
+  }
+}

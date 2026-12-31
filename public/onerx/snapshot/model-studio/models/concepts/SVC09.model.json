@@ -1,0 +1,138 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "SVC09",
+  "name": "风险信号与处置决定",
+  "group": "SVC",
+  "topic": "SVC1",
+  "owner": "control",
+  "status": "有据",
+  "summary": "由原信号追到风险事项、限制决定、执行范围与复核",
+  "note": "同池别名不能绕过限制，独立解除逐项生效，晚到反证可重开",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "原信号按来源域、事实或观察对象、证据子项及修订定位。含类别、范围、发生与获知时点、量及未知项。风险事项归集关联信号。处置决定另有身份和版本，列目标、限制动作、生效区间、证据、裁定权限、复核责任、解除条件和原决定引用。",
+    "关系": "同一事项可含多条信号，一条信号可影响多个独立范围。决定与信号逐项关联，受影响对象按真实池、主体、对手、资产、用途和业务份额展开。一个对象可有多项并存限制。各域分别报告已落实、未完成或冲突。",
+    "职责": "原域确认事实。control 归并风险、作出获权决定并维护未解除项。来源产品、rail、finance 各执行本域获准限制，recon 复核差异。信号不直接写账，业务任务完成也不能自行结案。",
+    "生命周期": "记录 → 去重及归并 → 待核或有据处置 → 限制生效 → 跟踪影响 → 分项解除或升级 → 核清。新增矛盾或迟发证据可重开并追加版本。复核到期仍缺证时升级，不能仅依赖定时器放行。",
+    "约束": "同来源修订重报不增加处置效果。独立信号可合查，保留每条依据。冲突时限制依赖不明事实的新风险并升级，其他已证实范围独立判断。解除只针对列明决定及范围，其他禁令继续生效。权限或阈值未知不得自行扩权。",
+    "场景验证": "SV09 同池双连接遇冲突，另有独立池。SV21 重复、部分解除和迟发信号重开，核 BA23。"
+  },
+  "caps": [
+    "risk.monitor",
+    "operations.continue"
+  ],
+  "fields": [
+    {
+      "name": "来源域",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "观察对象",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "证据子项",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "修订",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "范围",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "SVC07",
+      "label": "按有效限制复核动作",
+      "kind": "约束",
+      "note": "逐项核主体、实际资金池、用途和份额。停新增仍保留获权查证。"
+    },
+    {
+      "to": "SVC14",
+      "label": "对照预留重开条件",
+      "kind": "导航",
+      "note": "限制解除不能证明所有恢复条件满足。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/control/eligibility.md#svc09",
+    "ownerRef": "domains/control/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从报差到复核和复开",
+        "href": "docs/operations/reconciliation.md#case-resolution"
+      }
+    ],
+    "checks": [
+      {
+        "label": "决策",
+        "href": "docs/architecture/model-map.md#decisions"
+      },
+      {
+        "label": "BA23",
+        "href": "acceptance/business.md#ba23"
+      },
+      {
+        "label": "SV09",
+        "href": "acceptance/services.md#sv09"
+      },
+      {
+        "label": "SV14",
+        "href": "acceptance/services.md#sv14"
+      },
+      {
+        "label": "SV19",
+        "href": "acceptance/services.md#sv19"
+      },
+      {
+        "label": "SV20",
+        "href": "acceptance/services.md#sv20"
+      },
+      {
+        "label": "SV21",
+        "href": "acceptance/services.md#sv21"
+      },
+      {
+        "label": "异常续办 OP01～10",
+        "href": "acceptance/recovery.md#case-resolution"
+      },
+      {
+        "label": "关系边界 GR01～08",
+        "href": "acceptance/relationships.md#model-links"
+      }
+    ],
+    "citations": [
+      {
+        "section": "场景验证",
+        "label": "SV09",
+        "href": "acceptance/services.md#sv09"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV21",
+        "href": "acceptance/services.md#sv21"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA23",
+        "href": "acceptance/business.md#ba23"
+      }
+    ]
+  }
+}

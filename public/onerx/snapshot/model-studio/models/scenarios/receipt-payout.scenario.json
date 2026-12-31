@@ -1,0 +1,1023 @@
+{
+  "$schema": "../schema/scenario.schema.json",
+  "version": 2,
+  "id": "receipt-payout",
+  "name": "一笔收款、两次提现",
+  "assumptions": "V1 假设甲是本例承担结算责任的服务方，P 是甲服务的客户侧平台商户，K 是独立子商户。足额实收并有效认领后按固定美元毛额协议分账。P 以独立权利人身份取得约定份额，具体商业名目待确认。甲的支付服务费由 K 按整单毛额承担并在达标时净扣。两侧交割匹配且归属完整后才可转余额，各自按指定同名账户终局收妥。期初为零，不含授信、伙伴分润或其他费用。",
+  "basis": "acceptance/trace.md#forward",
+  "exceptions": "acceptance/trace.md#reverse",
+  "journal": "domains/finance/README.md",
+  "normalLabel": "正常路径",
+  "units": {
+    "USD": 2,
+    "USDT": 3
+  },
+  "fields": {
+    "received": {
+      "label": "托管取得",
+      "unit": "USDT",
+      "input": 1002000
+    },
+    "gross": {
+      "label": "固定毛额",
+      "unit": "USD",
+      "input": 100000
+    },
+    "kRate": {
+      "label": "子商户 K 毛额比例",
+      "unit": "%",
+      "input": 9200
+    },
+    "pRate": {
+      "label": "客户侧平台商户 P 毛额比例",
+      "unit": "%",
+      "input": 800
+    },
+    "feeRate": {
+      "label": "甲收取的支付服务费率（K 承担）",
+      "unit": "%",
+      "input": 200
+    },
+    "trade": {
+      "label": "成交额",
+      "unit": "USD",
+      "input": 100080
+    },
+    "partial": {
+      "label": "短款分支实收",
+      "unit": "USD",
+      "input": 97000
+    },
+    "grossK": {
+      "label": "K 毛额",
+      "unit": "USD",
+      "formula": "gross * kRate"
+    },
+    "p": {
+      "label": "P 协议分账应付",
+      "unit": "USD",
+      "formula": "gross * pRate"
+    },
+    "fee": {
+      "label": "服务费",
+      "unit": "USD",
+      "formula": "gross * feeRate"
+    },
+    "k": {
+      "label": "子商户净额",
+      "unit": "USD",
+      "formula": "grossK - fee"
+    },
+    "total": {
+      "label": "商户合计",
+      "unit": "USD",
+      "formula": "k + p"
+    },
+    "spread": {
+      "label": "成交差额",
+      "unit": "USD",
+      "formula": "trade - gross"
+    },
+    "custody": {
+      "label": "托管实存",
+      "unit": "USDT",
+      "initial": 0
+    },
+    "receivable": {
+      "label": "交割应收",
+      "unit": "USD",
+      "initial": 0
+    },
+    "bank": {
+      "label": "银行现金",
+      "unit": "USD",
+      "initial": 0
+    },
+    "transit": {
+      "label": "在途资金",
+      "unit": "USD",
+      "initial": 0
+    },
+    "pending": {
+      "label": "未反映许可",
+      "unit": "USD",
+      "initial": 0
+    },
+    "returned": {
+      "label": "新退回待定",
+      "unit": "USD",
+      "initial": 0
+    },
+    "mispaid": {
+      "label": "错付待查",
+      "unit": "USD",
+      "initial": 0
+    },
+    "delivered": {
+      "label": "已交付",
+      "unit": "USD",
+      "initial": 0
+    },
+    "liability": {
+      "label": "已立原责任",
+      "unit": "USD",
+      "initial": 0
+    },
+    "open": {
+      "label": "原权益未清",
+      "unit": "USD",
+      "formula": "liability - delivered"
+    },
+    "pool": {
+      "label": "池余量",
+      "unit": "USD",
+      "formula": "bank - pending"
+    },
+    "assets": {
+      "label": "银行与在途",
+      "unit": "USD",
+      "formula": "bank + transit"
+    },
+    "K": {
+      "label": "K 权益",
+      "unit": "text",
+      "initial": "未成立"
+    },
+    "P": {
+      "label": "P 权益",
+      "unit": "text",
+      "initial": "未成立"
+    },
+    "feeState": {
+      "label": "服务费判断",
+      "unit": "text",
+      "initial": "未赚取"
+    },
+    "rateSum": {
+      "label": "毛额分配合计",
+      "unit": "%",
+      "formula": "kRate + pRate"
+    },
+    "locked": {
+      "label": "待付对手",
+      "unit": "USDT",
+      "initial": 0
+    }
+  },
+  "checks": [
+    [
+      "rateSum",
+      "=",
+      10000,
+      "V1 两方约定份额必须合计 100%，不得用差额推定 P 的权益"
+    ],
+    [
+      "gross",
+      "=",
+      "grossK + p",
+      "按权利人逐项核对毛额"
+    ],
+    [
+      "partial",
+      "<",
+      "trade",
+      "短款应低于成交"
+    ],
+    [
+      "k",
+      ">",
+      0,
+      "K 净额必须为正"
+    ],
+    [
+      "p",
+      ">",
+      0,
+      "P 净额必须为正"
+    ],
+    [
+      "total",
+      "=",
+      "gross - fee",
+      "分账不平"
+    ],
+    [
+      "locked",
+      "<=",
+      "custody",
+      "待付量超出实存"
+    ],
+    [
+      "received",
+      ">",
+      0,
+      "实收应为正数"
+    ],
+    [
+      "partial",
+      ">",
+      0,
+      "短款分支实收应为正数"
+    ]
+  ],
+  "cards": {
+    "allocation": {
+      "type": "flow",
+      "title": "权益分配",
+      "unit": "USD",
+      "root": {
+        "label": "约定毛额",
+        "note": "固定美元结算",
+        "value": "{gross}"
+      },
+      "rows": [
+        {
+          "code": "K",
+          "name": "独立子商户",
+          "note": "份额 {kRate} · 扣费 {fee}",
+          "value": "{k}",
+          "status": "{K}"
+        },
+        {
+          "code": "P",
+          "name": "平台商户",
+          "note": "协议分账 {pRate}",
+          "value": "{p}",
+          "status": "{P}"
+        },
+        {
+          "code": "甲",
+          "name": "支付服务方",
+          "note": "服务费 {feeRate} × 整单",
+          "value": "{fee}",
+          "status": "{feeState}"
+        }
+      ]
+    },
+    "assets": {
+      "type": "metrics",
+      "title": "实际资产",
+      "fields": [
+        "custody",
+        "receivable",
+        "bank",
+        "transit"
+      ]
+    }
+  },
+  "show": [
+    "allocation",
+    "assets"
+  ],
+  "overviewNote": "托管实存以 USDT 计，其余金额以 USD 计。原权益未清不含收妥后的新退汇。",
+  "overview": [
+    {
+      "label": "托管实存",
+      "value": "{custody}"
+    },
+    {
+      "label": "交割应收",
+      "value": "{receivable}"
+    },
+    {
+      "label": "银行现金",
+      "value": "{bank}"
+    },
+    {
+      "label": "在途",
+      "value": "{transit}"
+    },
+    {
+      "label": "K 子商户",
+      "value": "{K} {k}"
+    },
+    {
+      "label": "P 平台商户",
+      "value": "{P} {p}"
+    },
+    {
+      "label": "原权益未清",
+      "value": "{open}"
+    },
+    {
+      "label": "新退回待定",
+      "value": "{returned}"
+    }
+  ],
+  "finish": "deliverP",
+  "steps": [
+    {
+      "op": "receive",
+      "title": "托管取得来款",
+      "explain": "买家付款后，甲已取得托管资产。资金仍待认领，暂未对 K 和 P 形成美元应付。",
+      "proof": "核对托管账户、链上原件与到账子项，确认资产确已由甲控制。",
+      "entries": [
+        "J02"
+      ],
+      "models": [
+        "AST11",
+        "AST12",
+        "TXN08",
+        "TXN02",
+        "TXN03"
+      ],
+      "hint": "{received} USDT 待认领",
+      "set": {
+        "custody": "received"
+      },
+      "summary": "按原约预览 · 未生效",
+      "preview": true,
+      "note": "USDT 尚待认领，美元权益仅为约定测算。",
+      "uses": [
+        {
+          "product": "acquiring",
+          "role": "订单受理",
+          "capabilities": [
+            "rail.confirm"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "allocate",
+      "title": "认领与分账",
+      "explain": "平台商户 P 按协议应收 {p} USD。独立子商户 K 毛额 {grossK}，承担甲按整单收取的支付服务费 {fee}，净得 {k}。P 的份额不计入甲的服务费或伙伴分润。",
+      "proof": "查 V1 协议、双方受益行和收费行。P 的具体商业名目待确认，缺少分账依据时不能用差额推定权益。",
+      "entries": [
+        "J03",
+        "J05"
+      ],
+      "models": [
+        "TXN10",
+        "TXN12",
+        "REL07",
+        "REL09",
+        "SVC05",
+        "SVC10",
+        "TXN05",
+        "TXN09",
+        "TXN08",
+        "REL06"
+      ],
+      "hint": "应付 {total}",
+      "requires": [
+        "receive"
+      ],
+      "set": {
+        "K": "应付",
+        "P": "应付",
+        "liability": "total",
+        "feeState": "已赚取"
+      },
+      "summary": "已交付 {delivered} · 原权益未清 {open}",
+      "note": "固定美元权益已成立，托管实存与美元责任分别核实。",
+      "uses": [
+        {
+          "product": "acquiring",
+          "role": "订单受理",
+          "capabilities": [
+            "inbound.claim",
+            "fee.calculate",
+            "platform.split"
+          ]
+        },
+        {
+          "product": "settlement",
+          "role": "结算责任",
+          "capabilities": [
+            "settlement.due"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "trade",
+      "title": "换汇成交",
+      "explain": "全部 USDT 已锁定待交付，可再次卖出的数量为零。美元交割应收已经成立，银行尚未收到现金。",
+      "proof": "查成交原件及卖出来源分配。成交确认不能替代两侧实际交割。",
+      "entries": [
+        "J07"
+      ],
+      "models": [
+        "AST13",
+        "TXN08",
+        "AST14",
+        "TXN25"
+      ],
+      "hint": "应收 {receivable}",
+      "requires": [
+        "allocate"
+      ],
+      "set": {
+        "receivable": "trade",
+        "locked": "custody"
+      },
+      "summary": "已交付 {delivered} · 原权益未清 {open}",
+      "note": "已占用全部托管资产，可再卖 0 USDT。",
+      "uses": [
+        {
+          "product": "exchange",
+          "role": "内部履约",
+          "capabilities": [
+            "fx.trade"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle",
+      "title": "两侧交割完成",
+      "explain": "甲已付出全部 USDT，银行足额收到美元。两侧匹配并核清订单归属，本例允许整单转余额。",
+      "proof": "核实托管转出、银行实收及订单归属，再确认成交差额。",
+      "entries": [
+        "J08",
+        "J09"
+      ],
+      "models": [
+        "AST14",
+        "AST13",
+        "ACC06",
+        "TXN25",
+        "AST12"
+      ],
+      "hint": "成交差额 {spread}",
+      "requires": [
+        "trade"
+      ],
+      "set": {
+        "custody": 0,
+        "bank": "trade",
+        "receivable": 0,
+        "locked": 0
+      },
+      "summary": "已交付 {delivered} · 原权益未清 {open}",
+      "checks": [
+        [
+          "assets",
+          "=",
+          "open + fee + spread + returned - mispaid",
+          "资金与责任不符"
+        ]
+      ],
+      "note": "银行 + 在途 = {assets} USD，含服务费 {fee} 和成交差额 {spread}。",
+      "uses": [
+        {
+          "product": "exchange",
+          "role": "内部履约",
+          "capabilities": [
+            "rail.confirm",
+            "rail.clear"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "credit",
+      "title": "转入可用余额",
+      "explain": "两笔应付分别转入 K、P 的可用余额。原应付已清，甲仍对两方承担账户责任，不能再按原应付直接出款。",
+      "proof": "逐份核对转入效果、账户权属与可用条件，防止同一权益重复计算。",
+      "entries": [
+        "J11"
+      ],
+      "models": [
+        "ACC05",
+        "ACC02",
+        "ACC06",
+        "TXN12",
+        "TXN25"
+      ],
+      "hint": "应付转为账户权益",
+      "requires": [
+        "settle",
+        "topUp"
+      ],
+      "set": {
+        "K": "可用",
+        "P": "可用"
+      },
+      "summary": "已交付 {delivered} · 原权益未清 {open}",
+      "before": [
+        [
+          "receivable",
+          "=",
+          0,
+          "交割未完成"
+        ]
+      ],
+      "checks": [
+        [
+          "assets",
+          "=",
+          "open + fee + spread + returned - mispaid",
+          "资金与责任不符"
+        ]
+      ],
+      "note": "银行 + 在途 = {assets} USD，含服务费 {fee} 和成交差额 {spread}。",
+      "uses": [
+        {
+          "product": "settlement",
+          "role": "结算责任",
+          "capabilities": [
+            "merchant.usd.credit",
+            "ledger.post"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "reserve",
+      "title": "两笔提现获许可",
+      "explain": "两人各自申请提现，余额转为指定预留。两笔均已获得许可，银行尚未实扣，资金池需扣除尚未反映的许可。",
+      "proof": "分别核对确认权限、目标账户版本、原余额预留和外发许可。",
+      "entries": [
+        "J14",
+        "J19"
+      ],
+      "models": [
+        "TXN16",
+        "ACC04",
+        "SVC07",
+        "REL11",
+        "AST10",
+        "AST09"
+      ],
+      "hint": "可用转为预留",
+      "requires": [
+        "credit"
+      ],
+      "set": {
+        "K": "预留",
+        "P": "预留",
+        "pending": "total"
+      },
+      "summary": "已交付 {delivered} · 原权益未清 {open}",
+      "checks": [
+        [
+          "assets",
+          "=",
+          "open + fee + spread + returned - mispaid",
+          "资金与责任不符"
+        ]
+      ],
+      "note": "尚未扣账的许可 {pending}，本例资金池余量 {pool}。",
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "withdraw.create",
+            "withdraw.reserve",
+            "withdraw.send"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "sendK",
+      "title": "K 已扣款，待到账",
+      "explain": "银行已扣除 K 的款项，有在途依据，尚无收妥证明。K、P 的预留均保留，不得重发或提前解保。",
+      "proof": "把银行扣款逐笔匹配到原指令，核对在途依据，继续查证 K 的指定账户。",
+      "entries": [
+        "J20"
+      ],
+      "models": [
+        "ACC10",
+        "AST12",
+        "TXN18",
+        "ACC04",
+        "AST09"
+      ],
+      "hint": "在途 {transit}",
+      "requires": [
+        "reserve"
+      ],
+      "set": {
+        "bank": "bank - k",
+        "transit": "k",
+        "pending": "p"
+      },
+      "summary": "已交付 {delivered} · 原权益未清 {open}",
+      "checks": [
+        [
+          "assets",
+          "=",
+          "open + fee + spread + returned - mispaid",
+          "资金与责任不符"
+        ]
+      ],
+      "note": "尚未扣账的许可 {pending}，本例资金池余量 {pool}。",
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "rail.confirm",
+            "withdraw.recover"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "sendP",
+      "title": "K 已到账，P 在途",
+      "explain": "K 的原指定账户已收妥，只核销 K 的预留。P 已从银行扣款，仍待证明交付。",
+      "proof": "分别核实 K 的受领证明和 P 的扣款流水。不可用一笔成功覆盖另一笔。",
+      "entries": [
+        "J21",
+        "J20"
+      ],
+      "models": [
+        "TXN18",
+        "ACC04",
+        "ACC10",
+        "AST11",
+        "TXN16"
+      ],
+      "hint": "在途 {transit}",
+      "requires": [
+        "sendK"
+      ],
+      "set": {
+        "bank": "bank - p",
+        "transit": "p",
+        "pending": 0,
+        "K": "已交付",
+        "delivered": "k"
+      },
+      "summary": "已交付 {delivered} · 原权益未清 {open}",
+      "checks": [
+        [
+          "assets",
+          "=",
+          "open + fee + spread + returned - mispaid",
+          "资金与责任不符"
+        ]
+      ],
+      "note": "银行 + 在途 = {assets} USD，含服务费 {fee} 和成交差额 {spread}。",
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "rail.confirm",
+            "withdraw.recover",
+            "ledger.post"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "deliverP",
+      "title": "两笔交付完成",
+      "explain": "P 的原指定账户也已收妥，两笔原预留均已核销。单笔交付已完成，整体核清仍须核对结单、通知和未决项，最终闭合另看权利窗口。",
+      "proof": "从两份到账证明反查原目标、提现、余额及分账份额，复核来源是否完整。",
+      "entries": [
+        "J21"
+      ],
+      "models": [
+        "TXN25",
+        "TXN18",
+        "AST16",
+        "ACC04",
+        "TXN10",
+        "TXN16"
+      ],
+      "hint": "原提现预留清零",
+      "requires": [
+        "sendP"
+      ],
+      "set": {
+        "transit": 0,
+        "P": "已交付",
+        "delivered": "total"
+      },
+      "summary": "已交付 {delivered} · 原权益未清 {open}",
+      "checks": [
+        [
+          "assets",
+          "=",
+          "open + fee + spread + returned - mispaid",
+          "资金与责任不符"
+        ]
+      ],
+      "note": "银行 + 在途 = {assets} USD，含服务费 {fee} 和成交差额 {spread}。",
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "rail.confirm",
+            "withdraw.recover",
+            "ledger.post"
+          ]
+        }
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "id": "short",
+      "name": "交割短款",
+      "code": "G03",
+      "after": "trade",
+      "resume": "credit",
+      "steps": [
+        {
+          "op": "partial",
+          "title": "交割出现短款",
+          "explain": "币已付足，银行只收到部分美元。差额仍是甲的交割应收。K、P 的原应付不变，整单不得转余额或提现。",
+          "proof": "查银行流水与未配差异。模拟补款时，须有同一交割腿的补收证明及完整订单归属。",
+          "entries": [
+            "J08"
+          ],
+          "models": [
+            "AST14",
+            "AST17",
+            "AST13",
+            "TXN25",
+            "AST12"
+          ],
+          "hint": "未收 {receivable}",
+          "requires": [
+            "trade"
+          ],
+          "set": {
+            "custody": 0,
+            "bank": "partial",
+            "receivable": "trade - partial",
+            "locked": 0
+          },
+          "summary": "已交付 {delivered} · 原权益未清 {open}",
+          "warning": true,
+          "nextLabel": "模拟补款",
+          "note": "交割尚差 {receivable} USD，禁止转余额和提现。",
+          "uses": [
+            {
+              "product": "exchange",
+              "role": "内部履约",
+              "capabilities": [
+                "rail.confirm",
+                "rail.clear"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "topUp",
+          "title": "补款匹配完成",
+          "explain": "已取得补款原件，同一交割腿只补清剩余金额。订单归属已核实，可以继续转入余额。",
+          "proof": "核实原交割与补款的逐笔对应，已确认的首笔收款不可重复入账。",
+          "entries": [
+            "J08",
+            "J09"
+          ],
+          "models": [
+            "AST14",
+            "ACC06",
+            "AST17",
+            "AST12"
+          ],
+          "hint": "补清交割应收",
+          "requires": [
+            "partial"
+          ],
+          "set": {
+            "bank": "bank + receivable",
+            "receivable": 0
+          },
+          "summary": "已交付 {delivered} · 原权益未清 {open}",
+          "checks": [
+            [
+              "assets",
+              "=",
+              "open + fee + spread + returned - mispaid",
+              "资金与责任不符"
+            ]
+          ],
+          "note": "银行 + 在途 = {assets} USD，含服务费 {fee} 和成交差额 {spread}。",
+          "uses": [
+            {
+              "product": "exchange",
+              "role": "内部履约",
+              "capabilities": [
+                "rail.confirm",
+                "rail.clear"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "settle"
+    },
+    {
+      "id": "wrong",
+      "name": "收款目标互换",
+      "code": "G06",
+      "after": "sendK",
+      "steps": [
+        {
+          "op": "mismatch",
+          "title": "核实两笔错付",
+          "explain": "两笔均已扣款，但实际收款账户互换。银行终值与正常路径相同，原指定目标下的有效交付均为零。保留两份未清责任，禁止自动补付。",
+          "proof": "逐项比对原目标版本和实际受领证明。查实际去向及待处置损失，不虚构在途或追偿权，交有权人处理。",
+          "entries": [
+            "J20"
+          ],
+          "models": [
+            "TXN16",
+            "TXN18",
+            "AST11",
+            "AST17",
+            "TXN25"
+          ],
+          "hint": "两份责任待查",
+          "requires": [
+            "sendK"
+          ],
+          "set": {
+            "bank": "bank - p",
+            "transit": 0,
+            "pending": 0,
+            "mispaid": "total",
+            "K": "错付待查",
+            "P": "错付待查"
+          },
+          "summary": "已交付 {delivered} · 原权益未清 {open}",
+          "warning": true,
+          "checks": [
+            [
+              "assets",
+              "=",
+              "open + fee + spread + returned - mispaid",
+              "资金与责任不符"
+            ]
+          ],
+          "note": "实际错付 {mispaid}，两份指定目标均未获有效交付。",
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover",
+                "rail.confirm"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "deliverP"
+    },
+    {
+      "id": "before",
+      "name": "收妥前退回",
+      "code": "G07",
+      "after": "sendP",
+      "steps": [
+        {
+          "op": "bounce",
+          "title": "P 未收妥，资金退回",
+          "explain": "已匹配实际回款，P 的在途归零。尚未排除迟交付或未获处置批准，原预留必须保留，不能自动恢复可用。",
+          "proof": "核实退回流水与原指令。仅在排除迟交付、获准返还且无限制后，才可模拟恢复。",
+          "entries": [
+            "J22"
+          ],
+          "models": [
+            "AST15",
+            "TXN18",
+            "ACC04",
+            "AST12",
+            "AST11"
+          ],
+          "hint": "继续保护原预留",
+          "requires": [
+            "sendP"
+          ],
+          "set": {
+            "bank": "bank + transit",
+            "transit": 0
+          },
+          "summary": "已交付 {delivered} · 原权益未清 {open}",
+          "warning": true,
+          "nextLabel": "模拟获准恢复",
+          "checks": [
+            [
+              "assets",
+              "=",
+              "open + fee + spread + returned - mispaid",
+              "资金与责任不符"
+            ]
+          ],
+          "note": "银行 + 在途 = {assets} USD，含服务费 {fee} 和成交差额 {spread}。",
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover",
+                "rail.confirm"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "restore",
+          "title": "获准恢复 P 的余额",
+          "explain": "原指令已证实不再交付，返还获批且无其他限制。P 的预留转回可用余额，甲仍有账户责任。不能自动退款给买家。",
+          "proof": "查终止证据、处置授权和当下账户限制。恢复余额没有新增银行入款。",
+          "entries": [
+            "J22"
+          ],
+          "models": [
+            "TXN18",
+            "ACC04",
+            "AST15",
+            "TXN25"
+          ],
+          "hint": "可用恢复",
+          "requires": [
+            "bounce"
+          ],
+          "set": {
+            "P": "可用"
+          },
+          "summary": "已交付 {delivered} · 原权益未清 {open}",
+          "checks": [
+            [
+              "assets",
+              "=",
+              "open + fee + spread + returned - mispaid",
+              "资金与责任不符"
+            ]
+          ],
+          "note": "银行 + 在途 = {assets} USD，含服务费 {fee} 和成交差额 {spread}。",
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover",
+                "withdraw.reserve",
+                "ledger.post"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "deliverP"
+    },
+    {
+      "id": "after",
+      "name": "收妥后退汇",
+      "code": "G07",
+      "after": "deliverP",
+      "steps": [
+        {
+          "op": "remit",
+          "title": "P 收妥后又退汇",
+          "explain": "原交付有据成立，旧预留仍为零。这次实回产生新的退回待定责任。未明确新受领人前不得再次发送或自动退款给买家。",
+          "proof": "核对原收妥时间与新入款证明，分开记录旧交付和新退汇。",
+          "entries": [
+            "J23"
+          ],
+          "models": [
+            "AST15",
+            "TXN18",
+            "AST12",
+            "TXN25",
+            "AST17"
+          ],
+          "hint": "新退回待定",
+          "requires": [
+            "deliverP"
+          ],
+          "set": {
+            "bank": "bank + p",
+            "returned": "p"
+          },
+          "summary": "已交付 {delivered} · 原权益未清 {open}",
+          "warning": true,
+          "checks": [
+            [
+              "assets",
+              "=",
+              "open + fee + spread + returned - mispaid",
+              "资金与责任不符"
+            ]
+          ],
+          "note": "旧预留为零，另有 {returned} 新退回待定。",
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "payout.return",
+                "rail.confirm"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "deliverP"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "AST06",
+  "name": "路由候选与选择记录",
+  "group": "AST",
+  "topic": "AST1",
+  "owner": "rail",
+  "status": "待补",
+  "summary": "先筛资格与头寸再比较价格和时效，新路由不可改变原承诺",
+  "note": "先核资格再选路，许可后未知不得改道。实际候选、阈值与集中度政策待核。",
+  "condition": "",
+  "gaps": [
+    "关系",
+    "生命周期",
+    "约束",
+    "场景验证"
+  ],
+  "answers": {
+    "对象": "一次选择针对原意图、目标、资产、用途和时段。保留候选、排除原因及选择依据。",
+    "关系": "先核机构能力、授权、可查性、池与路径限额，合格后再比较费用、时效与集中度。",
+    "职责": "rail 组织路由，control 判权限，来源产品维护不可偷换的承担人、报价和目标。",
+    "生命周期": "受理评估后，在许可前重新核实。原选择失效时仅在授权允许且旧路径不可能执行时重选。",
+    "约束": "无合格路径则待查或拒绝。已许可且结果未知只查原指令，不借新渠道重付。",
+    "场景验证": "两连接同池不能增加额度。许可前撤权不得绕路，许可后旧键过期不能换键发送。"
+  },
+  "caps": [
+    "rail.route",
+    "withdraw.send"
+  ],
+  "fields": [
+    {
+      "name": "候选与排除依据",
+      "type": "原意图、约束版本与路径",
+      "note": "记录选定时点及当时不可用原因，保留旧选择。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "AST10",
+      "kind": "引用",
+      "label": "固定获准路径和原引用",
+      "note": "已有许可且结果不明时只能沿原指令查证。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/rail/README.md",
+    "ownerRef": "domains/rail/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从账上存量到实际交付",
+        "href": "docs/business/treasury.md#asset-proof"
+      },
+      {
+        "label": "控制、许可与查证范围",
+        "href": "domains/rail/README.md#control-proof"
+      }
+    ],
+    "checks": [
+      {
+        "label": "决策",
+        "href": "docs/architecture/model-map.md#decisions"
+      },
+      {
+        "label": "TX-04",
+        "href": "acceptance/invariants.md#tx-04"
+      },
+      {
+        "label": "BA19",
+        "href": "acceptance/business.md#ba19"
+      },
+      {
+        "label": "同一资金池的七个时点及反例",
+        "href": "acceptance/usd-delivery.md#asset-checks"
+      }
+    ],
+    "citations": []
+  }
+}

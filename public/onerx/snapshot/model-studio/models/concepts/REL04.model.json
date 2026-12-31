@@ -1,0 +1,142 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "REL04",
+  "name": "经营单元",
+  "group": "REL",
+  "topic": "REL0",
+  "owner": "party",
+  "status": "有据",
+  "summary": "总部直接经营，换属、拆分、合并保留原单元和后继",
+  "note": "迟到回款核原归属和实际账期。后继不继承授权，账户共享受 Q02 限制",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "经营单元是商户内部可独立管理的网站、应用、店铺或业务线。稳定单元引用配归属版本、商户、范围、经营状态及生效区间。总部直接经营显式选商户本身，缺失单元参数不能自行解释为总部或全户。",
+    "关系": "一户可无单元。有效单元同一时点只属一个商户。普通改名保留单元身份。跨户迁移、拆分、合并以原单元与后继单元的对应表明确服务及切点。出现独立签约和独立权益时按 REL07 分辨子商户。",
+    "职责": "party 维护归属和前后继，product 处理服务范围，control 重判代表和授权。来源产品按承诺或可核实的归属时点固化原单元，finance 从原事实和实际入账期间分别生成归属及账单信息。",
+    "生命周期": "待纳入 → 有效 → 暂停或停新增 → 完成存量处置。换属时结束原归属，建立新户下的新引用。拆一为多、合多为一均列逐项映射及未分配项。新服务、应用与权限分别生效。重开不复用过期批准。",
+    "约束": "切点前已受理订单保留原户与原单元。无订单来款按标识历史和可信发生时点判断，缺证据暂不认领。迟记账列实际期间并附原归属，不能回写旧账。共享要求同主体、商户、权利人、资产及相容协议用途，仍逐份限制。跨主体默认隔离，见 Q02～03。",
+    "场景验证": "R04 对照拆分前订单、切点无单来款、合并后旧委托和本期账单。BA02 与 BA28 保留独立启停和受限份额。M08 变更单元归属，原账户使用历史和当次动款资格分开核实。"
+  },
+  "caps": [
+    "unit.manage",
+    "service.enable",
+    "account.open"
+  ],
+  "fields": [
+    {
+      "name": "单元引用",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "归属版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "商户",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "经营状态",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "生效区间",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "SVC04",
+      "label": "核本单原单元和当次适用范围",
+      "kind": "约束",
+      "note": "单元变更不重写旧单使用的权利人和服务"
+    },
+    {
+      "to": "ACC02",
+      "label": "区分共享与专用账户",
+      "kind": "核对",
+      "note": "同一单元可有多账户，核对实际权利人和账户适用范围"
+    }
+  ],
+  "evidence": {
+    "source": "domains/party/relationships.md#rel04",
+    "ownerRef": "domains/party/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "共享余额的来源与反转",
+        "href": "docs/business/funds.md#mixed"
+      }
+    ],
+    "checks": [
+      {
+        "label": "定义",
+        "href": "docs/architecture/model-map.md#definitions"
+      },
+      {
+        "label": "BA02",
+        "href": "acceptance/business.md#ba02"
+      },
+      {
+        "label": "BA28",
+        "href": "acceptance/business.md#ba28"
+      },
+      {
+        "label": "R04",
+        "href": "acceptance/relationships.md#r04"
+      },
+      {
+        "label": "R13",
+        "href": "acceptance/relationships.md#r13"
+      },
+      {
+        "label": "多单贯通",
+        "href": "acceptance/mixed.md#compete"
+      }
+    ],
+    "citations": [
+      {
+        "section": "note",
+        "label": "Q02",
+        "href": "docs/decisions.md#q02"
+      },
+      {
+        "section": "关系",
+        "label": "REL07",
+        "href": "domains/party/relationships.md#rel07"
+      },
+      {
+        "section": "约束",
+        "label": "Q02～03",
+        "href": "docs/decisions.md#q02"
+      },
+      {
+        "section": "场景验证",
+        "label": "R04",
+        "href": "acceptance/relationships.md#r04"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA02",
+        "href": "acceptance/business.md#ba02"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA28",
+        "href": "acceptance/business.md#ba28"
+      }
+    ]
+  }
+}

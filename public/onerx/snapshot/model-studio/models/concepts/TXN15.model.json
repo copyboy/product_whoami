@@ -1,0 +1,77 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN15",
+  "name": "商户兑换委托",
+  "group": "TXN",
+  "topic": "TXN3",
+  "owner": "pricing-fx",
+  "status": "待补",
+  "summary": "委托接受后绑定卖出和目标资产，部分成交保留未决量",
+  "note": "定撤销和成交竞争、今后补成交的原预留消耗及未交割风险",
+  "condition": "",
+  "gaps": [
+    "生命周期",
+    "约束"
+  ],
+  "answers": {
+    "对象": "商户主动发起并获接受的独立兑换委托，约定卖出资产、目标资产及成交交割条件。",
+    "关系": "委托连接原预留和分次成交。商户结算换算和平台资金侧换汇均不能代造委托。",
+    "职责": "pricing-fx 解释委托与成交，rail 核外部执行事实，finance 依据有效效果逐资产记录。",
+    "生命周期": "区分未成交、已成交待交割和已交割量。撤销与补成交竞争的适用条款和解除依据待核，未决量留保护。",
+    "约束": "已执行部分沿原价，不能按新价重做。未证可解除的余量不得另用，成交本身不能代替交割。",
+    "场景验证": "L04 按已执行并完成目标入账的分支，100 预留 80，执行 30 换得 60，余预留 50，可用 20，拒绝另付 25。未覆盖撤单竞态。"
+  },
+  "caps": [
+    "merchant.convert"
+  ],
+  "fields": [],
+  "relations": [
+    {
+      "to": "AST13",
+      "label": "区分商户委托与平台成交",
+      "kind": "导航",
+      "note": "平台成交不构成商户自主兑换指令，不能据此认定成交归属或商户交割。"
+    },
+    {
+      "to": "ACC04",
+      "kind": "核对",
+      "label": "按委托原用途核余额预留",
+      "note": "仅限使用余额预留的分支。分开核已消耗、仍锁定和已解除，不能据成交释放未决量。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/pricing-fx/README.md#fee",
+    "ownerRef": "domains/pricing-fx/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "产品边界与组合",
+        "href": "docs/business/services.md#product-map"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "E13",
+        "href": "acceptance/scenarios.md#e13"
+      },
+      {
+        "label": "L04",
+        "href": "acceptance/ledger.md#l04"
+      },
+      {
+        "label": "关系边界 GR01～08",
+        "href": "acceptance/relationships.md#model-links"
+      },
+      {
+        "label": "六类业务的交接 PM01～10",
+        "href": "acceptance/services.md#product-map"
+      }
+    ],
+    "citations": []
+  }
+}

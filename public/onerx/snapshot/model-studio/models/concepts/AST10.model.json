@@ -1,0 +1,182 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "AST10",
+  "name": "原指令、尝试与查证任务",
+  "group": "AST",
+  "topic": "AST2",
+  "owner": "rail",
+  "status": "待补",
+  "summary": "业务明细关联原外部引用，调度与许可分离，存量按原引用继续查",
+  "note": "覆盖原键过期、旧进程迟发和接手查证。去重、可查及拦截期限取决于原协议。",
+  "condition": "",
+  "gaps": [
+    "关系",
+    "生命周期",
+    "约束"
+  ],
+  "answers": {
+    "对象": "按原意图定位指令和外部请求引用，发送尝试、查单记录和可恢复任务分别有身份。",
+    "关系": "指令保留首次采用的协议、原目标、许可与来源保障。多份通知或查询可指向同一变动。",
+    "职责": "rail 管原引用和查证，Connector 只按许可出网，Worker 唤醒既有任务，人工接管另核当前权限。",
+    "生命周期": "受理、许可、收证、应用分别留痕。外发未知查原引用，收证未应用沿原任务恢复，期限不明即升级。",
+    "约束": "过期、查无、旧执行者失联均不能单独证明未付。双端迟发未排除时禁止重发和解保。备份回退不能降低有效代次。许可清册不全时保护未决范围，不能推断原指令未发。退出后按原主体、指令及未决许可续查。替代服务启用或旧操作者失权均不赋予新发送权。换路后按原机构、实际账户、原协议和请求引用查证。替代连接须证明唯一对应与历史覆盖，歧义留待核。重新打开旧单不创建新付款。许可与停用先后未查清时按可能执行保护，清册冲突不能靠时间戳裁定。到期待办须能从持久记录自行发现，失效租约不能覆盖后继进度。触发、死信与补办均回到原指令，许可可能成立时接手者只查证。批任务结束或换期不终止原引用续查。查单延迟与旧快照不授新发送权，也不回退已证进度。",
+    "场景验证": "U11、U33 核目标换版、旧进程复活、许可回包丢失和无人重提。迟来实扣触发复核。HV03～08 核许可切点、同号错配、迟到证据和备份恢复。AR01～10 按原指令查触发、实收及未应用证据。BO01～03、05～07 分开许可丢回复、付款超时、查询延迟与已存证据恢复。"
+  },
+  "caps": [
+    "withdraw.send",
+    "withdraw.recover"
+  ],
+  "fields": [
+    {
+      "name": "指令与查证链",
+      "type": "机构原键、许可及各次尝试",
+      "note": "区分外发、查证、已消费证据和下一核查条件。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "AST09",
+      "label": "外发前取得一次许可",
+      "kind": "依赖",
+      "note": "调度不取得发送权。许可需核原保护、目标、当前权限、额度和实际池，提交不明不重发。"
+    },
+    {
+      "to": "AST11",
+      "label": "按原指令取得查证证据",
+      "kind": "引用",
+      "note": "留回执、查询及账单的原协议和覆盖范围。失去查证能力前升级，超时不改变经济结果。"
+    }
+  ],
+  "evidence": {
+    "source": "docs/architecture/technology.md#payment",
+    "ownerRef": "domains/rail/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "两种履约来源及失败处置",
+        "href": "docs/business/transactions.md#fulfillment"
+      },
+      {
+        "label": "原协议与终局证据",
+        "href": "domains/rail/README.md#finality"
+      },
+      {
+        "label": "撤权与许可先后",
+        "href": "domains/control/authorization.md#cut"
+      },
+      {
+        "label": "从账上存量到实际交付",
+        "href": "docs/business/treasury.md#asset-proof"
+      },
+      {
+        "label": "控制、许可与查证范围",
+        "href": "domains/rail/README.md#control-proof"
+      },
+      {
+        "label": "存量责任",
+        "href": "docs/business/commercial.md#legacy"
+      },
+      {
+        "label": "换连接后查原付款",
+        "href": "domains/rail/README.md#historical-query"
+      },
+      {
+        "label": "原付款如何自动接续",
+        "href": "docs/architecture/technology.md#payment-recovery"
+      },
+      {
+        "label": "混合批次逐项闭合",
+        "href": "domains/outbound/README.md#batch-outcome"
+      },
+      {
+        "label": "从实际制品查独立预期和观察",
+        "href": "docs/engineering/knowledge.md#artifact-proof"
+      },
+      {
+        "label": "从两种变更核对五组责任",
+        "href": "docs/engineering/system.md#construction-check"
+      },
+      {
+        "label": "协议停用后谁接旧单",
+        "href": "docs/operations/recovery.md#rail-exit"
+      },
+      {
+        "label": "退出或恢复备份后如何保留原责任",
+        "href": "docs/operations/recovery.md#exit-recovery"
+      },
+      {
+        "label": "首条服务与全局边界",
+        "href": "docs/architecture/model-map.md#global-check"
+      }
+    ],
+    "checks": [
+      {
+        "label": "任务",
+        "href": "docs/architecture/model-map.md#tasks"
+      },
+      {
+        "label": "L13",
+        "href": "acceptance/ledger.md#l13"
+      },
+      {
+        "label": "L22",
+        "href": "acceptance/ledger.md#l22"
+      },
+      {
+        "label": "双来源履约对照",
+        "href": "acceptance/usd-delivery.md#paired-payout"
+      },
+      {
+        "label": "U33 两端迟发",
+        "href": "acceptance/usd-delivery.md#u33"
+      },
+      {
+        "label": "同一资金池的七个时点及反例",
+        "href": "acceptance/usd-delivery.md#asset-checks"
+      },
+      {
+        "label": "H01～14",
+        "href": "acceptance/responsibility.md#cases"
+      },
+      {
+        "label": "旧单与退役 HV01～10",
+        "href": "acceptance/evolution.md#history-exit"
+      },
+      {
+        "label": "自动发现与重放 AR01～10",
+        "href": "acceptance/recovery.md#payment-recovery"
+      },
+      {
+        "label": "未知与混合批次 BO01～10",
+        "href": "acceptance/recovery.md#batch-outcome"
+      },
+      {
+        "label": "S07 跨域反例与证据边界",
+        "href": "acceptance/evolution.md#s07"
+      },
+      {
+        "label": "制品与付款保护 PV01～10",
+        "href": "acceptance/evolution.md#artifact-proof"
+      },
+      {
+        "label": "解除与停用 CE01～10",
+        "href": "acceptance/evolution.md#construction-check"
+      },
+      {
+        "label": "旧单移交 RX01～10",
+        "href": "acceptance/recovery.md#rail-exit"
+      },
+      {
+        "label": "退出与恢复 BC01～10",
+        "href": "acceptance/recovery.md#exit-recovery"
+      },
+      {
+        "label": "全局交接 GX01～10",
+        "href": "acceptance/trace.md#global-check"
+      }
+    ],
+    "citations": []
+  }
+}

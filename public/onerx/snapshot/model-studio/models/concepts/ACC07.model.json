@@ -1,0 +1,118 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "ACC07",
+  "name": "凭证组与分录",
+  "group": "ACC",
+  "topic": "ACC1",
+  "owner": "finance",
+  "status": "有据",
+  "summary": "同账簿单资产平衡，多腿同次提交，未确认及无分录原因单列",
+  "note": "复用 J01～J27。仍要查多余且平衡的分录，专用过账 DSL 待评估",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "凭证对应一个效果下的账簿、资产和子组。每条行有稳定行号、分户、方向、正量及来源。",
+    "关系": "一个效果可有多个同币平衡子组。原分配可从每行反查，生效行提供余额及汇总依据。",
+    "职责": "finance 依有效规则生成并核齐全部预期行。无分录的业务动作由原域解释。由原保障、扣款及交付已记情况判定分户，缺适用版本或依据不得自动入账。",
+    "生命周期": "本地同成组一起生效或全部不生效。提交后只读，差错另立更正，不能追加行到旧凭证。",
+    "约束": "逐簿逐资产借贷相等，并核应有项、禁止项及全量增量。跨币用过渡关系，不能跨币凑平。按来源、归属、方向、金额及行身份逐项核应有与实际次数。期末相同仍要查多余对转、缺失及错挂，不能按净额消去差异。",
+    "场景验证": "L01、L17、L20 验两币组末行失败和额外平衡行。核对 600 转入只重分类负债。AT07～10 核多余平衡行、期末不变、同额错引及并发合法记录。"
+  },
+  "caps": [
+    "ledger.post",
+    "ledger.correct"
+  ],
+  "fields": [
+    {
+      "name": "凭证分组",
+      "type": "效果、账簿、资产与子组",
+      "note": "同时生效的多个子组保留共同依据。",
+      "candidate": false
+    },
+    {
+      "name": "分录明细",
+      "type": "行号、分户、方向、数量与来源",
+      "note": "保留发生时间、记账时间、提交顺序及规则版本。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "ACC08",
+      "kind": "引用",
+      "label": "重建投影及累计变动",
+      "note": "只纳入同一范围内完整提交的分录组。"
+    },
+    {
+      "to": "ACC11",
+      "kind": "核对",
+      "label": "限定原错行及可冲范围",
+      "note": "已存在的错行逐份限量。漏记另按缺失事实核。"
+    },
+    {
+      "to": "ACC12",
+      "kind": "引用",
+      "label": "按原期和映射归集",
+      "note": "每条来源及拆分金额完整，重发不重记。"
+    },
+    {
+      "to": "ACC13",
+      "kind": "引用",
+      "label": "解释账单逐项变化",
+      "note": "按授权范围与同一截止序列对照原始明细。"
+    },
+    {
+      "to": "ACC01",
+      "kind": "引用",
+      "label": "定位记账分户",
+      "note": "逐行查当时适用账簿、资产和科目。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/finance/README.md#matrix",
+    "ownerRef": "domains/finance/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "一份责任怎样入账和核对",
+        "href": "domains/finance/README.md#responsibility"
+      },
+      {
+        "label": "逐份分录、并发与差异复核",
+        "href": "domains/finance/README.md#proof-parts"
+      },
+      {
+        "label": "付款受理与提交边界",
+        "href": "domains/finance/construction.md#payment-integrity"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "F02",
+        "href": "acceptance/invariants.md#f02"
+      },
+      {
+        "label": "L17",
+        "href": "acceptance/ledger.md#l17"
+      },
+      {
+        "label": "六个时点与差异反查",
+        "href": "acceptance/ledger.md#responsibility-checks"
+      },
+      {
+        "label": "事务与分录 AT01～10",
+        "href": "acceptance/ledger.md#payment-integrity"
+      },
+      {
+        "label": "S07 跨域反例与证据边界",
+        "href": "acceptance/evolution.md#s07"
+      }
+    ],
+    "citations": []
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "ACC02",
+  "name": "商户账户与使用范围",
+  "group": "ACC",
+  "topic": "ACC0",
+  "owner": "finance",
+  "status": "待补",
+  "summary": "共享须权利人、主体、资产、协议与用途相容，专用账户可并存",
+  "note": "保留停用后的承接要求。关户条件、承接授权及实际期限待核。",
+  "condition": "",
+  "gaps": [
+    "生命周期",
+    "约束",
+    "场景验证"
+  ],
+  "answers": {
+    "对象": "为特定权利人在一个责任主体下识别资产、用途、允许的单元和资金来源。",
+    "关系": "同币可有多账户，多个产品仅按相容条件共享。每个可动份额追到分户及原限制。",
+    "职责": "finance 维护账内归属，control 核具体动作权限，来源产品解释服务条款。",
+    "生命周期": "获准开立后按有效期核使用范围。停新增时保留未结预留、限制及迟到事实的处理路径。",
+    "约束": "同一门户不产生共享权。改用途不能解除已有约束。承接不明时不作已清户判断。已入账余额只按自身原份额和生效依据判断债务人。不可用的承入量仍须跟踪，双方不得同时放行。",
+    "场景验证": "BA28、L10 核共享账户下甲不能使用乙的专用份额。换操作人重查下载权限。M04、M08 在共享 S 与专用 T 之间改变授权范围，总余额不能替代账户使用条件。"
+  },
+  "caps": [
+    "account.open",
+    "unit.manage"
+  ],
+  "fields": [
+    {
+      "name": "账户适用范围",
+      "type": "权利人、主体、资产与用途",
+      "note": "限定经营单元、资金来源和允许动作。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "ACC03",
+      "kind": "约束",
+      "label": "限定可用份额范围",
+      "note": "账户授权与份额限制同时满足，不能靠共享突破。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/finance/README.md#rights",
+    "ownerRef": "domains/finance/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "一份责任怎样入账和核对",
+        "href": "domains/finance/README.md#responsibility"
+      },
+      {
+        "label": "共享余额的来源与反转",
+        "href": "docs/business/funds.md#mixed"
+      },
+      {
+        "label": "存量责任",
+        "href": "docs/business/commercial.md#legacy"
+      }
+    ],
+    "checks": [
+      {
+        "label": "定义",
+        "href": "docs/architecture/model-map.md#definitions"
+      },
+      {
+        "label": "BA28",
+        "href": "acceptance/business.md#ba28"
+      },
+      {
+        "label": "L10",
+        "href": "acceptance/ledger.md#l10"
+      },
+      {
+        "label": "六个时点与差异反查",
+        "href": "acceptance/ledger.md#responsibility-checks"
+      },
+      {
+        "label": "多单贯通",
+        "href": "acceptance/mixed.md#compete"
+      },
+      {
+        "label": "H01～14",
+        "href": "acceptance/responsibility.md#cases"
+      }
+    ],
+    "citations": []
+  }
+}

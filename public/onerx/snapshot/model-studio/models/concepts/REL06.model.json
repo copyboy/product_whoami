@@ -1,0 +1,168 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "REL06",
+  "name": "商业协议及版本",
+  "group": "REL",
+  "topic": "REL1",
+  "owner": "party",
+  "status": "有据",
+  "summary": "正文、附约及部分移交按条款、范围与切点判断",
+  "note": "同级冲突不择最新。未明确承接的责任和旧退款保留原依据",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "协议标识一组有依据的约定。版本含签约各方与代表依据、正文及附约引用、承诺、适用服务段、范围、时间、替代关系、费用条款和存量处置依据。签署、开始生效、停止新增和存量结束分别记录。",
+    "关系": "一份协议可覆盖多段服务或单元，一户可并行多份。附约明确关联被补充的正文版本、被替代条款、范围和时段。更换签约方或责任方建立新关系及承接依据。移交明细关联旧义务、旧新责任方、资产、份额及双方确认。余额、应付和退款分别核交接依据。原权利人、转出方、承入方及各必要方逐项取证，不能从执行委托推出债务承接。",
+    "职责": "party 保存商业依据及交接约定。product 判定服务适用，pricing-fx 解释价格版本，原业务域确认未结清单与实际承接，finance 独立核账。商业协议的版本更新不能直接转账或改账。",
+    "生命周期": "草拟 → 已签待生效 → 生效 → 限新或到期 → 存量处置 → 结清归档。换签按每段约定切点衔接。进度到期但仍有在途时保留处理与查阅安排。新出现旧单争议重开核查，不能恢复新增资格。",
+    "约束": "先筛有效期、双方和范围，再逐条应用有明确优先依据的补充版本，未覆盖条款保留。互斥同级冲突、引用循环、责任空档均阻断受影响承诺。已成立义务默认沿原约，只有列明且已承接的部分转交，逐项核原总量、已履行、移交及剩余，不得重叠。退款和争议责任单独核对。",
+    "场景验证": "R06 比较有无优先条款、切点前后和部分承接。R15 补录生效时间更早的协议，重看原单不会产生第二份责任。"
+  },
+  "caps": [
+    "merchant.onboard",
+    "service.enable",
+    "service.exit"
+  ],
+  "fields": [
+    {
+      "name": "协议标识",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "签约各方",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "承诺",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "适用服务段",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "承接生效依据",
+      "type": "责任段、原份额、必要确认与切点",
+      "note": "记录原责任、承接方和仍保留的项目。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "SVC03",
+      "label": "开通引用适用协议",
+      "kind": "约束",
+      "note": "只对获准商户、服务段、范围和版本生效"
+    },
+    {
+      "to": "ACC02",
+      "kind": "约束",
+      "label": "逐份核余额责任变更",
+      "note": "仅在原约和有效接替依据覆盖时改变债务人，账户技术迁移不转债"
+    },
+    {
+      "to": "TXN12",
+      "kind": "约束",
+      "label": "对照原应付和承接份额",
+      "note": "已转余额部分不得重新列为未履约应付"
+    },
+    {
+      "to": "TXN19",
+      "kind": "约束",
+      "label": "确认原退款责任及单独承接",
+      "note": "销售退款、支付办理、余额出资和授权不能相互替代"
+    }
+  ],
+  "evidence": {
+    "source": "domains/party/relationships.md#rel06",
+    "ownerRef": "domains/party/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从原约到两笔提现",
+        "href": "docs/architecture/business-model.md#trace"
+      },
+      {
+        "label": "存量责任",
+        "href": "docs/business/commercial.md#legacy"
+      },
+      {
+        "label": "退出或恢复备份后如何保留原责任",
+        "href": "docs/operations/recovery.md#exit-recovery"
+      },
+      {
+        "label": "交付与开放的分项依据",
+        "href": "docs/engineering/delivery.md#release-scope"
+      }
+    ],
+    "checks": [
+      {
+        "label": "定义",
+        "href": "docs/architecture/model-map.md#definitions"
+      },
+      {
+        "label": "BA22",
+        "href": "acceptance/business.md#ba22"
+      },
+      {
+        "label": "R06",
+        "href": "acceptance/relationships.md#r06"
+      },
+      {
+        "label": "R15",
+        "href": "acceptance/relationships.md#r15"
+      },
+      {
+        "label": "R16",
+        "href": "acceptance/relationships.md#r16"
+      },
+      {
+        "label": "R18",
+        "href": "acceptance/relationships.md#r18"
+      },
+      {
+        "label": "五组贯通",
+        "href": "acceptance/trace.md#reverse"
+      },
+      {
+        "label": "H01～14",
+        "href": "acceptance/responsibility.md#cases"
+      },
+      {
+        "label": "退出与恢复 BC01～10",
+        "href": "acceptance/recovery.md#exit-recovery"
+      },
+      {
+        "label": "首项业务 DG01～10",
+        "href": "acceptance/evolution.md#release-scope"
+      }
+    ],
+    "citations": [
+      {
+        "section": "场景验证",
+        "label": "R06",
+        "href": "acceptance/relationships.md#r06"
+      },
+      {
+        "section": "场景验证",
+        "label": "R15",
+        "href": "acceptance/relationships.md#r15"
+      }
+    ]
+  }
+}

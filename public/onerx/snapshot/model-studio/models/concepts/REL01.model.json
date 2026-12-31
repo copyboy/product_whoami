@@ -1,0 +1,137 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "REL01",
+  "name": "参与方与身份依据",
+  "group": "REL",
+  "topic": "REL0",
+  "owner": "party",
+  "status": "有据",
+  "summary": "证据按来源和期间辨认，错误对应可拆分并保留历史",
+  "note": "同名异人不合并，更名不新建权利人。争议期间不转移余额和权限",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "参与方引用标识企业或自然人。每份身份依据另有来源机构、标识体系、签发范围、受限标识引用、有效期、材料版本和采信记录。名称和曾用名带期间。仅在订单中出现的未核实对手，先以来源内的临时引用表达。",
+    "关系": "一方可有多条依据、多个商户及伙伴角色。两份依据能否指向同一方取决于可核验的连续性及适用范围。跨来源须有明确对应证明。不同签发体系的同号、共同地址、联系人或钱包只产生待核候选。",
+    "职责": "party 保存身份、依据关联、别名及合并拆分裁定引用。control 对所需材料给审核结论。其他域仅拿获准的身份与证据版本。身份相同不扩大跨商户可见范围。",
+    "生命周期": "待识别 → 经核实关联。更名或换证有连续证明则追加版本。疑似重复先并列待核，采信后追加旧引用到同一方的对应，原引用可查。误合并时撤销错误对应，恢复各自身份或新建被遗漏的一方，逐条重判，未能拆清的关联保留争议。",
+    "约束": "同一来源中具有排他性的标识在同一有效期内至多指向一方。标识重用要分期。更正同时登记受影响的关系、决定和订单查找范围。先限制依赖争议身份的动作，再复核各项。不得把被合并者的账户、委托、余额或已发生的交易自动搬到另一方。",
+    "场景验证": "R01 同名两家与同一家更名得到不同结果。R14 纠正误合并后要能分别还原当时认定、现在认定和未决项。"
+  },
+  "caps": [
+    "merchant.onboard",
+    "partner.relate"
+  ],
+  "fields": [
+    {
+      "name": "参与方引用",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "来源机构",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "标识体系",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "有效期",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "材料版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "REL02",
+      "label": "核实分段承担人",
+      "kind": "引用",
+      "note": "身份相同不推出责任范围相同"
+    },
+    {
+      "to": "REL03",
+      "label": "逐份接入核客户身份",
+      "kind": "核对",
+      "note": "同一参与方可有不同商户身份。合并身份不迁移余额或权限。"
+    },
+    {
+      "to": "REL05",
+      "label": "核对申请所用身份依据",
+      "kind": "核对",
+      "note": "按确切提交版本、用途和有效期核材料，身份成立不能代替审核。"
+    },
+    {
+      "to": "REL08",
+      "label": "按原约核伙伴身份",
+      "kind": "核对",
+      "note": "同一方可能有不同合作角色，身份一致不能推出代理或分润权。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/party/relationships.md#rel01",
+    "ownerRef": "domains/party/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从原约到两笔提现",
+        "href": "docs/architecture/business-model.md#trace"
+      }
+    ],
+    "checks": [
+      {
+        "label": "定义",
+        "href": "docs/architecture/model-map.md#definitions"
+      },
+      {
+        "label": "BA01",
+        "href": "acceptance/business.md#ba01"
+      },
+      {
+        "label": "R01",
+        "href": "acceptance/relationships.md#r01"
+      },
+      {
+        "label": "R13",
+        "href": "acceptance/relationships.md#r13"
+      },
+      {
+        "label": "R14",
+        "href": "acceptance/relationships.md#r14"
+      },
+      {
+        "label": "五组贯通",
+        "href": "acceptance/trace.md#reverse"
+      },
+      {
+        "label": "关系边界 GR01～08",
+        "href": "acceptance/relationships.md#model-links"
+      }
+    ],
+    "citations": [
+      {
+        "section": "场景验证",
+        "label": "R01",
+        "href": "acceptance/relationships.md#r01"
+      },
+      {
+        "section": "场景验证",
+        "label": "R14",
+        "href": "acceptance/relationships.md#r14"
+      }
+    ]
+  }
+}

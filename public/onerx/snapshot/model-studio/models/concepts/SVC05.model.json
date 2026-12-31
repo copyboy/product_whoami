@@ -1,0 +1,144 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "SVC05",
+  "name": "服务选择结果",
+  "group": "SVC",
+  "topic": "SVC0",
+  "owner": "product",
+  "status": "有据",
+  "summary": "给出当次选择、引用时点、失效及受理前复核",
+  "note": "新旧责任不一致时保留已接受结果，不能按现有开通改派",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "针对一次请求及业务时点的选择结论。记录输入范围与可信来源、产品及供给版本、协议及责任段、商户开通和单元范围、资产与形态、允许动作、费率与限制引用、未满足条件、适用截止和记录截点。",
+    "关系": "候选由完整责任链与适用范围形成。一个请求可有零到多个候选，成功只交付一套有依据的安排。相同承诺下可以保留多条合格技术路径。原业务可能经历多次试算，每个承诺只引用实际采用的那次结果。",
+    "职责": "product 提供受权查询和解释。来源产品随受理保存使用的选择结果与 REL09，不将查询当作持久开通或发放执行许可。control 与 pricing-fx 分别确认资格和价格。",
+    "生命周期": "候选筛选 → 明确适用、无匹配、缺证待补、冲突待核或暂不可查。受理前重查版本和范围，受理后结果固定。期限届满、授权或输入变化时对新动作重新解析。旧单履约先取原承诺，另核当前允许的动作。",
+    "约束": "最早失效条件限定最长可用期，有效期内也要检查提前撤回及新增禁止。重算导致责任、费用、目标或交付条件改变时原同意不能沿用。原服务停售不自动改派另一主体。复核不可得时不新增，查证和收证按独立权限继续。",
+    "场景验证": "SV05 查询后提交前撤销供给，另试受理后换签。核原交易解释、当前准入及重试效果。SV23、SV30 核选中原行、撤销及条款冲突。R16 约束越权和缓存。"
+  },
+  "caps": [
+    "service.enable",
+    "acquiring.order"
+  ],
+  "fields": [
+    {
+      "name": "请求",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "业务时点",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "供给版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "协议",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "允许动作",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "SVC07",
+      "label": "按已选服务重核动作",
+      "kind": "引用",
+      "note": "服务选择不替代确认和外发前的各自检查"
+    },
+    {
+      "to": "SVC10",
+      "kind": "引用",
+      "label": "定位适用的价格条款",
+      "note": "核本次服务的费率与结算依据及版本"
+    }
+  ],
+  "evidence": {
+    "source": "domains/product/services.md#svc05",
+    "ownerRef": "domains/product/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从原约到两笔提现",
+        "href": "docs/architecture/business-model.md#trace"
+      }
+    ],
+    "checks": [
+      {
+        "label": "决策",
+        "href": "docs/architecture/model-map.md#decisions"
+      },
+      {
+        "label": "AUTH-01",
+        "href": "acceptance/invariants.md#auth-01"
+      },
+      {
+        "label": "SV02",
+        "href": "acceptance/services.md#sv02"
+      },
+      {
+        "label": "SV05",
+        "href": "acceptance/services.md#sv05"
+      },
+      {
+        "label": "SV22",
+        "href": "acceptance/services.md#sv22"
+      },
+      {
+        "label": "SV23",
+        "href": "acceptance/services.md#sv23"
+      },
+      {
+        "label": "SV30",
+        "href": "acceptance/services.md#sv30"
+      },
+      {
+        "label": "五组贯通",
+        "href": "acceptance/trace.md#reverse"
+      }
+    ],
+    "citations": [
+      {
+        "section": "职责",
+        "label": "REL09",
+        "href": "docs/business/relationships.md#rel09"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV05",
+        "href": "acceptance/services.md#sv05"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV23",
+        "href": "acceptance/services.md#sv23"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV30",
+        "href": "acceptance/services.md#sv30"
+      },
+      {
+        "section": "场景验证",
+        "label": "R16",
+        "href": "acceptance/relationships.md#r16"
+      }
+    ]
+  }
+}

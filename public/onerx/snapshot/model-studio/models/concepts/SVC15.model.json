@@ -1,0 +1,128 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "SVC15",
+  "name": "人工负荷与容量估算",
+  "group": "SVC",
+  "topic": "SVC3",
+  "owner": "经营视图",
+  "status": "预留",
+  "summary": "按唯一事项、截点和合格人员估算可承担负荷",
+  "note": "待真实分母、排班与投入依据，估算不自动开通或扩量",
+  "condition": "六问已写，启用待定",
+  "gaps": [],
+  "answers": {
+    "对象": "容量估算以运营范围、观察窗口、截点和口径版本定位。记录各类业务分母、唯一人工事项数、实际投入、固定投入、待办剩余、到期分布、人员资格和可用时段。标明实测、估算、缺失和假设来源。",
+    "关系": "一笔业务可有多项独立处置，同一事项也可关联多笔交易。按原事项身份去重，跨工具跟进保留各次实际耗时。共用一次处置不得在各产品重复记全量。跨期未结延续原身份，按期间切分时间。",
+    "职责": "经营负责人确认范围、可投入时间和扩量判断。各来源域提供事实及截点，recon 提供差异案件，control 提供限制与复核任务。本项只读汇总。AI 可在授权范围内持续核算负荷、识别缺口并跟踪变化，不能赋予人员资格、解除限制或改生产阈值。",
+    "生命周期": "选择样本及窗口 → 核对完整性 → 去重与归集 → 标明假设并估算 → 复核或保留未知 → 新截点重算。修订口径保留前后分母、覆盖范围和差异。人员、服务组合或积压改变时重新判断。",
+    "约束": "进入条件为可追溯样本、服务时段、人员与预算依据。缺项标不完整，未知不能计零。平均工时可容纳仍须核并发截止、不可替代岗位及离线时段。容量不足只能提出收紧新增和升级建议，既有客户责任继续跟踪。",
+    "场景验证": "SV15 同一案件多次跟进、跨周积压及同一时点需要两名合格人员。SV34 检查人工率分母与并发缺口。对照 BA30 的 7 小时估算与共享、拆分和同周预算。"
+  },
+  "caps": [
+    "operations.capacity"
+  ],
+  "fields": [
+    {
+      "name": "运营范围",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "观察窗口",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "截点",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "口径版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "实际投入",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "SVC14",
+      "label": "对照人员与容量假设",
+      "kind": "导航",
+      "note": "总工时足够不能替代同时在岗的独立合格人员。"
+    }
+  ],
+  "evidence": {
+    "source": "docs/business/economics.md#svc15",
+    "ownerRef": "",
+    "removable": false,
+    "references": [
+      {
+        "label": "从客户贡献查人工与渠道约束",
+        "href": "docs/business/economics.md#scale-check"
+      }
+    ],
+    "checks": [
+      {
+        "label": "视图",
+        "href": "docs/architecture/model-map.md#views"
+      },
+      {
+        "label": "BA30",
+        "href": "acceptance/business.md#ba30"
+      },
+      {
+        "label": "SV15",
+        "href": "acceptance/services.md#sv15"
+      },
+      {
+        "label": "SV34",
+        "href": "acceptance/services.md#sv34"
+      },
+      {
+        "label": "工时对照",
+        "href": "acceptance/services.md#capacity-cases"
+      },
+      {
+        "label": "扩量判据 CP01～10",
+        "href": "acceptance/services.md#scale-check"
+      },
+      {
+        "label": "关系边界 GR01～08",
+        "href": "acceptance/relationships.md#model-links"
+      }
+    ],
+    "citations": [
+      {
+        "section": "场景验证",
+        "label": "SV15",
+        "href": "acceptance/services.md#sv15"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV34",
+        "href": "acceptance/services.md#sv34"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA30",
+        "href": "acceptance/business.md#ba30"
+      },
+      {
+        "section": "场景验证",
+        "label": "共享、拆分和同周预算",
+        "href": "acceptance/services.md#capacity-cases"
+      }
+    ]
+  }
+}

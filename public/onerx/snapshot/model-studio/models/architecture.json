@@ -1,0 +1,1488 @@
+{
+  "$schema": "./schema/architecture.schema.json",
+  "version": 1,
+  "modelFiles": "concepts/*.model.json",
+  "areas": {
+    "goal": {
+      "name": "商业目标",
+      "sub": "客户价值 · 持续盈利 · 风险可控",
+      "topics": [
+        {
+          "name": "客户价值",
+          "summary": "商户能否按约收款、取得可用余额并完成提现？比较费用、等待时间和异常处理。",
+          "models": [
+            "TXN02",
+            "TXN12",
+            "ACC05",
+            "TXN18"
+          ]
+        },
+        {
+          "name": "持续盈利",
+          "summary": "核对同一批服务的贡献、资金成本和例外处理投入。",
+          "models": [
+            "TXN24",
+            "SVC15",
+            "AST08"
+          ]
+        },
+        {
+          "name": "风险可控",
+          "summary": "在迟到、重复和退回之后，能否查清责任、保护原份额并继续履约？",
+          "models": [
+            "SVC08",
+            "SVC09",
+            "TXN13",
+            "AST17"
+          ]
+        }
+      ],
+      "document": {
+        "file": "docs/business/objectives.md",
+        "anchor": "goals"
+      }
+    },
+    "unified": {
+      "name": "统一商业模型",
+      "sub": "参与方基于约定进行价值交换，形成并履行权利与义务",
+      "topics": [
+        {
+          "name": "参与方与约定",
+          "summary": "谁在什么条件下承担哪一段承诺？",
+          "models": [
+            "REL01",
+            "REL02",
+            "REL06",
+            "SVC03",
+            "SVC10"
+          ]
+        },
+        {
+          "name": "价值交换",
+          "summary": "从订单和实际来款两端核对支付条件，再按原承诺确定各方应得。无订单来款先辨认归属。",
+          "models": [
+            "TXN01",
+            "TXN02",
+            "TXN05",
+            "AST12",
+            "TXN08",
+            "TXN10"
+          ]
+        },
+        {
+          "name": "权利与义务",
+          "summary": "应付怎样履行？先分清直付和余额提现，再逐份核对交付、退回与剩余责任。",
+          "models": [
+            "TXN12",
+            "TXN13",
+            "TXN16",
+            "TXN18",
+            "ACC06",
+            "AST11"
+          ]
+        },
+        {
+          "name": "逆向交易与责任重建",
+          "summary": "退回的是哪一笔钱？客户还应收多少？原分账各方如何承担，谁还欠出资人多少？",
+          "models": [
+            "TXN18",
+            "TXN19",
+            "TXN20",
+            "TXN10",
+            "TXN11"
+          ]
+        },
+        {
+          "name": "交易结束与责任闭合",
+          "summary": "支付已完成，为什么还不能结案？从交易结果查到每份责任，再核对截至何时、哪些范围已闭合。",
+          "models": [
+            "TXN01",
+            "TXN12",
+            "TXN18",
+            "TXN25",
+            "TXN22"
+          ]
+        },
+        {
+          "name": "经济责任的记录与核对",
+          "summary": "应付转入余额，或经银行交付，分别改变哪些账？怎样证明既没少记也没多记？",
+          "models": [
+            "TXN12",
+            "ACC05",
+            "ACC06",
+            "ACC07",
+            "ACC08",
+            "ACC10",
+            "AST16",
+            "TXN13",
+            "ACC04",
+            "AST15"
+          ]
+        },
+        {
+          "name": "资产实存与交付证明",
+          "summary": "机构能证明多少钱？谁有权调动？本时段还能付多少，原目标实际收到了多少？",
+          "models": [
+            "AST07",
+            "AST08",
+            "AST09",
+            "AST11",
+            "AST12",
+            "TXN18",
+            "AST16"
+          ]
+        },
+        {
+          "name": "五组贯通 · 一单两次提现",
+          "scenario": "receipt-payout",
+          "summary": "买家付一次，谁应收多少？沿分账和换汇分别追到银行，再查错付、退款及追偿。",
+          "models": [
+            "REL07",
+            "SVC05",
+            "TXN10",
+            "AST13",
+            "ACC05",
+            "TXN16",
+            "TXN25"
+          ]
+        },
+        {
+          "name": "多单贯通 · 共享余额与反转",
+          "summary": "两种提现都剩 300，为什么只有一种能按原单退 120？从剩余份额查回成交和原来款。",
+          "models": [
+            "REL04",
+            "SVC04",
+            "AST13",
+            "ACC04",
+            "TXN19",
+            "TXN08",
+            "TXN25"
+          ]
+        },
+        {
+          "name": "反转恢复与重新结案",
+          "summary": "原来款重新有效，机构是否已补回实损？哪些限制和责任仍未结束？",
+          "models": [
+            "AST12",
+            "TXN08",
+            "AST17",
+            "ACC03",
+            "ACC11",
+            "TXN25"
+          ]
+        },
+        {
+          "name": "换签与存量责任",
+          "summary": "谁继续承担旧余额，谁查未决指令？从原协议追到退款和历史差异。",
+          "models": [
+            "REL06",
+            "SVC12",
+            "ACC02",
+            "AST10",
+            "TXN19",
+            "AST17",
+            "TXN25"
+          ]
+        },
+        {
+          "name": "跨域复核与分项闭合",
+          "summary": "商户已到账，账单还没更新。谁可以确认收妥，什么时候能关闭原案？",
+          "models": [
+            "REL06",
+            "SVC12",
+            "TXN25",
+            "ACC13",
+            "AST16",
+            "AST17",
+            "TXN22"
+          ]
+        },
+        {
+          "name": "跨期承接与补记",
+          "summary": "同一份余额已由乙承接，次期开账时只看到一部分。哪些应补记，哪些只需修复展示？",
+          "models": [
+            "REL06",
+            "SVC12",
+            "TXN25",
+            "ACC06",
+            "ACC07",
+            "ACC11",
+            "ACC12",
+            "ACC08",
+            "AST16"
+          ]
+        },
+        {
+          "name": "解除后迟扣与新用途",
+          "summary": "旧提现已解除，新周期付款已占用同一份余额。银行迟扣旧款后，哪些动作必须停？",
+          "models": [
+            "REL06",
+            "SVC07",
+            "TXN17",
+            "TXN16",
+            "TXN18",
+            "ACC04",
+            "AST09",
+            "AST17"
+          ]
+        },
+        {
+          "name": "周期出款与跨期未决",
+          "summary": "同批三笔分别已付、未知、跳过。下期怎样证明没有漏付或重复动款？",
+          "models": [
+            "REL11",
+            "SVC08",
+            "TXN17",
+            "TXN16",
+            "ACC04",
+            "AST10",
+            "TXN18"
+          ]
+        },
+        {
+          "name": "第三方代收与退汇归属",
+          "summary": "供应商换了代收账户，原付款怎么查？银行更正明细、补款和退费时，谁还应得多少？",
+          "models": [
+            "REL11",
+            "REL12",
+            "SVC07",
+            "TXN16",
+            "TXN18",
+            "ACC04",
+            "AST02",
+            "AST15",
+            "ACC11",
+            "AST17"
+          ]
+        },
+        {
+          "name": "同一商户的单元付款权限",
+          "summary": "两个单元共用余额，谁能付给供应商？批量导入和旧任务能否继续？",
+          "models": [
+            "REL04",
+            "REL10",
+            "REL11",
+            "SVC04",
+            "SVC05",
+            "SVC07",
+            "TXN17",
+            "TXN16",
+            "ACC04",
+            "AST09"
+          ]
+        },
+        {
+          "name": "付款审批与实际写入权限",
+          "summary": "换了确认动作，代发起人能批准付款吗？审批、预留和外发分别由谁决定？",
+          "models": [
+            "REL10",
+            "REL11",
+            "SVC07",
+            "SVC08",
+            "TXN16",
+            "ACC04",
+            "AST09"
+          ]
+        },
+        {
+          "name": "旧版停用与原单查证",
+          "summary": "渠道换了，原付款还能查清吗？哪些旧程序可以移除，哪些证据必须保留？",
+          "models": [
+            "REL06",
+            "SVC05",
+            "SVC12",
+            "TXN16",
+            "ACC04",
+            "AST04",
+            "AST05",
+            "AST06",
+            "AST09",
+            "AST10",
+            "AST11"
+          ]
+        },
+        {
+          "name": "付款受理与分录核对",
+          "scenario": "payment-integrity",
+          "summary": "报错后钱有没有被占用？余额正常，怎么发现多记或错记？",
+          "models": [
+            "REL11",
+            "SVC07",
+            "SVC08",
+            "TXN16",
+            "ACC04",
+            "ACC06",
+            "ACC07",
+            "ACC08",
+            "AST10",
+            "AST09"
+          ]
+        },
+        {
+          "name": "付款中断与自动接续",
+          "scenario": "payment-recovery",
+          "summary": "商户只提交一次。进程退出后谁能继续办理？三个触发会付几次？",
+          "models": [
+            "REL11",
+            "SVC07",
+            "SVC14",
+            "TXN16",
+            "ACC04",
+            "AST09",
+            "AST10",
+            "AST11",
+            "TXN18"
+          ]
+        },
+        {
+          "name": "混合批次与逐项交付",
+          "scenario": "batch-outcome",
+          "summary": "一项成功、一项未知、一项跳过。批任务结束后，哪些钱仍要跟进？",
+          "models": [
+            "REL11",
+            "SVC08",
+            "TXN17",
+            "TXN16",
+            "ACC04",
+            "AST09",
+            "AST10",
+            "AST11",
+            "TXN18"
+          ]
+        }
+      ],
+      "document": {
+        "file": "docs/architecture/business-model.md",
+        "anchor": "model"
+      }
+    },
+    "govern": {
+      "name": "治理与控制",
+      "sub": "资格 · 授权 · 风险 · 合规 · 审计",
+      "topics": [
+        {
+          "name": "资格与授权",
+          "summary": "分别核对代表范围、委托、服务选择与本次动作资格。",
+          "models": [
+            "REL10",
+            "REL11",
+            "SVC05",
+            "SVC07"
+          ]
+        },
+        {
+          "name": "风险与合规",
+          "summary": "对照受益人、材料、限额和风险信号判断可执行范围。",
+          "models": [
+            "REL12",
+            "SVC06",
+            "SVC08",
+            "SVC09"
+          ]
+        },
+        {
+          "name": "审计与追溯",
+          "summary": "从外部证据和原请求回查决策、凭证及后续纠正。",
+          "models": [
+            "TXN01",
+            "AST11",
+            "ACC07",
+            "ACC11"
+          ]
+        }
+      ],
+      "document": {
+        "file": "docs/architecture/business-model.md",
+        "anchor": "management"
+      }
+    },
+    "operations": {
+      "name": "运营管理",
+      "sub": "监测 · 异常 · 恢复 · 客户服务",
+      "topics": [
+        {
+          "name": "监测与异常",
+          "summary": "定位风险信号、头寸不足和账实差异。",
+          "models": [
+            "SVC09",
+            "AST08",
+            "AST16",
+            "AST17"
+          ]
+        },
+        {
+          "name": "恢复与续办",
+          "summary": "沿原始指令查证进度，保留占用和接手依据，避免重复外发。",
+          "models": [
+            "AST10",
+            "AST11",
+            "SVC14"
+          ]
+        },
+        {
+          "name": "客户服务",
+          "summary": "按当前授权提供进度、事件通知和账单。",
+          "models": [
+            "TXN22",
+            "TXN23",
+            "ACC13"
+          ]
+        }
+      ],
+      "document": {
+        "file": "docs/architecture/business-model.md",
+        "anchor": "management"
+      }
+    },
+    "income": {
+      "name": "经营管理",
+      "sub": "收入 · 成本 · 利润 · 资金效率",
+      "topics": [
+        {
+          "name": "收入、成本与利润",
+          "summary": "按原计费、分配和分润核对单位贡献，计入实际运营投入。",
+          "models": [
+            "TXN09",
+            "TXN10",
+            "TXN11",
+            "TXN24",
+            "SVC15"
+          ]
+        },
+        {
+          "name": "资金效率",
+          "summary": "关注在途占资、实际资金池、价值日与交割进度。",
+          "models": [
+            "ACC10",
+            "AST07",
+            "AST08",
+            "AST14"
+          ]
+        },
+        {
+          "name": "经营反馈",
+          "summary": "把负荷、风险和经营贡献反馈到未来的服务范围及条款。保留旧单依据。",
+          "models": [
+            "SVC02",
+            "SVC10",
+            "SVC15",
+            "TXN24"
+          ]
+        }
+      ],
+      "document": {
+        "file": "docs/business/economics.md",
+        "anchor": "contribution"
+      }
+    }
+  },
+  "containers": {
+    "core": {
+      "name": "核心业务体系",
+      "children": [
+        "base",
+        "TXN",
+        "result"
+      ]
+    },
+    "base": {
+      "name": "商业安排",
+      "children": [
+        "REL",
+        "SVC"
+      ]
+    },
+    "result": {
+      "name": "经济记录与履约",
+      "children": [
+        "ACC",
+        "AST"
+      ]
+    }
+  },
+  "groups": {
+    "REL": {
+      "name": "参与方与商业关系",
+      "question": "谁以什么身份参与，依据哪份约定，承担哪段责任？"
+    },
+    "SVC": {
+      "name": "产品与服务",
+      "question": "谁提供服务，商户在哪个范围开通，此刻允许做什么？"
+    },
+    "TXN": {
+      "name": "交易与经济结果",
+      "question": "这笔交易的目的达到了吗？谁还欠谁多少？哪些责任已经结束，哪些仍待核实？"
+    },
+    "ACC": {
+      "name": "账户与账务",
+      "question": "谁的哪份权益发生了变化？如何从原始依据记到账，再从每条分录核回原责任？"
+    },
+    "AST": {
+      "name": "资产与资金履约",
+      "question": "资产是否真实存在？谁能控制，当前可动用多少，靠什么证明资金已经交付？"
+    }
+  },
+  "topics": [
+    {
+      "id": "REL0",
+      "name": "参与方、角色与入驻",
+      "group": "REL"
+    },
+    {
+      "id": "REL1",
+      "name": "协议、平台与合作关系",
+      "group": "REL"
+    },
+    {
+      "id": "REL2",
+      "name": "交易归属、委托与核验",
+      "group": "REL"
+    },
+    {
+      "id": "SVC0",
+      "name": "产品、供给与开通",
+      "group": "SVC"
+    },
+    {
+      "id": "SVC1",
+      "name": "审核、资格与风险",
+      "group": "SVC"
+    },
+    {
+      "id": "SVC2",
+      "name": "商业条款、接入与退出",
+      "group": "SVC"
+    },
+    {
+      "id": "SVC3",
+      "name": "授信、连续性与容量",
+      "group": "SVC"
+    },
+    {
+      "id": "TXN0",
+      "name": "订单、尝试与承诺",
+      "group": "TXN"
+    },
+    {
+      "id": "TXN1",
+      "name": "来款、充值与认领",
+      "group": "TXN"
+    },
+    {
+      "id": "TXN2",
+      "name": "费用、分配与应付",
+      "group": "TXN"
+    },
+    {
+      "id": "TXN3",
+      "name": "兑换、出款与交付",
+      "group": "TXN"
+    },
+    {
+      "id": "TXN4",
+      "name": "退款、争议与调拨",
+      "group": "TXN"
+    },
+    {
+      "id": "TXN5",
+      "name": "查询、通知与经营分析",
+      "group": "TXN"
+    },
+    {
+      "id": "ACC0",
+      "name": "账簿、账户与限制",
+      "group": "ACC"
+    },
+    {
+      "id": "ACC1",
+      "name": "入账、凭证与投影",
+      "group": "ACC"
+    },
+    {
+      "id": "ACC2",
+      "name": "资金变动与账务更正",
+      "group": "ACC"
+    },
+    {
+      "id": "ACC3",
+      "name": "期间、总账与账单",
+      "group": "ACC"
+    },
+    {
+      "id": "AST0",
+      "name": "资产、工具与收款标识",
+      "group": "AST"
+    },
+    {
+      "id": "AST1",
+      "name": "渠道、协议与路由",
+      "group": "AST"
+    },
+    {
+      "id": "AST2",
+      "name": "资金池、头寸与指令",
+      "group": "AST"
+    },
+    {
+      "id": "AST3",
+      "name": "外部证据、成交与交割",
+      "group": "AST"
+    },
+    {
+      "id": "AST4",
+      "name": "对账与差异",
+      "group": "AST"
+    }
+  ],
+  "links": [
+    {
+      "from": "goal",
+      "to": "unified",
+      "label": "引导",
+      "both": false,
+      "dashed": false
+    },
+    {
+      "from": "govern",
+      "to": "core",
+      "label": "约束",
+      "both": false,
+      "dashed": true
+    },
+    {
+      "from": "unified",
+      "to": "core",
+      "label": "展开",
+      "both": false,
+      "dashed": false
+    },
+    {
+      "from": "operations",
+      "to": "core",
+      "label": "持续运营",
+      "both": true,
+      "dashed": false
+    },
+    {
+      "from": "core",
+      "to": "income",
+      "label": "经营结果",
+      "both": false,
+      "dashed": false
+    },
+    {
+      "from": "income",
+      "to": "goal",
+      "label": "经营反馈",
+      "both": false,
+      "dashed": false
+    },
+    {
+      "from": "REL",
+      "to": "TXN",
+      "label": "参与",
+      "both": false,
+      "dashed": false
+    },
+    {
+      "from": "SVC",
+      "to": "TXN",
+      "label": "提供",
+      "both": false,
+      "dashed": false
+    },
+    {
+      "from": "TXN",
+      "to": "ACC",
+      "label": "记录",
+      "both": false,
+      "dashed": false
+    },
+    {
+      "from": "TXN",
+      "to": "AST",
+      "label": "履约",
+      "both": true,
+      "dashed": false
+    },
+    {
+      "from": "ACC",
+      "to": "AST",
+      "label": "核对",
+      "both": true,
+      "dashed": false
+    }
+  ],
+  "capabilities": {
+    "merchant.onboard": {
+      "name": "商户入驻、补件、核验与签约",
+      "anchor": "merchant-onboard"
+    },
+    "unit.manage": {
+      "name": "设立、变更及停用经营单元",
+      "anchor": "unit-manage"
+    },
+    "partner.relate": {
+      "name": "平台、代理、推荐与联营关系",
+      "anchor": "partner-relate"
+    },
+    "product.offer": {
+      "name": "发布产品并划定各主体供给",
+      "anchor": "product-offer"
+    },
+    "service.enable": {
+      "name": "识别责任主体及已开通服务",
+      "anchor": "service-enable"
+    },
+    "mandate.authorize": {
+      "name": "明确实际操作者和代理范围",
+      "anchor": "mandate-authorize"
+    },
+    "service.exit": {
+      "name": "换签、暂停、退出和存量移交",
+      "anchor": "service-exit"
+    },
+    "instrument.register": {
+      "name": "登记工具、持有关系和证据版本",
+      "anchor": "instrument-register"
+    },
+    "collection.assign": {
+      "name": "分配虚拟户、地址及附加标识",
+      "anchor": "collection-assign"
+    },
+    "beneficiary.verify": {
+      "name": "核验同名或第三方目标、换绑与撤销",
+      "anchor": "beneficiary-verify"
+    },
+    "rail.onboard": {
+      "name": "机构评估、能力开通、降级与退出",
+      "anchor": "rail-onboard"
+    },
+    "rail.route": {
+      "name": "筛除不合格路径，选路并保留理由",
+      "anchor": "rail-route"
+    },
+    "rail.payout.purpose": {
+      "name": "检查指定路径的用途字段",
+      "anchor": "rail-payout-purpose"
+    },
+    "acquiring.order": {
+      "name": "收单下单、尝试、重报和支付确认",
+      "anchor": "acquiring-order"
+    },
+    "acquiring.quote": {
+      "name": "锁定付款价格及商户承诺",
+      "anchor": "acquiring-quote"
+    },
+    "rail.confirm": {
+      "name": "识别唯一外部资金事实",
+      "anchor": "rail-confirm"
+    },
+    "inbound.claim": {
+      "name": "将收款认领到正确对象",
+      "anchor": "inbound-claim"
+    },
+    "collection.receive": {
+      "name": "识别经营性来款和待认领份额",
+      "anchor": "collection-receive"
+    },
+    "merchant.topup": {
+      "name": "自有资金充值并按获准资产入账",
+      "anchor": "merchant-topup"
+    },
+    "fee.calculate": {
+      "name": "按协议定价、计费和舍入",
+      "anchor": "fee-calculate"
+    },
+    "platform.split": {
+      "name": "平台直收、子商户直收与协议分账",
+      "anchor": "platform-split"
+    },
+    "partner.share": {
+      "name": "计算伙伴分润、调整与未结责任",
+      "anchor": "partner-share"
+    },
+    "settlement.due": {
+      "name": "确定谁欠谁及剩余份额",
+      "anchor": "settlement-due"
+    },
+    "merchant.usd.credit": {
+      "name": "以履约份额转入美元余额",
+      "anchor": "merchant-usd-credit"
+    },
+    "merchant.convert": {
+      "name": "商户自主兑换",
+      "anchor": "merchant-convert"
+    },
+    "settlement.fx": {
+      "name": "按结算条款换算应付资产和金额",
+      "anchor": "settlement-fx"
+    },
+    "fx.trade": {
+      "name": "将成交、来源和外部实收分开",
+      "anchor": "fx-trade"
+    },
+    "rail.clear": {
+      "name": "匹配清算批次、应收、实收与短款",
+      "anchor": "rail-clear"
+    },
+    "liquidity.plan": {
+      "name": "按价值日识别资金缺口和可付头寸",
+      "anchor": "liquidity-plan"
+    },
+    "account.open": {
+      "name": "开立共享或专用账户，约束使用范围",
+      "anchor": "account-open"
+    },
+    "ledger.post": {
+      "name": "唯一、平衡、可解释的账务效果",
+      "anchor": "ledger-post"
+    },
+    "funds.restrict": {
+      "name": "留存保证金、冻结、解限与重叠限制",
+      "anchor": "funds-restrict"
+    },
+    "account.transfer": {
+      "name": "同主体内部划转和受限资金检查",
+      "anchor": "account-transfer"
+    },
+    "entity.transfer": {
+      "name": "跨经营主体调拨及独立清算",
+      "anchor": "entity-transfer"
+    },
+    "withdraw.reserve": {
+      "name": "使用账户内获准份额",
+      "anchor": "withdraw-reserve"
+    },
+    "settlement.direct": {
+      "name": "未转入余额的应付直接交付",
+      "anchor": "settlement-direct"
+    },
+    "withdraw.create": {
+      "name": "商户发起同名银行提现",
+      "anchor": "withdraw-create"
+    },
+    "payout.third": {
+      "name": "向指定第三方付款",
+      "anchor": "payout-third"
+    },
+    "settlement.schedule": {
+      "name": "周期委托产生明细",
+      "anchor": "settlement-schedule"
+    },
+    "withdraw.send": {
+      "name": "对既有付款指令授予一次外发许可",
+      "anchor": "withdraw-send"
+    },
+    "withdraw.recover": {
+      "name": "[查清原指令并按证据推进](#recovery)",
+      "anchor": "withdraw-recover"
+    },
+    "inbound.refund": {
+      "name": "原单可退额度与独立退款",
+      "anchor": "inbound-refund"
+    },
+    "payout.return": {
+      "name": "核实已付之后的退回",
+      "anchor": "payout-return"
+    },
+    "dispute.resolve": {
+      "name": "处理争议、拒付、裁决和追偿",
+      "anchor": "dispute-resolve"
+    },
+    "ledger.correct": {
+      "name": "账务调整、冲正、关账与历史重建",
+      "anchor": "ledger-correct"
+    },
+    "risk.limit": {
+      "name": "判断风险、占用和恢复额度",
+      "anchor": "risk-limit"
+    },
+    "credit.advance": {
+      "name": "获准先行入账、回收与剩余信用风险",
+      "anchor": "credit-advance"
+    },
+    "risk.monitor": {
+      "name": "识别汇率、信用、机构和操作等七类风险",
+      "anchor": "risk-monitor"
+    },
+    "economics.measure": {
+      "name": "分解交易、产品、客户和主体贡献",
+      "anchor": "economics-measure"
+    },
+    "merchant.connect": {
+      "name": "接入应用、限定环境和入口、验证契约",
+      "anchor": "merchant-connect"
+    },
+    "merchant.query": {
+      "name": "按授权查询交易进度、可用额及限制",
+      "anchor": "merchant-query"
+    },
+    "merchant.notify": {
+      "name": "可靠通知、独立重投及状态核对",
+      "anchor": "merchant-notify"
+    },
+    "statement.issue": {
+      "name": "生成商户账单、余额明细与更正版本",
+      "anchor": "statement-issue"
+    },
+    "recon.close": {
+      "name": "从完整账单定位差异并复核",
+      "anchor": "recon-close"
+    },
+    "operations.continue": {
+      "name": "识别受影响范围、限制新增与复核重开",
+      "anchor": "operations-continue"
+    },
+    "operations.capacity": {
+      "name": "核算人工例外、维护成本及扩容代价",
+      "anchor": "operations-capacity"
+    }
+  },
+  "scenarioDirectory": [
+    {
+      "name": "商户收款与提现",
+      "items": [
+        {
+          "scenario": "merchant-onboarding",
+          "question": "商户为什么要接入，拿到商户号后就能收款吗？"
+        },
+        {
+          "scenario": "merchant-receipt",
+          "question": "买家用 USDT 付款，商户怎样收到美元？",
+          "featured": true
+        },
+        {
+          "name": "美元余额",
+          "question": "商户已经应收，为什么还不能提现？",
+          "summary": "清分确认商户应得金额。若约定整份足额交割后才可转入余额，美元只到一部分时，商户仍可主张原金额，可用余额却可能为零。",
+          "models": [
+            "TXN12",
+            "AST14",
+            "ACC05"
+          ],
+          "basis": "acceptance/usd-delivery.md#walk"
+        },
+        {
+          "name": "同名提现",
+          "question": "银行已扣款，商户就收到了吗？",
+          "summary": "商户选定本人银行账户，服务方先预留本次提现金额。银行扣款后还要核实指定账户是否收妥，结果未知时继续保护原预留。",
+          "models": [
+            "TXN16",
+            "ACC04",
+            "TXN18"
+          ],
+          "basis": "acceptance/usd-delivery.md#walk"
+        },
+        {
+          "scenario": "payment-integrity",
+          "question": "付款报错，怎样确认是否受理、有没有重复占款？"
+        },
+        {
+          "scenario": "payment-recovery",
+          "question": "付款已受理，系统重启后会漏付或重复付款吗？"
+        },
+        {
+          "scenario": "batch-outcome",
+          "question": "付款超时后，怎样查清原单并避免整批重付？"
+        }
+      ]
+    },
+    {
+      "name": "计费、分账与分润",
+      "items": [
+        {
+          "name": "服务计费",
+          "question": "向谁收费，在哪一步扣款？",
+          "summary": "先核对服务提供方、承担方、计费基数和触发条件。若商户应得款已净扣服务费，同一笔费用不能再次另收。",
+          "models": [
+            "SVC10",
+            "TXN09",
+            "TXN12"
+          ],
+          "basis": "acceptance/allocation.md#fees"
+        },
+        {
+          "scenario": "receipt-payout",
+          "question": "平台商户和子商户如何分账，服务费由谁承担？"
+        },
+        {
+          "name": "伙伴分润",
+          "question": "推荐商户的合作伙伴从谁那里取得报酬？",
+          "summary": "先查合作协议和服务方承担的分润成本。伙伴取得报酬的依据与商户取得交易款的依据分开核对，不能直接从商户应付里分走一笔。",
+          "models": [
+            "REL08",
+            "TXN11",
+            "TXN24"
+          ],
+          "basis": "acceptance/allocation.md#share"
+        }
+      ]
+    },
+    {
+      "name": "多笔订单与资金归属",
+      "items": [
+        {
+          "name": "多笔订单与共享余额",
+          "question": "同一商户的哪些钱可以一起使用？",
+          "summary": "多笔订单可以共用一个余额范围，专用余额仍须隔离。即使共用余额，每份权益也要能追到原订单、来款和成交。",
+          "models": [
+            "REL04",
+            "ACC02",
+            "ACC03",
+            "AST13"
+          ],
+          "basis": "acceptance/mixed.md#walk"
+        },
+        {
+          "name": "合并提现",
+          "question": "提现金额相同，为什么能退的钱不同？",
+          "summary": "从多单余额一起提现时，记录各单实际使用的份额。退款若只能动用原单，其他订单即使有余额也不能自动补齐。",
+          "models": [
+            "TXN16",
+            "ACC04",
+            "TXN19"
+          ],
+          "basis": "acceptance/mixed.md#compete"
+        },
+        {
+          "name": "退款、退费与分账撤销",
+          "question": "买家退款，原来收的费用也要退吗？",
+          "summary": "分别查原交易可退份额、原收费可退条件、各方分配是否应撤销。已交付的部分要单独确定追偿依据。",
+          "models": [
+            "TXN19",
+            "TXN09",
+            "TXN10",
+            "TXN20"
+          ],
+          "basis": "acceptance/allocation.md#reverse-cases"
+        },
+        {
+          "name": "历史反转与追偿",
+          "question": "提现完成后，原来款被撤回怎么办？",
+          "summary": "先定位失效的原始来款及受影响的订单，保留已完成的交付。来源恢复、资金回补与实际损失各自核实，防止重复计损。",
+          "models": [
+            "AST12",
+            "TXN08",
+            "TXN20",
+            "TXN25"
+          ],
+          "basis": "acceptance/mixed.md#late"
+        }
+      ]
+    },
+    {
+      "name": "运营与经营判断",
+      "items": [
+        {
+          "name": "对账与差错",
+          "question": "汇总金额对得上，就能结案吗？",
+          "summary": "从银行证明逐笔反查受益人、应付和最终交付。错付也可能总额相等，仍需查明原责任是否解除、差异是否处理完毕。",
+          "models": [
+            "AST16",
+            "AST17",
+            "TXN25"
+          ],
+          "basis": "acceptance/responsibility.md#cross-check"
+        },
+        {
+          "name": "多主体经营与换签",
+          "question": "换了服务方，过去的余额和退款谁负责？",
+          "summary": "逐项查清新旧合同以及存量责任的承接范围和生效时间。执行机构发生变化，不足以证明历史欠款已经移交。",
+          "models": [
+            "REL02",
+            "REL06",
+            "TXN12"
+          ],
+          "basis": "acceptance/responsibility.md#walk"
+        },
+        {
+          "name": "经营收益与风险",
+          "question": "一笔收款到底能赚多少钱？",
+          "summary": "把同一批服务的收费、已确认价差、机构成本、伙伴分润和资金占用放在一起比较，再看异常处理和损失影响。客户本金不计入收入。",
+          "models": [
+            "TXN24",
+            "TXN11",
+            "AST08",
+            "SVC15"
+          ],
+          "basis": "docs/business/economics.md"
+        }
+      ]
+    }
+  ],
+  "scenarioActors": {
+    "merchant": {
+      "name": "星海贸易",
+      "role": "商户"
+    },
+    "store": {
+      "name": "星海商城",
+      "role": "经营单元"
+    },
+    "provider": {
+      "name": "OnerX Pay",
+      "role": "支付服务方"
+    },
+    "buyer": {
+      "name": "Alice",
+      "role": "买家"
+    }
+  },
+  "productDirectory": [
+    {
+      "id": "acquiring",
+      "name": "收单",
+      "en": "Acquiring",
+      "role": "客户产品",
+      "promise": "让买家为一笔订单付款",
+      "entry": "商户有明确的交易目的、订单和支付条件。",
+      "result": "按订单累计认领，判定支付是否达标，再按原约确认商户及其他各方应得。",
+      "boundary": "支付成功不等于结算完成。换链接、换工具或重试都不能重复确认同一笔钱。",
+      "groups": {
+        "REL": {
+          "focus": "谁购买、谁实付、谁享有权益",
+          "models": [
+            "REL09",
+            "REL07"
+          ]
+        },
+        "SVC": {
+          "focus": "商户开通了哪种收单服务",
+          "models": [
+            "SVC03",
+            "SVC05"
+          ]
+        },
+        "TXN": {
+          "focus": "哪笔订单达标，试了几次",
+          "models": [
+            "TXN02",
+            "TXN03",
+            "TXN08"
+          ]
+        },
+        "ACC": {
+          "focus": "是否只记一次经济效果",
+          "models": [
+            "ACC06",
+            "ACC07"
+          ]
+        },
+        "AST": {
+          "focus": "哪笔外部变动可被认领",
+          "models": [
+            "AST03",
+            "AST12"
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "to": "settlement",
+          "condition": "按约形成商户应付后，按原份额结算。",
+          "kind": "条件衔接"
+        }
+      ],
+      "scenario": "merchant-receipt",
+      "scope": "条件设计",
+      "explore": [
+        "API 直付",
+        "Payment Link",
+        "订阅支付",
+        "Token 支付"
+      ]
+    },
+    {
+      "id": "collection",
+      "name": "收款",
+      "en": "Collection",
+      "role": "客户产品",
+      "promise": "把经营来款归给正确的权利人",
+      "entry": "按收款安排接收转入，可能先到账，后补合同、用途或归属证据。",
+      "result": "核实外部变动、付款来源与权利人，按协议认领，未认领部分继续待查。",
+      "boundary": "有发票也未必是收单。若属于原收单订单，只归回原单。自有充值另核，不重复记入经营所得。",
+      "groups": {
+        "REL": {
+          "focus": "应归哪一户、哪一单元",
+          "models": [
+            "REL03",
+            "REL04"
+          ]
+        },
+        "SVC": {
+          "focus": "哪种收款安排在有效期内",
+          "models": [
+            "SVC03",
+            "SVC05"
+          ]
+        },
+        "TXN": {
+          "focus": "已认领多少，还剩多少",
+          "models": [
+            "TXN06",
+            "TXN08"
+          ]
+        },
+        "ACC": {
+          "focus": "哪份权益可以入账",
+          "models": [
+            "ACC02",
+            "ACC06"
+          ]
+        },
+        "AST": {
+          "focus": "标识当时属于谁，实收是否重复",
+          "models": [
+            "AST03",
+            "AST12"
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "to": "settlement",
+          "condition": "经营来款按约形成应付时才进入结算。直接确认账户权益的分支不重复立应付。",
+          "kind": "条件衔接"
+        },
+        {
+          "to": "exchange",
+          "condition": "有可用权益，还须开通兑换、另有商户委托且本次获权。",
+          "kind": "条件衔接"
+        }
+      ],
+      "scope": "条件设计"
+    },
+    {
+      "id": "payout",
+      "name": "付款",
+      "en": "Payout",
+      "role": "客户产品",
+      "promise": "把指定金额交给约定的受领人",
+      "entry": "以获准余额发起同名提现或第三方付款，或承接原应付的直接交付。",
+      "result": "按原目标逐笔核交付证据。未执行、已扣未达、交付后退汇分别处理。",
+      "boundary": "只有原应付直付才消耗对应未结。余额付款不再冲原应付，银行受理或扣款不能替代约定收妥。",
+      "groups": {
+        "REL": {
+          "focus": "谁可发起，目标是否经核验",
+          "models": [
+            "REL11",
+            "REL12"
+          ]
+        },
+        "SVC": {
+          "focus": "本次操作与额度是否获准",
+          "models": [
+            "SVC07",
+            "SVC08"
+          ]
+        },
+        "TXN": {
+          "focus": "哪一笔须交付给谁",
+          "models": [
+            "TXN16",
+            "TXN18"
+          ]
+        },
+        "ACC": {
+          "focus": "余额预留与在途是否相符",
+          "models": [
+            "ACC04",
+            "ACC10"
+          ]
+        },
+        "AST": {
+          "focus": "是否已获许可，原件能证明什么",
+          "models": [
+            "AST09",
+            "AST10",
+            "AST11"
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "to": "settlement",
+          "condition": "仅应付直付回查 TXN13。outbound 据原证判断是否解除占用，已交付后实回另判新责任。",
+          "kind": "结果回查"
+        }
+      ],
+      "scenario": "payment-integrity",
+      "scope": "条件设计"
+    },
+    {
+      "id": "exchange",
+      "name": "兑换",
+      "en": "FX",
+      "role": "双重用途",
+      "promise": "分清客户兑换与履约所需的换汇",
+      "entry": "商户另行委托卖出和买入，或平台依据结算条款组织资金侧换汇。",
+      "result": "自主兑换按原委托核成交和交割。平台换汇按来源分配成交，核外部应收与实收。",
+      "boundary": "商户应得、成交和实际到账分别判定。仅做跨币种计价不证明发生了真实买卖。",
+      "groups": {
+        "REL": {
+          "focus": "谁委托，谁承担差额",
+          "models": [
+            "REL02",
+            "REL06"
+          ]
+        },
+        "SVC": {
+          "focus": "适用什么价格与结算条款",
+          "models": [
+            "SVC03",
+            "SVC10",
+            "SVC07"
+          ]
+        },
+        "TXN": {
+          "focus": "有客户委托还是仅有结算承诺",
+          "models": [
+            "TXN15",
+            "TXN05"
+          ]
+        },
+        "ACC": {
+          "focus": "预留和双资产分录是否正确",
+          "models": [
+            "ACC04",
+            "ACC07"
+          ]
+        },
+        "AST": {
+          "focus": "平台成交如何分配、交割",
+          "models": [
+            "AST13",
+            "AST14"
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "to": "settlement",
+          "condition": "资金侧成交和交割回到原来源核覆盖，固定承诺不随成交改写。",
+          "kind": "结果回查"
+        },
+        {
+          "to": "payout",
+          "condition": "自主兑换的目标权益已可用，另有获准付款意图才能出款。",
+          "kind": "条件衔接"
+        }
+      ],
+      "scope": "条件设计"
+    },
+    {
+      "id": "settlement",
+      "name": "结算",
+      "en": "Settlement",
+      "role": "跨产品服务",
+      "promise": "把已确认的应付按约交给商户",
+      "entry": "从已确认的商户应付及其调整出发，逐份核原承担方、资产、期限和剩余。",
+      "result": "按约转余额或直接交付，分别记录分配、占用与已履约量。可按合同包装为服务。",
+      "boundary": "原应付共享上限。转余额后不得再从原份额直付。机构清算、账务入账与对客履约分开核。",
+      "groups": {
+        "REL": {
+          "focus": "谁欠谁，按哪份原约",
+          "models": [
+            "REL02",
+            "REL06"
+          ]
+        },
+        "SVC": {
+          "focus": "结算币种和时点如何约定",
+          "models": [
+            "SVC10",
+            "SVC03"
+          ]
+        },
+        "TXN": {
+          "focus": "应付剩多少，已分给哪条路径",
+          "models": [
+            "TXN12",
+            "TXN13"
+          ]
+        },
+        "ACC": {
+          "focus": "转余额是否仅生效一次",
+          "models": [
+            "ACC05",
+            "ACC06"
+          ]
+        },
+        "AST": {
+          "focus": "资金是否交割，实际可付多少",
+          "models": [
+            "AST14",
+            "AST08"
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "to": "exchange",
+          "condition": "仅当原约需要实际换汇且已获处置权，才为该来源安排成交。",
+          "kind": "条件衔接"
+        },
+        {
+          "to": "payout",
+          "condition": "直接交付沿未结份额占用。转余额后另发起的提现只用余额。",
+          "kind": "条件衔接"
+        }
+      ],
+      "scenario": "receipt-payout",
+      "scope": "条件设计"
+    },
+    {
+      "id": "issuing",
+      "name": "发卡",
+      "en": "Issuing",
+      "role": "规划方向",
+      "promise": "为持卡人提供卡片及用卡服务",
+      "entry": "待明确发卡责任方、持卡资格、资金来源及卡组织安排。",
+      "result": "拟分别核开卡、卡交易授权、请款清算、撤销及争议。专属交易模型待建。",
+      "boundary": "商户受理卡支付属于收单侧。发卡侧承担的用卡责任另判，共享模型仅供对照，不代表已开通。",
+      "groups": {
+        "REL": {
+          "focus": "谁发卡，谁持卡，谁负责",
+          "models": [
+            "REL01",
+            "REL02"
+          ]
+        },
+        "SVC": {
+          "focus": "卡产品与额度如何约定",
+          "models": [
+            "SVC01",
+            "SVC08"
+          ]
+        },
+        "TXN": {
+          "focus": "卡片、授权与请款待建",
+          "models": []
+        },
+        "ACC": {
+          "focus": "对照预留与核销机制",
+          "models": [
+            "ACC04",
+            "ACC06"
+          ]
+        },
+        "AST": {
+          "focus": "对照机构原件和清算匹配",
+          "models": [
+            "AST11",
+            "AST14"
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "to": "acquiring",
+          "condition": "同一笔卡消费可从两侧观察。只作角色对照，不从收单推定发卡资格或再次确认收入。",
+          "kind": "角色对照"
+        }
+      ],
+      "scope": "规划参照"
+    }
+  ]
+}

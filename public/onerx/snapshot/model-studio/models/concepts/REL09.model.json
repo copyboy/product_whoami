@@ -1,0 +1,140 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "REL09",
+  "name": "交易参与角色与归属快照",
+  "group": "REL",
+  "topic": "REL2",
+  "owner": "来源产品",
+  "status": "有据",
+  "summary": "来源产品按事实保存角色行、版本和追加更正",
+  "note": "未知不丢实收。已使用份额先核下游及可恢复量，不能改写已交付记录",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "一笔业务内以来源域、交易或子项、角色、角色行和版本定位。保存当事人或来源内临时引用、商户与单元、协议与服务段、已知程度、证据、时点及相关决定。标明哪些是声明、已核实、相互矛盾或不适用，缺项说明影响。",
+    "关系": "购买人、实际付款人、委托人、收款指令对象、工具持有人、实际受领人、经济权利人和债务人分列。一人可兼多角，一角可有多行。权利人对应具体分配行与份额。新业务引用原快照和本次差异，无需复制全部身份资料。",
+    "职责": "inbound 保存订单及实收角色，outbound 保存应付和交付角色，pricing-fx 保存独立成交承诺的相关方。各自只写自己的事实。party 维护关系，control 给决定，rail 给证据。",
+    "生命周期": "声明或未知 → 收到证据 → 确认、冲突待核或追加更正。订单承诺、认领、应付成立、锁目标及实际交付分别形成可追溯的观察。更正关联原行、原因和影响判断，保留当时版本。已履行后发生争议转入调整或追偿。",
+    "约束": "只阻断依赖未知角色的动作，保留真实来款。未认领份额可在补证唯一且合规条件满足后认领。原认领已生效须先有受控逆向与下游核对，按实际恢复的可认领量重判。已有预留、在途、交付或争议不得直接重分。身份更正本身既不新增实收也不撤销原义务。",
+    "场景验证": "R09 核代付资格及未认领、已认领和已交付三种进度。R14 从更正后的身份回查原单。BA05 核原交付目标不变。"
+  },
+  "caps": [
+    "beneficiary.verify",
+    "inbound.claim",
+    "mandate.authorize"
+  ],
+  "fields": [
+    {
+      "name": "来源域",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "交易子项",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "角色",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "角色行",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN12",
+      "label": "逐项核债权人与债务人",
+      "kind": "核对",
+      "note": "按实际角色及分配明细核原权利人，代办人不当然受领"
+    }
+  ],
+  "evidence": {
+    "source": "docs/business/relationships.md#rel09",
+    "ownerRef": "",
+    "removable": false,
+    "references": [
+      {
+        "label": "从原约到两笔提现",
+        "href": "docs/architecture/business-model.md#trace"
+      }
+    ],
+    "checks": [
+      {
+        "label": "定义",
+        "href": "docs/architecture/model-map.md#definitions"
+      },
+      {
+        "label": "BA05",
+        "href": "acceptance/business.md#ba05"
+      },
+      {
+        "label": "R07",
+        "href": "acceptance/relationships.md#r07"
+      },
+      {
+        "label": "R09",
+        "href": "acceptance/relationships.md#r09"
+      },
+      {
+        "label": "R14",
+        "href": "acceptance/relationships.md#r14"
+      },
+      {
+        "label": "R15",
+        "href": "acceptance/relationships.md#r15"
+      },
+      {
+        "label": "五组贯通",
+        "href": "acceptance/trace.md#reverse"
+      }
+    ],
+    "citations": [
+      {
+        "section": "职责",
+        "label": "inbound",
+        "href": "domains/inbound/README.md#receipts"
+      },
+      {
+        "section": "职责",
+        "label": "outbound",
+        "href": "domains/outbound/README.md#target"
+      },
+      {
+        "section": "职责",
+        "label": "pricing-fx",
+        "href": "domains/pricing-fx/README.md#boundary"
+      },
+      {
+        "section": "场景验证",
+        "label": "R09",
+        "href": "acceptance/relationships.md#r09"
+      },
+      {
+        "section": "场景验证",
+        "label": "R14",
+        "href": "acceptance/relationships.md#r14"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA05",
+        "href": "acceptance/business.md#ba05"
+      }
+    ]
+  }
+}

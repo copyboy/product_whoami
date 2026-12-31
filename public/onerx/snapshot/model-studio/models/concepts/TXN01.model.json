@@ -1,0 +1,150 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN01",
+  "name": "产品交易、原意图与请求",
+  "group": "TXN",
+  "topic": "TXN0",
+  "owner": "来源产品",
+  "status": "待补",
+  "summary": "同键同义返回原进度，改额或换目标不得偷换原请求",
+  "note": "已覆盖收单请求。其他产品还须定义键空间、跨入口及跨版本重提",
+  "condition": "",
+  "gaps": [
+    "关系",
+    "生命周期",
+    "约束"
+  ],
+  "answers": {
+    "对象": "一项可独立追踪的产品交易，指向获权主体、约定商户引用命名空间、经营单元、产品动作和原业务号。一次提交另有请求键、调用主体、内容版和服务端接收记录。保存最初采用的 REL09、合同、权利人与本步决定。",
+    "关系": "同一意图可由门户、应用或获权代理多次提交。以环境、约定的商户订单命名空间、经营单元、产品、动作及原业务号归并。服务切换或改签不得重置该空间，另开空间时对存量保留查重映射，建单请求与一单相连。订单内动作另带原单及动作明细号，不能把第二次尝试误作第二单。",
+    "职责": "本段限收单，由 inbound 持有原意图、请求与结果。服务端从已核关系解析命名空间。入口可有独立请求键，但商业效果跨入口共用。实际责任主体、目标与代表关系逐项验证，不接受客户端自定范围。",
+    "生命周期": "首次获权提交同存语义与处理结果。重投查原版本。未决先查，明确未提交才可沿原意图继续。换应用、迁主体或老协议停用保留原引用与不可重用记录。没有可靠原映射先待核。 来源产品按原约判目标已达、未达而终止或仍待判。部分完成须明示已达量与余量依据。收单关单只停止新邀约，已结束的产品交易仍可关联独立后续业务。",
+    "约束": "请求按环境、获权调用方、约定键空间、动作与键判同。按原语义版本比金额及计量、目的、原单、产品、单元、权利人、责任段、目标、已选价格及影响结果的选择。标准化仅限明文等价。相同键异义、换键同业务异义都拒绝。变更的入口或调用方须重新核权。商户号相同不扩跨单元权限。",
+    "场景验证": "RC04 换键、升级、撤权和跨单元分别核副作用与可见性。缺稳定引用的建单请求不得靠金额或时间窗推测重复。 对照支付已达但清分待判、目标未达而有款待处置及关单后迟报。"
+  },
+  "caps": [
+    "acquiring.order",
+    "withdraw.create",
+    "merchant.query"
+  ],
+  "fields": [
+    {
+      "name": "获权主体",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "经营单元",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "产品动作",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "原业务号",
+      "type": "业务标识",
+      "candidate": false,
+      "note": "由约定的商户命名空间、单元、产品和动作共同限定，切换入口不重置。"
+    },
+    {
+      "name": "请求键",
+      "type": "请求标识",
+      "candidate": false,
+      "note": "区分一次提交与同一商业意图。原键异义拒绝，新键也要查重。"
+    },
+    {
+      "name": "产品结果依据",
+      "type": "原约与决定引用",
+      "note": "按原目标、适用条款、决定时点与证据回查已达或终止的范围。保留历史及更正。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN02",
+      "label": "收单意图落实为订单",
+      "kind": "组成",
+      "note": "限定收单。跨入口重试查原业务，不能把请求次数当订单数。"
+    },
+    {
+      "to": "SVC05",
+      "label": "沿用受理时的服务选择",
+      "kind": "引用",
+      "note": "保存已采用的安排和版本。旧单按原约解释，新动作另行核权。"
+    },
+    {
+      "to": "REL09",
+      "label": "保留本笔角色快照",
+      "kind": "引用",
+      "note": "引用当时的代表关系、责任段与权利人。不得由现有登录人推定。"
+    }
+  ],
+  "evidence": {
+    "source": "docs/business/transactions.md#experience",
+    "ownerRef": "",
+    "removable": false,
+    "references": [
+      {
+        "href": "domains/inbound/receipts.md#txn01",
+        "label": "收单范围六问"
+      },
+      {
+        "label": "交易与经济结果 · 业务推导",
+        "href": "docs/business/transactions.md#results"
+      },
+      {
+        "label": "适用商业安排",
+        "href": "docs/business/services.md#handoff"
+      },
+      {
+        "label": "交易结束与责任闭合",
+        "href": "docs/business/transactions.md#closure"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "TX-01",
+        "href": "acceptance/invariants.md#tx-01"
+      },
+      {
+        "label": "L20",
+        "href": "acceptance/ledger.md#l20"
+      },
+      {
+        "label": "RC04",
+        "href": "acceptance/receipts.md#rc04"
+      },
+      {
+        "label": "分笔付款与合同对照",
+        "href": "acceptance/receipts.md#result-pairs"
+      },
+      {
+        "label": "同一笔交易的不同结束时点",
+        "href": "acceptance/receipts.md#closure-cases"
+      }
+    ],
+    "citations": [
+      {
+        "section": "对象",
+        "label": "REL09",
+        "href": "docs/business/relationships.md#rel09"
+      },
+      {
+        "section": "场景验证",
+        "label": "RC04",
+        "href": "acceptance/receipts.md#rc04"
+      }
+    ]
+  }
+}

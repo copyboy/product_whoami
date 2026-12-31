@@ -1,0 +1,183 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "SVC12",
+  "name": "停用与存量处置",
+  "group": "SVC",
+  "topic": "SVC2",
+  "owner": "product",
+  "status": "有据",
+  "summary": "按动作分阶段停用，核对各域未结、迟到与承接",
+  "note": "缺报不作零，退出后重开处置不恢复新售",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "退出事项记录决定及版本、对象和作用范围、分阶段切点、限制动作、存量清册截点、责任人、替代安排、复核与结束条件。区分停止新售、停开通、停新交易、限制执行和停止历史支持。",
+    "关系": "一次决定可影响多个供给、开通和单元。每项未结按来源域、原对象、份额和版本关联责任、处理结果、剩余及接替依据。多项停用可以重叠，解除其一不消除其他限制。同一退出事项逐份对照余额负债、未决指令、退款和历史差异。分别列当前债务人、办理人、资产控制方及证据持有人。",
+    "职责": "product 写退出决定、停用边界和复核进度。party 管协议承接，control 管现时资格。原交易、账务、指令及差异仍由各自负责域核实和关闭。替代渠道可用不能证明原指令未付。",
+    "生命周期": "提出范围 → 确认切点并限制新增 → 按截点清点存量和之后增量 → 处置或逐项承接 → 复核关闭。迟到退款、回执或差异重开对应处置项。重开新增业务另取当前批准，不能靠重开处置项恢复。",
+    "约束": "限制新增与可恢复清点任务同次落地。清点未齐不宣布完成。责任、原引用查证、旧协议读取及证据保管均有可核依据后才能退出相应阶段。已交接与仍在途不能重复核销。未接替项保持原责任及受控处理路径。停新增、封止旧写入、更换查证路径及移除旧解释程序分项复核。存量与迟到增量均要逐项核清或有可验证的接替，技术退役不授权删除历史证据。",
+    "场景验证": "SV12 切点前已受理、换通道后收到旧回执、交接后再收争议三支。SV25 核旧同意不能恢复停新。核 BA19 与 BA22。HV09、10 核等额错配、离线遗漏和退出后重开。"
+  },
+  "caps": [
+    "service.exit",
+    "rail.onboard"
+  ],
+  "fields": [
+    {
+      "name": "决定版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "作用范围",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "限制动作",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "责任人",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "存量处置明细",
+      "type": "原对象、责任与办理范围",
+      "note": "按截点追踪原责任、当前接手、未清量和后续查证。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "ACC02",
+      "kind": "核对",
+      "label": "逐户查存量余额和责任主体",
+      "note": "余额内的预留、受限和自由量按原份额核一次"
+    },
+    {
+      "to": "AST10",
+      "kind": "核对",
+      "label": "续查原许可及未决指令",
+      "note": "更换执行人不允许换指令重发"
+    },
+    {
+      "to": "TXN19",
+      "kind": "核对",
+      "label": "检查旧单退款及剩余",
+      "note": "迟到申请和未清支付保留原单及已用额"
+    },
+    {
+      "to": "AST17",
+      "kind": "核对",
+      "label": "保留历史差异复核路径",
+      "note": "清册补齐仍须逐项查迟到变化和原经办权限"
+    }
+  ],
+  "evidence": {
+    "source": "domains/product/services.md#svc12",
+    "ownerRef": "domains/product/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "存量责任",
+        "href": "docs/business/commercial.md#legacy"
+      },
+      {
+        "label": "旧处理器分项退役",
+        "href": "docs/engineering/evolution.md#history-exit"
+      },
+      {
+        "label": "从两种变更核对五组责任",
+        "href": "docs/engineering/system.md#construction-check"
+      },
+      {
+        "label": "协议停用后谁接旧单",
+        "href": "docs/operations/recovery.md#rail-exit"
+      },
+      {
+        "label": "退出或恢复备份后如何保留原责任",
+        "href": "docs/operations/recovery.md#exit-recovery"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "BA22",
+        "href": "acceptance/business.md#ba22"
+      },
+      {
+        "label": "BA19",
+        "href": "acceptance/business.md#ba19"
+      },
+      {
+        "label": "SV05",
+        "href": "acceptance/services.md#sv05"
+      },
+      {
+        "label": "SV12",
+        "href": "acceptance/services.md#sv12"
+      },
+      {
+        "label": "SV22",
+        "href": "acceptance/services.md#sv22"
+      },
+      {
+        "label": "SV25",
+        "href": "acceptance/services.md#sv25"
+      },
+      {
+        "label": "H01～14",
+        "href": "acceptance/responsibility.md#cases"
+      },
+      {
+        "label": "旧单与退役 HV01～10",
+        "href": "acceptance/evolution.md#history-exit"
+      },
+      {
+        "label": "解除与停用 CE01～10",
+        "href": "acceptance/evolution.md#construction-check"
+      },
+      {
+        "label": "旧单移交 RX01～10",
+        "href": "acceptance/recovery.md#rail-exit"
+      },
+      {
+        "label": "退出与恢复 BC01～10",
+        "href": "acceptance/recovery.md#exit-recovery"
+      }
+    ],
+    "citations": [
+      {
+        "section": "场景验证",
+        "label": "SV12",
+        "href": "acceptance/services.md#sv12"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV25",
+        "href": "acceptance/services.md#sv25"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA19",
+        "href": "acceptance/business.md#ba19"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA22",
+        "href": "acceptance/business.md#ba22"
+      }
+    ]
+  }
+}

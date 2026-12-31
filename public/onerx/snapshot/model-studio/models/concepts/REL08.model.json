@@ -1,0 +1,112 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "REL08",
+  "name": "伙伴、代理与联营关系",
+  "group": "REL",
+  "topic": "REL1",
+  "owner": "party",
+  "status": "有据",
+  "summary": "引荐主张、代办与分段服务各有时效和退出责任",
+  "note": "同时引荐待裁定，既得分润不恢复代操作，原佣金调整按原约",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "伙伴关系记录双方、伙伴职能、客户或客群、产品及服务段、归属依据、有效期、排他或共担条款、分润来源与退出责任。每次推荐主张另有独立来源、发生和登记时点及争议状态。",
+    "关系": "同一伙伴对同一客户可有引荐、技术接入、代理或分段服务等多项约定。引荐主张可多条，生效归属须按约唯一或明确共同份额。联营分别引用 REL02，代操作另取 REL11。",
+    "职责": "party 保存关系、归属争议和有依据的裁定版本。来源产品按原约形成及调整分润来源，pricing-fx 计算，outbound 按义务履行。control 执行独立的可见和代办范围。推荐人不能自行确认自己的分润。",
+    "生命周期": "申报 → 核实 → 生效或待裁定 → 换约、限制或退出 → 存量核清。重复申报归原主张。并发冲突保留各自证明，按明确条款裁定，缺依据时挂起争议部分。联营中断只停需要该段的新承诺，已受理事项列原责任及替补条件。",
+    "约束": "不按谁先录入或谁最后更新判归属。独占约定不得双计，共享有明确基数和上限，合计不超过可分份额。无法独立切出的部分连同依赖它的动作待核。撤销委托不抹去已成立的应得，后到退款按原约追加调整，不转给新伙伴。",
+    "场景验证": "R08 两方同时引荐并遇联营退出，核争议份额与历史处置。BA03 再核服务费、旧分润和操作权。"
+  },
+  "caps": [
+    "partner.relate",
+    "partner.share"
+  ],
+  "fields": [
+    {
+      "name": "伙伴职能",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "客群",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "归属依据",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "有效期",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "分润来源",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN11",
+      "label": "按原归属限制分润份额",
+      "kind": "约束",
+      "note": "分清排他与共同份额，争议部分不重复计提。停用不抹原约责任。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/party/relationships.md#rel08",
+    "ownerRef": "domains/party/README.md#boundary",
+    "removable": false,
+    "references": [],
+    "checks": [
+      {
+        "label": "定义",
+        "href": "docs/architecture/model-map.md#definitions"
+      },
+      {
+        "label": "BA03",
+        "href": "acceptance/business.md#ba03"
+      },
+      {
+        "label": "R08",
+        "href": "acceptance/relationships.md#r08"
+      },
+      {
+        "label": "关系边界 GR01～08",
+        "href": "acceptance/relationships.md#model-links"
+      }
+    ],
+    "citations": [
+      {
+        "section": "关系",
+        "label": "REL02",
+        "href": "domains/party/relationships.md#rel02"
+      },
+      {
+        "section": "关系",
+        "label": "REL11",
+        "href": "domains/control/authorization.md#rel11"
+      },
+      {
+        "section": "场景验证",
+        "label": "R08",
+        "href": "acceptance/relationships.md#r08"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA03",
+        "href": "acceptance/business.md#ba03"
+      }
+    ]
+  }
+}

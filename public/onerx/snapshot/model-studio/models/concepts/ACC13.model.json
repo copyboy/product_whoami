@@ -1,0 +1,103 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "ACC13",
+  "name": "商户账单与更正版本",
+  "group": "ACC",
+  "topic": "ACC3",
+  "owner": "账务视图",
+  "status": "待补",
+  "summary": "账单按获准范围和截点重算，来源分户与差异可查，下载另核权",
+  "note": "覆盖版本替代、局部视图和撤权。实际下载期限、适用账期与送达条件待核。",
+  "condition": "",
+  "gaps": [
+    "生命周期",
+    "场景验证"
+  ],
+  "answers": {
+    "对象": "商户账单按授权范围、账户、资产、时区、期间和截止序列固定一版明细。",
+    "关系": "以分户、余额及业务来源解释期初、增减、期末、受限与预留。未转应付和外部头寸分列。",
+    "职责": "finance 提供账内依据，来源业务解释，recon 核范围和差异，下载重新核权。",
+    "生命周期": "按同一截点生成。确认差异后由原域修正，发布更正版，保留原版、差额和替代关系。",
+    "约束": "全账户期初加净变化等于期末。单元局部视图不得冒充全量或泄露他人余额。重发不记账。按经营主体和原账户分别核期初与变化。同额错挂不能靠跨主体合计配平。视图滞后不得制造新分录。 账单列明权益、账户可用及相应限制的口径，不替代真实池的用途和容量证明，也不证明账单已送达。",
+    "场景验证": "BA16、L18 核重发和更正。共享账户撤权后不得通过旧下载地址读取其他单元。"
+  },
+  "caps": [
+    "statement.issue",
+    "merchant.query"
+  ],
+  "fields": [
+    {
+      "name": "账单版本依据",
+      "type": "范围、期间、原版及更正关联",
+      "note": "保存有效截点和差异解释，下载时仍须获权。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN22",
+      "kind": "引用",
+      "label": "按权限解释账单进度",
+      "note": "旧版重新下载仍查当前授权，账单不能代替银行终局。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/recon/README.md#statement",
+    "ownerRef": "",
+    "removable": false,
+    "references": [
+      {
+        "label": "一份责任怎样入账和核对",
+        "href": "domains/finance/README.md#responsibility"
+      },
+      {
+        "label": "更正、期间与重发",
+        "href": "domains/finance/README.md#rebuild"
+      },
+      {
+        "label": "跨域复核与闭合",
+        "href": "docs/architecture/business-model.md#cross-check"
+      },
+      {
+        "label": "商户如何核对三处结果",
+        "href": "docs/business/transactions.md#merchant-support"
+      },
+      {
+        "label": "运营与交付的六项核对",
+        "href": "docs/engineering/delivery.md#operations-check"
+      }
+    ],
+    "checks": [
+      {
+        "label": "视图",
+        "href": "docs/architecture/model-map.md#views"
+      },
+      {
+        "label": "BA16",
+        "href": "acceptance/business.md#ba16"
+      },
+      {
+        "label": "L18",
+        "href": "acceptance/ledger.md#l18"
+      },
+      {
+        "label": "六个时点与差异反查",
+        "href": "acceptance/ledger.md#responsibility-checks"
+      },
+      {
+        "label": "C01～11",
+        "href": "acceptance/responsibility.md#cross-check"
+      },
+      {
+        "label": "商户排障 MX01～10",
+        "href": "acceptance/business.md#merchant-support"
+      },
+      {
+        "label": "运营合审 DX01～10",
+        "href": "acceptance/evolution.md#operations-check"
+      }
+    ],
+    "citations": []
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "AST17",
+  "name": "差异案件与复核",
+  "group": "AST",
+  "topic": "AST4",
+  "owner": "recon",
+  "status": "待补",
+  "summary": "案件关联原证据、敞口、处置权与复核，修正仍由原域执行",
+  "note": "部分结案保留未核量，晚到矛盾复开。实际复核岗位、时限和权限待核。",
+  "condition": "",
+  "gaps": [
+    "生命周期",
+    "约束",
+    "场景验证"
+  ],
+  "answers": {
+    "对象": "案件按原核对范围、截点、引用与差异类别定位，记录每个子项敞口、权限、责任和时限。",
+    "关系": "可关联多个原域处置、补证和更正凭证。工单合并不合并原资金身份。另核历史责任人和当前经办方。晚到证据沿移交份额定位现时受影响范围，不以工单转交推定损失承担。沿原版本查实际差异影响的凭证或账单，区分真漏账与投影滞后。纠错仍由原事实域执行。",
+    "职责": "recon 立案及独立复核，原域确认事实和执行修正，finance 仅按获准依据调整账务。",
+    "生命周期": "留证、限制受影响动作、分派、逐份处置及复核。迟到反证复开原案，缺期限或无人接手升级。迟到更正只重开受影响项。来源已恢复、实损已处置、资金已回补和限制已解除各有依据，逐项复核后限定结案范围。",
+    "约束": "汇总归零或任务完成不足以结案。部分可核只关相应范围，未完成子项继续跟进。逐份复核实回分配、补款及费用证明，不能按期末总数判同一结果。",
+    "场景验证": "同额串户后合案只更正一笔，不能整案结清。重复导入和复开不重记资金。RF05 一笔实收被两种用途主张，归属未定不按先到者处置。"
+  },
+  "caps": [
+    "recon.close",
+    "ledger.correct",
+    "risk.monitor"
+  ],
+  "fields": [
+    {
+      "name": "差异与复核依据",
+      "type": "案件、原项、敞口和复核截点",
+      "note": "保留原新结论、未决责任、解除条件和复开理由。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "ACC11",
+      "kind": "引用",
+      "label": "提交有据的错账处置",
+      "note": "只在账错且获权时由 finance 执行，案件本身不能改账。"
+    },
+    {
+      "to": "TXN08",
+      "kind": "核对",
+      "label": "逐行核来源恢复",
+      "note": "核定位、已用缺口与恢复余量，不代改认领。"
+    },
+    {
+      "to": "AST12",
+      "kind": "核对",
+      "label": "核原取得与实际回补",
+      "note": "按实际变动及更正版本区分证据与资产。"
+    },
+    {
+      "to": "ACC03",
+      "kind": "核对",
+      "label": "核限制处置依据",
+      "note": "仅核本案影响范围，结案不授予解限权。"
+    },
+    {
+      "to": "ACC13",
+      "kind": "核对",
+      "label": "核差异影响的账单范围",
+      "note": "按原主体、期间和版本跟进更正及复核，案件不直接写账"
+    },
+    {
+      "to": "AST15",
+      "kind": "核对",
+      "label": "核退回份额与后补实收",
+      "note": "沿实回子项和原匹配版本查更正、补款与银行退费，案件不写现金。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/recon/README.md#exceptions",
+    "ownerRef": "domains/recon/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从账上存量到实际交付",
+        "href": "docs/business/treasury.md#asset-proof"
+      },
+      {
+        "label": "控制、许可与查证范围",
+        "href": "domains/rail/README.md#control-proof"
+      },
+      {
+        "label": "多次反转和重核",
+        "href": "docs/operations/reconciliation.md#restoration"
+      },
+      {
+        "label": "存量责任",
+        "href": "docs/business/commercial.md#legacy"
+      },
+      {
+        "label": "跨域复核与闭合",
+        "href": "docs/architecture/business-model.md#cross-check"
+      },
+      {
+        "label": "实回分配与补款",
+        "href": "domains/recon/README.md#return-correction"
+      },
+      {
+        "label": "商户如何核对三处结果",
+        "href": "docs/business/transactions.md#merchant-support"
+      },
+      {
+        "label": "从报差到复核和复开",
+        "href": "docs/operations/reconciliation.md#case-resolution"
+      },
+      {
+        "label": "从客户贡献查人工与渠道约束",
+        "href": "docs/business/economics.md#scale-check"
+      },
+      {
+        "label": "运营与交付的六项核对",
+        "href": "docs/engineering/delivery.md#operations-check"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "E27",
+        "href": "acceptance/scenarios.md#e27"
+      },
+      {
+        "label": "BA25",
+        "href": "acceptance/business.md#ba25"
+      },
+      {
+        "label": "同一资金池的七个时点及反例",
+        "href": "acceptance/usd-delivery.md#asset-checks"
+      },
+      {
+        "label": "M13～20",
+        "href": "acceptance/mixed.md#restore"
+      },
+      {
+        "label": "H01～14",
+        "href": "acceptance/responsibility.md#cases"
+      },
+      {
+        "label": "C01～11",
+        "href": "acceptance/responsibility.md#cross-check"
+      },
+      {
+        "label": "回款更正 RF01～06",
+        "href": "acceptance/usd-delivery.md#return-correction"
+      },
+      {
+        "label": "商户排障 MX01～10",
+        "href": "acceptance/business.md#merchant-support"
+      },
+      {
+        "label": "异常续办 OP01～10",
+        "href": "acceptance/recovery.md#case-resolution"
+      },
+      {
+        "label": "扩量判据 CP01～10",
+        "href": "acceptance/services.md#scale-check"
+      },
+      {
+        "label": "运营合审 DX01～10",
+        "href": "acceptance/evolution.md#operations-check"
+      }
+    ],
+    "citations": []
+  }
+}

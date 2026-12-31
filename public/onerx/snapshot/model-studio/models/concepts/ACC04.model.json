@@ -1,0 +1,165 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "ACC04",
+  "name": "余额预留与变动",
+  "group": "ACC",
+  "topic": "ACC0",
+  "owner": "finance",
+  "status": "有据",
+  "summary": "按账户、原意图和用途锁定，部分核销与解除守恒，未知保持保护",
+  "note": "沿用原预留查证，压力验证覆盖整项回滚、并发占用和限制重叠",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "一次获准动用余额的意图对应具体账户、资产、用途和原预留。各次变动有独立依据。",
+    "关系": "余额预留受原限制约束。应付直付只占用原义务，不再占用账户余额。同一预留可连接多份余额来源，每行保留选用依据、原转入或其他获准来源、数量和已用去向。按行核销、释放或继续保护，不能从余额倒推。",
+    "职责": "finance 核可用、记预留及变动，原域和 rail 给履行、未执行或回款证明。",
+    "生命周期": "创建后逐笔核销、解除或执行后返还。结果未知保留。余量为零后封口，交付后退汇另判。",
+    "约束": "每份占用只消减一次。解除后仍受其他限制的部分不能恢复可用。原指令未排除迟发不得擅解。并发预留与限制按实际账户和原份额共用版本检查，条件不符整组不生效。沿解除明细追到后继用途，后继保护按自身证据处理。预留和对应凭证只随获准受理整体生效。提交未知时不据错误响应解除或追加预留，按原份额核实。",
+    "场景验证": "L11 原 700 已核销 300、释放 100，拒绝再核销 350。余下 300 解除后仅 220 可用。可用 400，两笔 300 并发仅一笔可成。另核与新增限制交集 50。LD05 原 600 已解除，新用途已消耗 300，原迟扣不能自动重扣商户。AT02～06 核回滚、丢回复和缺待办。"
+  },
+  "caps": [
+    "withdraw.reserve",
+    "withdraw.recover",
+    "merchant.convert"
+  ],
+  "fields": [
+    {
+      "name": "预留变动依据",
+      "type": "原意图、份额与变动引用",
+      "note": "累计核销、释放与仍占用可回查，不重开封口份额。",
+      "candidate": false
+    },
+    {
+      "name": "预留来源分配",
+      "type": "原余额份额、用途、数量和选用依据",
+      "note": "每行分别核原量、累计核销、已释放和剩余保护。已证待分量另核，不增加可用。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "ACC06",
+      "kind": "引用",
+      "label": "核销或释放引用原预留",
+      "note": "每次变动按原用途、份额和证据核剩余。"
+    },
+    {
+      "to": "ACC05",
+      "kind": "核对",
+      "label": "按分配核转入余额来源",
+      "note": "本次预留使用转入份额时才追溯。混合余额不得按同额强配原单"
+    }
+  ],
+  "evidence": {
+    "source": "domains/finance/contracts.md#commands",
+    "ownerRef": "domains/finance/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "一份责任怎样入账和核对",
+        "href": "domains/finance/README.md#responsibility"
+      },
+      {
+        "label": "逐份分录、并发与差异复核",
+        "href": "domains/finance/README.md#proof-parts"
+      },
+      {
+        "label": "从原约到两笔提现",
+        "href": "docs/architecture/business-model.md#trace"
+      },
+      {
+        "label": "共享余额的来源与反转",
+        "href": "docs/business/funds.md#mixed"
+      },
+      {
+        "label": "迟扣与新用途",
+        "href": "domains/outbound/README.md#late-debit"
+      },
+      {
+        "label": "付款受理与提交边界",
+        "href": "domains/finance/construction.md#payment-integrity"
+      },
+      {
+        "label": "从实际制品查独立预期和观察",
+        "href": "docs/engineering/knowledge.md#artifact-proof"
+      },
+      {
+        "label": "从两种变更核对五组责任",
+        "href": "docs/engineering/system.md#construction-check"
+      },
+      {
+        "label": "协议停用后谁接旧单",
+        "href": "docs/operations/recovery.md#rail-exit"
+      },
+      {
+        "label": "退出或恢复备份后如何保留原责任",
+        "href": "docs/operations/recovery.md#exit-recovery"
+      },
+      {
+        "label": "首条服务与全局边界",
+        "href": "docs/architecture/model-map.md#global-check"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "L11",
+        "href": "acceptance/ledger.md#l11"
+      },
+      {
+        "label": "L20",
+        "href": "acceptance/ledger.md#l20"
+      },
+      {
+        "label": "六个时点与差异反查",
+        "href": "acceptance/ledger.md#responsibility-checks"
+      },
+      {
+        "label": "五组贯通",
+        "href": "acceptance/trace.md#reverse"
+      },
+      {
+        "label": "多单贯通",
+        "href": "acceptance/mixed.md#compete"
+      },
+      {
+        "label": "解除后迟扣 LD01～07",
+        "href": "acceptance/recovery.md#late-debit"
+      },
+      {
+        "label": "事务与分录 AT01～10",
+        "href": "acceptance/ledger.md#payment-integrity"
+      },
+      {
+        "label": "S07 跨域反例与证据边界",
+        "href": "acceptance/evolution.md#s07"
+      },
+      {
+        "label": "制品与付款保护 PV01～10",
+        "href": "acceptance/evolution.md#artifact-proof"
+      },
+      {
+        "label": "解除与停用 CE01～10",
+        "href": "acceptance/evolution.md#construction-check"
+      },
+      {
+        "label": "旧单移交 RX01～10",
+        "href": "acceptance/recovery.md#rail-exit"
+      },
+      {
+        "label": "退出与恢复 BC01～10",
+        "href": "acceptance/recovery.md#exit-recovery"
+      },
+      {
+        "label": "全局交接 GX01～10",
+        "href": "acceptance/trace.md#global-check"
+      }
+    ],
+    "citations": []
+  }
+}

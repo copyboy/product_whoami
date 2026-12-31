@@ -1,0 +1,106 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "ACC05",
+  "name": "应付转余额的入账效果",
+  "group": "ACC",
+  "topic": "ACC1",
+  "owner": "finance",
+  "status": "有据",
+  "summary": "履约分配、入账与释放分别判定，原分配不得再直付",
+  "note": "条件设计保留待用与可用分支，真实可用时点待 O02。原义务进度归 TXN12",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "对已成立应付的指定份额，按原约把商户应付转入有权账户的可用或受限负债。",
+    "关系": "核对 TXN13 原分配与入账效果。先行转入另核授权及暴露，后续回款不能再贷商户。",
+    "职责": "outbound 认定来源及履约，finance 记录负债形态变化，control 核条件和额度。",
+    "生命周期": "待满足条件时保留应付。正式转入与原未结消减同成。入受限后另判释放。",
+    "约束": "同一原份额转余额和直付共用一次上限。转入不新增现金，入受限也已使用原份额。",
+    "场景验证": "L08 与分段对照核应付 1,000 转 600 后剩 400。另核 L09 先行回收不再增加余额。M01～02 对按整单转入的约定分别核两笔成交的实际交割与订单归属，转入后经原分配查余额用量。"
+  },
+  "caps": [
+    "merchant.usd.credit",
+    "settlement.direct",
+    "credit.advance"
+  ],
+  "fields": [
+    {
+      "name": "转入依据",
+      "type": "应付分配与目标分户",
+      "note": "区分转入和释放的时点及限制，追到原义务。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "ACC06",
+      "kind": "引用",
+      "label": "按原分配确认转入效果",
+      "note": "同一份额入账一次，收到后续交割款不重贷。"
+    },
+    {
+      "to": "ACC02",
+      "kind": "核对",
+      "label": "核目标权属和适用条件",
+      "note": "入可用或受限分户前核账户、用途及受益人。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/finance/README.md#j11",
+    "ownerRef": "domains/finance/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "一份责任怎样入账和核对",
+        "href": "domains/finance/README.md#responsibility"
+      },
+      {
+        "label": "共享余额的来源与反转",
+        "href": "docs/business/funds.md#mixed"
+      },
+      {
+        "label": "交付与开放的分项依据",
+        "href": "docs/engineering/delivery.md#release-scope"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "L08",
+        "href": "acceptance/ledger.md#l08"
+      },
+      {
+        "label": "L09",
+        "href": "acceptance/ledger.md#l09"
+      },
+      {
+        "label": "六个时点与差异反查",
+        "href": "acceptance/ledger.md#responsibility-checks"
+      },
+      {
+        "label": "多单贯通",
+        "href": "acceptance/mixed.md#walk"
+      },
+      {
+        "label": "首项业务 DG01～10",
+        "href": "acceptance/evolution.md#release-scope"
+      }
+    ],
+    "citations": [
+      {
+        "section": "note",
+        "label": "O02",
+        "href": "docs/decisions.md#o02"
+      },
+      {
+        "section": "note",
+        "label": "TXN12",
+        "href": "docs/models.md#txn12"
+      }
+    ]
+  }
+}

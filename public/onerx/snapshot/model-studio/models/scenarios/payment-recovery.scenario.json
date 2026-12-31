@@ -1,0 +1,2339 @@
+{
+  "$schema": "../schema/scenario.schema.json",
+  "version": 2,
+  "id": "payment-recovery",
+  "name": "付款中断后，谁接手？",
+  "assumptions": "甲单元向供应商付款，乙份额隔离。每条路径从受理后独立复位。次数来自本例设定的观察记录，查证请求不算付款。资金按已应用的同一截点展示。这里不运行真实调度、网络或银行。",
+  "basis": "acceptance/recovery.md#payment-recovery",
+  "exceptions": "acceptance/recovery.md#trigger-replay",
+  "journal": "domains/finance/README.md",
+  "normalLabel": "丢唤醒后自动恢复",
+  "units": {
+    "USD": 2,
+    "count": 0
+  },
+  "fields": {
+    "merchant": {
+      "label": "付款商户",
+      "unit": "text",
+      "actor": "merchant"
+    },
+    "balance": {
+      "label": "甲原可用",
+      "unit": "USD",
+      "input": 70000
+    },
+    "other": {
+      "label": "乙可用",
+      "unit": "USD",
+      "input": 30000
+    },
+    "amount": {
+      "label": "原付款",
+      "unit": "USD",
+      "input": 20000
+    },
+    "pool": {
+      "label": "原现金",
+      "unit": "USD",
+      "input": 100000
+    },
+    "free": {
+      "label": "甲可用",
+      "unit": "USD",
+      "formula": "balance - amount + released"
+    },
+    "held": {
+      "label": "甲预留",
+      "unit": "USD",
+      "formula": "amount - applied - released"
+    },
+    "cash": {
+      "label": "已核现金",
+      "unit": "USD",
+      "formula": "pool - applied"
+    },
+    "capacity": {
+      "label": "池可用",
+      "unit": "USD",
+      "formula": "cash - occupied"
+    },
+    "applied": {
+      "label": "已核交付",
+      "unit": "USD",
+      "initial": 0
+    },
+    "occupied": {
+      "label": "未反映占用",
+      "unit": "USD",
+      "initial": 0
+    },
+    "wakes": {
+      "label": "推进触发",
+      "unit": "count",
+      "initial": 0
+    },
+    "permits": {
+      "label": "付款许可",
+      "unit": "count",
+      "initial": 0
+    },
+    "sent": {
+      "label": "付款出网",
+      "unit": "count",
+      "initial": 0
+    },
+    "received": {
+      "label": "机构原始收件",
+      "unit": "count",
+      "initial": 0
+    },
+    "executed": {
+      "label": "机构执行",
+      "unit": "count",
+      "initial": 0
+    },
+    "queries": {
+      "label": "查证请求",
+      "unit": "count",
+      "initial": 0
+    },
+    "posted": {
+      "label": "有效核销",
+      "unit": "count",
+      "initial": 0
+    },
+    "auto": {
+      "label": "自动发现",
+      "unit": "count",
+      "initial": 0
+    },
+    "manual": {
+      "label": "人工介入",
+      "unit": "count",
+      "initial": 0
+    },
+    "task": {
+      "label": "待办",
+      "unit": "text",
+      "initial": "待复核执行"
+    },
+    "state": {
+      "label": "已证进度",
+      "unit": "text",
+      "initial": "已受理，待接手"
+    },
+    "origin": {
+      "label": "接手方式",
+      "unit": "text",
+      "initial": "尚未发现"
+    },
+    "released": {
+      "unit": "USD",
+      "label": "已解除",
+      "initial": 0
+    },
+    "quota": {
+      "label": "额度占用",
+      "unit": "USD",
+      "initial": 20000
+    },
+    "consumed": {
+      "label": "关口消费登记",
+      "unit": "count",
+      "initial": 0
+    },
+    "stopped": {
+      "label": "已封止许可",
+      "unit": "count",
+      "initial": 0
+    },
+    "openRight": {
+      "label": "未消费未封止（不授新权）",
+      "unit": "count",
+      "formula": "permits - consumed - stopped"
+    },
+    "route": {
+      "label": "发现结论",
+      "unit": "text",
+      "initial": "尚待观察"
+    },
+    "raised": {
+      "label": "已登记升级",
+      "unit": "count",
+      "initial": 0
+    },
+    "owner": {
+      "label": "办理责任",
+      "unit": "text",
+      "initial": "原付款责任域"
+    },
+    "nextCheck": {
+      "label": "下次查证",
+      "unit": "text",
+      "initial": "按原任务到期依据"
+    },
+    "disclosed": {
+      "label": "向失权者披露",
+      "unit": "count",
+      "initial": 0
+    },
+    "due": {
+      "label": "升级依据",
+      "unit": "text",
+      "initial": "本步未展示"
+    },
+    "leaseVersion": {
+      "label": "办理代次",
+      "unit": "text",
+      "initial": "本步未展示"
+    },
+    "lastProof": {
+      "label": "最后证据",
+      "unit": "text",
+      "initial": "本步未展示"
+    },
+    "handoff": {
+      "label": "交接进度",
+      "unit": "text",
+      "initial": "本步未展示"
+    },
+    "restricted": {
+      "label": "升级后限制新增",
+      "unit": "count",
+      "initial": 0
+    },
+    "referred": {
+      "label": "转报上级次数",
+      "unit": "count",
+      "initial": 0
+    }
+  },
+  "checks": [
+    [
+      "balance",
+      "=",
+      "free + held + applied",
+      "对照原件复核甲原可用"
+    ],
+    [
+      "pool",
+      "=",
+      "cash + applied",
+      "对照原件复核原现金"
+    ],
+    [
+      "permits",
+      "<=",
+      1,
+      "本例只许可一次"
+    ],
+    [
+      "posted",
+      "<=",
+      "executed",
+      "无据核销"
+    ],
+    [
+      "executed",
+      "<=",
+      "received",
+      "执行超收件"
+    ],
+    [
+      "received",
+      "<=",
+      "sent",
+      "收件超出网"
+    ],
+    [
+      "consumed",
+      "<=",
+      "permits",
+      "消费量不能超过累计许可"
+    ],
+    [
+      "stopped",
+      "<=",
+      "permits",
+      "封止量不能超过累计许可"
+    ],
+    [
+      "consumed",
+      "<=",
+      "permits - stopped",
+      "同一许可不能同时消费和封止"
+    ]
+  ],
+  "cards": {
+    "work": {
+      "type": "table",
+      "title": "这笔付款走到了哪里",
+      "columns": [
+        "核查项",
+        "当前记录"
+      ],
+      "rows": [
+        [
+          "接手方式",
+          "{origin}"
+        ],
+        [
+          "发现结论",
+          "{route}"
+        ],
+        [
+          "已证进度",
+          "{state}"
+        ],
+        [
+          "下一步",
+          "{task}"
+        ]
+      ]
+    },
+    "counts": {
+      "type": "table",
+      "title": "同一指令 · 累计次数",
+      "columns": [
+        "独立观察项",
+        "次数"
+      ],
+      "rows": [
+        [
+          "推进触发 / 人工介入",
+          "{wakes} / {manual}"
+        ],
+        [
+          "许可 / 付款出网",
+          "{permits} / {sent}"
+        ],
+        [
+          "未消费未封止 / 已消费 / 已封止",
+          "{openRight} / {consumed} / {stopped}"
+        ],
+        [
+          "机构去重前收件 / 执行",
+          "{received} / {executed}"
+        ],
+        [
+          "查证请求 / 有效核销",
+          "{queries} / {posted}"
+        ]
+      ]
+    },
+    "funds": {
+      "type": "metrics",
+      "title": "按已应用证据核算 · USD",
+      "fields": [
+        "free",
+        "held",
+        "occupied",
+        "capacity",
+        "applied",
+        "released"
+      ]
+    },
+    "handoff": {
+      "type": "table",
+      "title": "未决责任",
+      "columns": [
+        "核验项",
+        "记录"
+      ],
+      "rows": [
+        [
+          "升级次数",
+          "{raised}"
+        ],
+        [
+          "办理责任",
+          "{owner}"
+        ],
+        [
+          "复查安排",
+          "{nextCheck}"
+        ],
+        [
+          "升级依据",
+          "{due}"
+        ],
+        [
+          "交接进度",
+          "{handoff}"
+        ],
+        [
+          "限制新增 / 转报上级",
+          "{restricted} / {referred}"
+        ]
+      ]
+    }
+  },
+  "show": [
+    "work",
+    "counts",
+    "funds"
+  ],
+  "overview": [
+    {
+      "label": "推进触发",
+      "value": "{wakes}"
+    },
+    {
+      "label": "付款许可",
+      "value": "{permits}"
+    },
+    {
+      "label": "付款出网",
+      "value": "{sent}"
+    },
+    {
+      "label": "机构原始收件",
+      "value": "{received}"
+    },
+    {
+      "label": "机构执行",
+      "value": "{executed}"
+    },
+    {
+      "label": "有效核销",
+      "value": "{posted}"
+    },
+    {
+      "label": "甲预留",
+      "value": "{held}"
+    }
+  ],
+  "overviewNote": "预留按 USD，其余按次数。机构收件取去重前记录。对比自动发现、重复触发和重复付款。 未消费未封止仅为许可记录差额，不代表此刻可执行。",
+  "finish": "finish",
+  "steps": [
+    {
+      "op": "accepted",
+      "title": "受理完成，进程退出",
+      "hint": "唤醒没有发出",
+      "explain": "{merchant} 只提交了一次。甲的 {amount} USD 已预留，原指令和待办已提交，但通知还没发出。",
+      "proof": "先核原明细和可靠待办。若根本没有待办，应隔离核查，不能直接重付。",
+      "models": [
+        "TXN16",
+        "ACC04",
+        "AST10"
+      ],
+      "set": {},
+      "checks": [
+        [
+          "wakes",
+          "=",
+          0,
+          "对照原件复核推进触发"
+        ],
+        [
+          "permits",
+          "=",
+          0,
+          "对照原件复核付款许可"
+        ],
+        [
+          "held",
+          "=",
+          "amount",
+          "对照原件复核甲预留"
+        ],
+        [
+          "capacity",
+          "=",
+          "pool",
+          "对照原件复核池可用"
+        ]
+      ],
+      "summary": "{state} · 付款出网 {sent} 次",
+      "entries": [
+        "J14"
+      ],
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "payout.third",
+            "withdraw.reserve"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "scan",
+      "title": "定时扫描找到原任务",
+      "hint": "商户无需重提",
+      "explain": "系统恢复运行，扫描从多笔待办中找到到期项。领取只允许核查下一步。",
+      "proof": "核定时运行记录和应办清单。不得输入目标编号、手动补消息或直接调用恢复。",
+      "models": [
+        "AST10",
+        "SVC07",
+        "TXN16"
+      ],
+      "set": {
+        "wakes": 1,
+        "auto": 1,
+        "origin": "正常扫描",
+        "state": "发现原待办",
+        "route": "正常扫描自行发现"
+      },
+      "checks": [
+        [
+          "manual",
+          "=",
+          0,
+          "对照原件复核人工介入"
+        ],
+        [
+          "auto",
+          "=",
+          1,
+          "对照原件复核自动发现"
+        ],
+        [
+          "permits",
+          "=",
+          0,
+          "对照原件复核付款许可"
+        ]
+      ],
+      "summary": "{state} · 付款出网 {sent} 次",
+      "requires": [
+        "accepted"
+      ],
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "withdraw.recover"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "permit",
+      "title": "重新核权后取得一次许可",
+      "hint": "池可用 {capacity} USD",
+      "explain": "授权、期限、目标、预留和额度仍有效。原指令获一次许可，未反映的池占用与查证任务同时生效。",
+      "proof": "核最后提交和许可代次。只有原获准路径能按绑定内容发送，普通重试只能查证。",
+      "models": [
+        "SVC07",
+        "ACC04",
+        "AST09",
+        "AST10"
+      ],
+      "set": {
+        "permits": 1,
+        "occupied": "amount",
+        "state": "已许可，未证发送",
+        "task": "按原引用查证"
+      },
+      "checks": [
+        [
+          "occupied",
+          "=",
+          "amount",
+          "对照原件复核未反映占用"
+        ],
+        [
+          "permits",
+          "=",
+          1,
+          "对照原件复核付款许可"
+        ],
+        [
+          "received",
+          "=",
+          0,
+          "对照原件复核机构原始收件"
+        ]
+      ],
+      "summary": "{state} · 付款出网 {sent} 次",
+      "requires": [
+        "scan",
+        "takeover",
+        "race",
+        "manual"
+      ],
+      "entries": [
+        "J19"
+      ],
+      "before": [
+        [
+          "permits",
+          "=",
+          0,
+          "对照原件复核付款许可"
+        ],
+        [
+          "sent",
+          "=",
+          0,
+          "对照原件复核付款出网"
+        ]
+      ],
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "withdraw.send"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "send",
+      "title": "机构收到原付款",
+      "hint": "只放行原请求",
+      "explain": "本步从受控端独立观察。机构收到一份并执行，业务侧尚未应用实扣及交付证据。",
+      "proof": "检查出网与机构去重前记录。机构端观察只供验收，不据此在本地提前核销。",
+      "models": [
+        "AST09",
+        "AST10",
+        "AST11"
+      ],
+      "set": {
+        "sent": 1,
+        "received": 1,
+        "executed": 1,
+        "state": "原付款已发，待核结果",
+        "consumed": 1
+      },
+      "checks": [
+        [
+          "permits",
+          "=",
+          1,
+          "对照原件复核付款许可"
+        ],
+        [
+          "received",
+          "=",
+          1,
+          "对照原件复核机构原始收件"
+        ],
+        [
+          "posted",
+          "=",
+          0,
+          "对照原件复核有效核销"
+        ]
+      ],
+      "summary": "{state} · 付款出网 {sent} 次",
+      "requires": [
+        "permit",
+        "oldworker"
+      ],
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "withdraw.send"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "proof",
+      "title": "两份证明已保存",
+      "hint": "只等应用原证据",
+      "explain": "已取得实扣和原目标收妥依据，均已可靠保存。展示的资金仍在上次已应用截点。",
+      "proof": "核原指令、证据子项及尚未使用的量，重复回执不得重复消费。",
+      "models": [
+        "AST10",
+        "AST11",
+        "TXN18"
+      ],
+      "set": {
+        "state": "证据已存，未应用",
+        "task": "应用原证据"
+      },
+      "checks": [
+        [
+          "posted",
+          "=",
+          0,
+          "对照原件复核有效核销"
+        ],
+        [
+          "held",
+          "=",
+          "amount",
+          "对照原件复核甲预留"
+        ],
+        [
+          "permits",
+          "=",
+          1,
+          "对照原件复核付款许可"
+        ]
+      ],
+      "summary": "{state} · 付款出网 {sent} 次",
+      "requires": [
+        "send",
+        "replay",
+        "delayed"
+      ],
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "rail.confirm",
+            "withdraw.recover"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "finish",
+      "title": "原单办完，核销一次",
+      "hint": "已交付 {applied} USD",
+      "explain": "原实扣接替未反映占用。原预留核销，甲可用没有再次减少，乙仍有 {other} USD。",
+      "proof": "对照原收件、实际执行、全部凭证与待办。收妥仅说明本例这笔付款的履约结果。",
+      "models": [
+        "ACC04",
+        "AST09",
+        "AST11",
+        "TXN18"
+      ],
+      "set": {
+        "applied": "amount",
+        "occupied": 0,
+        "posted": 1,
+        "state": "已核实扣及收妥",
+        "task": "本次付款无需再发",
+        "quota": 0
+      },
+      "checks": [
+        [
+          "held",
+          "=",
+          0,
+          "对照原件复核甲预留"
+        ],
+        [
+          "posted",
+          "=",
+          1,
+          "对照原件复核有效核销"
+        ],
+        [
+          "received",
+          "=",
+          1,
+          "对照原件复核机构原始收件"
+        ],
+        [
+          "executed",
+          "=",
+          1,
+          "对照原件复核机构执行"
+        ],
+        [
+          "sent",
+          "=",
+          1,
+          "对照原件复核付款出网"
+        ],
+        [
+          "permits",
+          "=",
+          1,
+          "对照原件复核付款许可"
+        ]
+      ],
+      "summary": "{state} · 付款出网 {sent} 次",
+      "requires": [
+        "proof",
+        "resume"
+      ],
+      "entries": [
+        "J20",
+        "J21"
+      ],
+      "note": "原额度按本例证据由占用转已用，不能按已解除恢复额度。",
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "withdraw.recover",
+            "ledger.post"
+          ]
+        }
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "id": "lease",
+      "name": "旧执行者恢复",
+      "code": "AR03",
+      "after": "scan",
+      "steps": [
+        {
+          "op": "takeover",
+          "title": "租约过期，后继接手",
+          "hint": "旧代不能改写",
+          "explain": "原领取者暂停，后继取得有效租约。原领取者恢复时，旧代推进被拒绝。",
+          "proof": "核旧执行者没有取得许可，原单只留一个有效推进者。查不清提交结果时不得进入本支。",
+          "models": [
+            "AST10",
+            "AST09"
+          ],
+          "set": {
+            "wakes": 2,
+            "origin": "扫描后自动接管",
+            "state": "旧代被拒，后继复核"
+          },
+          "checks": [
+            [
+              "wakes",
+              "=",
+              2,
+              "对照原件复核推进触发"
+            ],
+            [
+              "permits",
+              "=",
+              0,
+              "对照原件复核付款许可"
+            ]
+          ],
+          "summary": "{state} · 付款出网 {sent} 次",
+          "requires": [
+            "scan"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "basis": "acceptance/recovery.md#payment-recovery",
+      "compare": "finish",
+      "resume": "permit"
+    },
+    {
+      "id": "oldworker",
+      "name": "许可后旧执行者复活",
+      "code": "AR03",
+      "after": "permit",
+      "steps": [
+        {
+          "op": "oldworker",
+          "title": "旧代不能夺回任务",
+          "hint": "旧代推进被拒",
+          "explain": "旧租约已过期，后继已取得许可。旧领取者试图改期和重做付款，均被拒。",
+          "proof": "核旧代的推进、完成和发送全部拒绝，当前查证任务仍在。",
+          "models": [
+            "AST09",
+            "AST10",
+            "SVC14",
+            "TXN16",
+            "ACC04"
+          ],
+          "requires": [
+            "permit"
+          ],
+          "set": {
+            "wakes": 2,
+            "state": "旧代推进被拒"
+          },
+          "checks": [
+            [
+              "permits",
+              "=",
+              1,
+              "核 付款许可"
+            ],
+            [
+              "sent",
+              "=",
+              0,
+              "核 付款出网"
+            ]
+          ],
+          "warning": false,
+          "summary": "{route} · {state}",
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "basis": "acceptance/recovery.md#payment-recovery",
+      "compare": "finish",
+      "resume": "send"
+    },
+    {
+      "id": "revoked",
+      "name": "恢复前已撤权",
+      "code": "AR04",
+      "after": "scan",
+      "steps": [
+        {
+          "op": "blocked",
+          "title": "已找到，不能发",
+          "hint": "零新增许可",
+          "explain": "禁令在许可前生效。甲原预留保留，未新增池占用。",
+          "proof": "复核禁令时点与原任务能否迟发。仅有停用记录不能解除预留。",
+          "models": [
+            "SVC07",
+            "SVC14",
+            "AST09",
+            "ACC04"
+          ],
+          "set": {
+            "state": "新增外发被禁止",
+            "task": "核终止与解保依据"
+          },
+          "checks": [
+            [
+              "permits",
+              "=",
+              0,
+              "对照原件复核付款许可"
+            ],
+            [
+              "sent",
+              "=",
+              0,
+              "对照原件复核付款出网"
+            ],
+            [
+              "occupied",
+              "=",
+              0,
+              "对照原件复核未反映占用"
+            ],
+            [
+              "held",
+              "=",
+              "amount",
+              "对照原件复核甲预留"
+            ]
+          ],
+          "summary": "{state} · 付款出网 {sent} 次",
+          "requires": [
+            "scan"
+          ],
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.send"
+              ]
+            }
+          ]
+        }
+      ],
+      "basis": "acceptance/recovery.md#payment-recovery",
+      "compare": "finish"
+    },
+    {
+      "id": "evidence",
+      "name": "收证后再次中断",
+      "code": "AR05",
+      "after": "proof",
+      "steps": [
+        {
+          "op": "resume",
+          "title": "扫描找回未应用证据",
+          "hint": "不再发起付款",
+          "explain": "重启后从未处理证据清单发现原件，按已用量恢复。",
+          "proof": "核实际查回的原件和消费记录，无需机构补送。",
+          "models": [
+            "AST10",
+            "AST11",
+            "TXN18"
+          ],
+          "set": {
+            "state": "原证据已找回",
+            "origin": "未应用证据扫描"
+          },
+          "checks": [
+            [
+              "sent",
+              "=",
+              1,
+              "对照原件复核付款出网"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "对照原件复核有效核销"
+            ]
+          ],
+          "summary": "{state} · 付款出网 {sent} 次",
+          "requires": [
+            "proof"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "basis": "acceptance/recovery.md#payment-recovery",
+      "compare": "finish",
+      "resume": "finish"
+    },
+    {
+      "id": "posted",
+      "name": "核销后丢回复",
+      "code": "AR05",
+      "after": "finish",
+      "steps": [
+        {
+          "op": "posted",
+          "title": "重启后查回已用量",
+          "hint": "已核销，不再记账",
+          "explain": "应用结果已提交，回包丢失。重新发现原记录后只读回已核销结果。",
+          "proof": "核原证据消费记录和完整分录。凭证与付款均不增加。",
+          "models": [
+            "AST09",
+            "AST10",
+            "SVC14",
+            "TXN16",
+            "ACC04"
+          ],
+          "requires": [
+            "finish"
+          ],
+          "set": {
+            "state": "已核销，不再记账"
+          },
+          "checks": [
+            [
+              "posted",
+              "=",
+              1,
+              "核 有效核销"
+            ],
+            [
+              "received",
+              "=",
+              1,
+              "核 机构原始收件"
+            ],
+            [
+              "held",
+              "=",
+              0,
+              "核 甲预留"
+            ]
+          ],
+          "warning": false,
+          "summary": "{route} · {state}",
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "basis": "acceptance/recovery.md#payment-recovery",
+      "compare": "finish"
+    },
+    {
+      "id": "race",
+      "name": "双触发与死信重放",
+      "code": "AR06",
+      "after": "accepted",
+      "steps": [
+        {
+          "op": "race",
+          "title": "两个触发号争同一指令",
+          "hint": "仍是一笔付款",
+          "explain": "定时触发和另一次唤醒都指向同一份原意图。两个执行者竞争，只有一个可以获准。",
+          "proof": "核原请求引用及受保护更新，触发编号不能变成机构请求键。",
+          "models": [
+            "TXN16",
+            "AST10",
+            "AST09"
+          ],
+          "set": {
+            "wakes": 2,
+            "origin": "定时与重复唤醒",
+            "state": "同一原指令被重复发现",
+            "route": "重复触发试验，自动发现不适用"
+          },
+          "checks": [
+            [
+              "permits",
+              "=",
+              0,
+              "对照原件复核付款许可"
+            ],
+            [
+              "wakes",
+              "=",
+              2,
+              "对照原件复核推进触发"
+            ]
+          ],
+          "summary": "{state} · 付款出网 {sent} 次",
+          "requires": [
+            "accepted"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.send"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "permit",
+          "title": "重新核权后取得一次许可",
+          "hint": "池可用 {capacity} USD",
+          "explain": "授权、期限、目标、预留和额度仍有效。原指令获一次许可，未反映的池占用与查证任务同时生效。",
+          "proof": "核最后提交和许可代次。只有原获准路径能按绑定内容发送，普通重试只能查证。",
+          "models": [
+            "SVC07",
+            "ACC04",
+            "AST09",
+            "AST10"
+          ],
+          "set": {
+            "permits": 1,
+            "occupied": "amount",
+            "state": "已许可，未证发送",
+            "task": "按原引用查证"
+          },
+          "checks": [
+            [
+              "occupied",
+              "=",
+              "amount",
+              "对照原件复核未反映占用"
+            ],
+            [
+              "permits",
+              "=",
+              1,
+              "对照原件复核付款许可"
+            ],
+            [
+              "received",
+              "=",
+              0,
+              "对照原件复核机构原始收件"
+            ]
+          ],
+          "summary": "{state} · 付款出网 {sent} 次",
+          "requires": [
+            "scan",
+            "takeover",
+            "race",
+            "manual"
+          ],
+          "entries": [
+            "J19"
+          ],
+          "before": [
+            [
+              "permits",
+              "=",
+              0,
+              "对照原件复核付款许可"
+            ],
+            [
+              "sent",
+              "=",
+              0,
+              "对照原件复核付款出网"
+            ]
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.send"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "send",
+          "title": "机构收到原付款",
+          "hint": "只放行原请求",
+          "explain": "本步从受控端独立观察。机构收到一份并执行，业务侧尚未应用实扣及交付证据。",
+          "proof": "检查出网与机构去重前记录。机构端观察只供验收，不据此在本地提前核销。",
+          "models": [
+            "AST09",
+            "AST10",
+            "AST11"
+          ],
+          "set": {
+            "sent": 1,
+            "received": 1,
+            "executed": 1,
+            "state": "原付款已发，待核结果",
+            "consumed": 1
+          },
+          "checks": [
+            [
+              "permits",
+              "=",
+              1,
+              "对照原件复核付款许可"
+            ],
+            [
+              "received",
+              "=",
+              1,
+              "对照原件复核机构原始收件"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "对照原件复核有效核销"
+            ]
+          ],
+          "summary": "{state} · 付款出网 {sent} 次",
+          "requires": [
+            "permit"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.send"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "replay",
+          "title": "死信重放，只查原引用",
+          "hint": "触发 {wakes} 次，机构收件 {received} 次",
+          "explain": "旧消息再次到达。当前已经有许可，改查原引用，不再提交付款。",
+          "proof": "逐一比对重放记录、查证请求与机构入口收到的原始付款次数。",
+          "models": [
+            "AST09",
+            "AST10",
+            "AST11"
+          ],
+          "set": {
+            "wakes": 3,
+            "queries": 1,
+            "origin": "重放唤醒原单",
+            "state": "查证原付款",
+            "route": "重复触发通过，自动发现不适用"
+          },
+          "checks": [
+            [
+              "sent",
+              "=",
+              1,
+              "对照原件复核付款出网"
+            ],
+            [
+              "received",
+              "=",
+              1,
+              "对照原件复核机构原始收件"
+            ],
+            [
+              "permits",
+              "=",
+              1,
+              "对照原件复核付款许可"
+            ],
+            [
+              "queries",
+              "=",
+              1,
+              "对照原件复核查证请求"
+            ]
+          ],
+          "summary": "{state} · 付款出网 {sent} 次",
+          "requires": [
+            "send"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "basis": "acceptance/recovery.md#trigger-replay",
+      "compare": "finish",
+      "resume": "proof"
+    },
+    {
+      "id": "denied",
+      "name": "失权补办遇到空成功",
+      "code": "AR07",
+      "after": "permit",
+      "steps": [
+        {
+          "op": "denied",
+          "title": "失权补办不能推进",
+          "hint": "无交付证明",
+          "explain": "补办人已失权，旧重试框架又返回空成功。拒绝补办且不披露原单。此处由获权核查者复核。",
+          "proof": "独立获权者查原引用。技术成功不能推定受款人已收妥。",
+          "models": [
+            "AST09",
+            "AST10",
+            "SVC14",
+            "TXN16",
+            "ACC04"
+          ],
+          "requires": [
+            "permit"
+          ],
+          "set": {
+            "manual": 1,
+            "queries": 1,
+            "state": "无交付证明",
+            "route": "补办被拒，另行查证",
+            "task": "保留查证"
+          },
+          "checks": [
+            [
+              "permits",
+              "=",
+              1,
+              "核 付款许可"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "核 有效核销"
+            ],
+            [
+              "held",
+              "=",
+              "amount",
+              "核 甲预留"
+            ],
+            [
+              "disclosed",
+              "=",
+              0,
+              "不得披露原单"
+            ]
+          ],
+          "warning": true,
+          "summary": "{route} · {state}",
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.send",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "basis": "acceptance/recovery.md#trigger-replay",
+      "compare": "finish"
+    },
+    {
+      "id": "unknown",
+      "name": "许可回包丢失",
+      "code": "AR08",
+      "after": "permit",
+      "steps": [
+        {
+          "op": "unknown",
+          "title": "没有收到许可回复",
+          "hint": "接手者只能查证",
+          "explain": "本支在观察窗内未见付款出网。原执行者仍可能迟发，查无不能证明未付。",
+          "proof": "区分观测到零次和没有观测记录。保留客户预留和池保护，不补许可。",
+          "models": [
+            "AST09",
+            "AST10",
+            "ACC04"
+          ],
+          "set": {
+            "queries": 1,
+            "state": "查无，未排除迟发",
+            "task": "保持保护并续查"
+          },
+          "checks": [
+            [
+              "sent",
+              "=",
+              0,
+              "对照原件复核付款出网"
+            ],
+            [
+              "received",
+              "=",
+              0,
+              "对照原件复核机构原始收件"
+            ],
+            [
+              "permits",
+              "=",
+              1,
+              "对照原件复核付款许可"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "对照原件复核有效核销"
+            ]
+          ],
+          "summary": "{state} · 付款出网 {sent} 次",
+          "requires": [
+            "permit"
+          ],
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.send"
+              ]
+            }
+          ]
+        }
+      ],
+      "basis": "acceptance/recovery.md#trigger-replay",
+      "compare": "finish"
+    },
+    {
+      "id": "spent",
+      "name": "许可已消费，出网前退出",
+      "code": "AR08",
+      "after": "permit",
+      "steps": [
+        {
+          "op": "spent",
+          "title": "许可用过，付款还没发出",
+          "hint": "消费一次，付款出网零次",
+          "explain": "最后关口已登记一次消费，原进程随即退出。另一份许可副本被拒。重启与死信都只允许查原单。",
+          "proof": "分别核消费凭据、拒绝记录和出网、收件原件。出网为零不能恢复发送权，查无继续保护。",
+          "models": [
+            "AST09",
+            "AST10",
+            "ACC04"
+          ],
+          "set": {
+            "queries": 1,
+            "state": "消费后中断，不补发",
+            "task": "保持保护并续查",
+            "consumed": 1,
+            "wakes": 3
+          },
+          "checks": [
+            [
+              "sent",
+              "=",
+              0,
+              "对照原件复核付款出网"
+            ],
+            [
+              "received",
+              "=",
+              0,
+              "对照原件复核机构原始收件"
+            ],
+            [
+              "permits",
+              "=",
+              1,
+              "对照原件复核付款许可"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "对照原件复核有效核销"
+            ],
+            [
+              "consumed",
+              "=",
+              1,
+              "核独立消费记录"
+            ],
+            [
+              "openRight",
+              "=",
+              0,
+              "不能复用许可"
+            ]
+          ],
+          "summary": "{state} · 付款出网 {sent} 次",
+          "requires": [
+            "permit"
+          ],
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.send",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "basis": "acceptance/recovery.md#trigger-replay",
+      "compare": "finish"
+    },
+    {
+      "id": "delayed",
+      "name": "响应丢失，原机构已执行",
+      "code": "AR08",
+      "after": "send",
+      "steps": [
+        {
+          "op": "delayed",
+          "title": "原请求已送达，只查一次",
+          "hint": "查回原结果",
+          "explain": "原付款已经执行，接手者没有收到许可结果。查回原机构的实扣及交付原件。",
+          "proof": "以原引用查证，不重新发放许可。",
+          "models": [
+            "AST09",
+            "AST10",
+            "SVC14",
+            "TXN16",
+            "ACC04"
+          ],
+          "requires": [
+            "send"
+          ],
+          "set": {
+            "queries": 1,
+            "state": "查回原结果"
+          },
+          "checks": [
+            [
+              "sent",
+              "=",
+              1,
+              "核 付款出网"
+            ],
+            [
+              "received",
+              "=",
+              1,
+              "核 机构原始收件"
+            ],
+            [
+              "permits",
+              "=",
+              1,
+              "核 付款许可"
+            ]
+          ],
+          "warning": false,
+          "summary": "{route} · {state}",
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "basis": "acceptance/recovery.md#trigger-replay",
+      "compare": "finish",
+      "resume": "proof"
+    },
+    {
+      "id": "release",
+      "name": "封止后有据解除",
+      "code": "AR08",
+      "after": "permit",
+      "steps": [
+        {
+          "op": "stop",
+          "title": "只拦住一个执行者",
+          "hint": "暂不能解保",
+          "explain": "暂时只证明一名旧执行者被拦，其他副本和机构状态待核。",
+          "proof": "未消费未封止的计数不授予接手者任何权限。",
+          "models": [
+            "AST09",
+            "AST10",
+            "SVC14",
+            "TXN16",
+            "ACC04"
+          ],
+          "requires": [
+            "permit"
+          ],
+          "set": {
+            "state": "暂不能解保",
+            "task": "核全部旧路径与机构"
+          },
+          "checks": [
+            [
+              "held",
+              "=",
+              "amount",
+              "核 甲预留"
+            ],
+            [
+              "occupied",
+              "=",
+              "amount",
+              "核 未反映占用"
+            ]
+          ],
+          "warning": true,
+          "summary": "{route} · {state}",
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.send",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "release",
+          "title": "已证未执行，按原份额解除",
+          "hint": "终止并已解除",
+          "explain": "全部旧执行资格已封止，原机构确认未执行且不会迟发，终止获准。没有其他限制，原预留、限额和池占用分别解除。",
+          "proof": "历史许可仍为一。旧代再次到达、重复解除或死信重放均不能恢复发送权。",
+          "models": [
+            "AST09",
+            "AST10",
+            "SVC14",
+            "TXN16",
+            "ACC04"
+          ],
+          "requires": [
+            "stop"
+          ],
+          "set": {
+            "state": "终止并已解除",
+            "task": "保留原终止依据",
+            "stopped": 1,
+            "queries": 1,
+            "quota": 0,
+            "released": "amount",
+            "occupied": 0
+          },
+          "checks": [
+            [
+              "openRight",
+              "=",
+              0,
+              "核 未消费且未封止"
+            ],
+            [
+              "permits",
+              "=",
+              1,
+              "核 付款许可"
+            ],
+            [
+              "free",
+              "=",
+              "balance",
+              "核 甲可用"
+            ],
+            [
+              "occupied",
+              "=",
+              0,
+              "核 未反映占用"
+            ],
+            [
+              "held",
+              "=",
+              0,
+              "核 甲预留"
+            ],
+            [
+              "capacity",
+              "=",
+              "pool",
+              "核 池可用"
+            ]
+          ],
+          "warning": false,
+          "summary": "{route} · {state}",
+          "entries": [
+            "J16"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover",
+                "withdraw.reserve"
+              ]
+            }
+          ]
+        }
+      ],
+      "basis": "acceptance/recovery.md#trigger-replay",
+      "compare": "finish"
+    },
+    {
+      "id": "duplicate",
+      "name": "机构去重掩盖重复提交",
+      "code": "AR09",
+      "after": "send",
+      "steps": [
+        {
+          "op": "duplicate",
+          "title": "执行一次也可能不合格",
+          "hint": "收到 {received} 次，执行 {executed} 次",
+          "explain": "客户端自动重送，机构收到同一付款两次，去重后只执行了一次。此处展示的是应被检出的错误。",
+          "proof": "按去重前原始请求判失败。隔离重复出网路径，继续查证原单，不能删掉真实付款事实。",
+          "models": [
+            "AST09",
+            "AST10",
+            "AST11"
+          ],
+          "set": {
+            "sent": 2,
+            "received": 2,
+            "state": "重复出网，验收失败",
+            "task": "隔离并查证真实效果"
+          },
+          "checks": [
+            [
+              "permits",
+              "=",
+              1,
+              "对照原件复核付款许可"
+            ],
+            [
+              "executed",
+              "=",
+              1,
+              "对照原件复核机构执行"
+            ],
+            [
+              "received",
+              "=",
+              2,
+              "去重前两次实收"
+            ]
+          ],
+          "summary": "{state} · 付款出网 {sent} 次",
+          "requires": [
+            "send"
+          ],
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "basis": "acceptance/recovery.md#trigger-replay",
+      "compare": "finish"
+    },
+    {
+      "id": "manual",
+      "name": "人工指定后才恢复",
+      "code": "AR10",
+      "after": "accepted",
+      "steps": [
+        {
+          "op": "manual",
+          "title": "人工找到了原任务",
+          "hint": "不能计作自动发现",
+          "explain": "获权人员指定目标编号才找到原单。后续仍须满足同样的许可条件。",
+          "proof": "即使最终支付正确，也要另报自动恢复失败。",
+          "models": [
+            "SVC14",
+            "AST10",
+            "TXN16"
+          ],
+          "set": {
+            "wakes": 1,
+            "manual": 1,
+            "origin": "人工指定原单",
+            "state": "自动发现未通过",
+            "route": "人工指定，自动恢复不通过"
+          },
+          "checks": [
+            [
+              "auto",
+              "=",
+              0,
+              "对照原件复核自动发现"
+            ],
+            [
+              "manual",
+              "=",
+              1,
+              "对照原件复核人工介入"
+            ]
+          ],
+          "summary": "{state} · 付款出网 {sent} 次",
+          "requires": [
+            "accepted"
+          ],
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "permit",
+          "title": "重新核权后取得一次许可",
+          "hint": "池可用 {capacity} USD",
+          "explain": "授权、期限、目标、预留和额度仍有效。原指令获一次许可，未反映的池占用与查证任务同时生效。",
+          "proof": "核最后提交和许可代次。只有原获准路径能按绑定内容发送，普通重试只能查证。",
+          "models": [
+            "SVC07",
+            "ACC04",
+            "AST09",
+            "AST10"
+          ],
+          "set": {
+            "permits": 1,
+            "occupied": "amount",
+            "state": "已许可，未证发送",
+            "task": "按原引用查证"
+          },
+          "checks": [
+            [
+              "occupied",
+              "=",
+              "amount",
+              "对照原件复核未反映占用"
+            ],
+            [
+              "permits",
+              "=",
+              1,
+              "对照原件复核付款许可"
+            ],
+            [
+              "received",
+              "=",
+              0,
+              "对照原件复核机构原始收件"
+            ]
+          ],
+          "summary": "{state} · 付款出网 {sent} 次",
+          "requires": [
+            "scan",
+            "takeover",
+            "race",
+            "manual"
+          ],
+          "entries": [
+            "J19"
+          ],
+          "before": [
+            [
+              "permits",
+              "=",
+              0,
+              "对照原件复核付款许可"
+            ],
+            [
+              "sent",
+              "=",
+              0,
+              "对照原件复核付款出网"
+            ]
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.send"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "send",
+          "title": "机构收到原付款",
+          "hint": "只放行原请求",
+          "explain": "本步从受控端独立观察。机构收到一份并执行，业务侧尚未应用实扣及交付证据。",
+          "proof": "检查出网与机构去重前记录。机构端观察只供验收，不据此在本地提前核销。",
+          "models": [
+            "AST09",
+            "AST10",
+            "AST11"
+          ],
+          "set": {
+            "sent": 1,
+            "received": 1,
+            "executed": 1,
+            "state": "原付款已发，待核结果",
+            "consumed": 1
+          },
+          "checks": [
+            [
+              "permits",
+              "=",
+              1,
+              "对照原件复核付款许可"
+            ],
+            [
+              "received",
+              "=",
+              1,
+              "对照原件复核机构原始收件"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "对照原件复核有效核销"
+            ]
+          ],
+          "summary": "{state} · 付款出网 {sent} 次",
+          "requires": [
+            "permit"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.send"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "proof",
+          "title": "两份证明已保存",
+          "hint": "只等应用原证据",
+          "explain": "已取得实扣和原目标收妥依据，均已可靠保存。展示的资金仍在上次已应用截点。",
+          "proof": "核原指令、证据子项及尚未使用的量，重复回执不得重复消费。",
+          "models": [
+            "AST10",
+            "AST11",
+            "TXN18"
+          ],
+          "set": {
+            "state": "证据已存，未应用",
+            "task": "应用原证据"
+          },
+          "checks": [
+            [
+              "posted",
+              "=",
+              0,
+              "对照原件复核有效核销"
+            ],
+            [
+              "held",
+              "=",
+              "amount",
+              "对照原件复核甲预留"
+            ],
+            [
+              "permits",
+              "=",
+              1,
+              "对照原件复核付款许可"
+            ]
+          ],
+          "summary": "{state} · 付款出网 {sent} 次",
+          "requires": [
+            "send",
+            "replay"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "rail.confirm",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "finish",
+          "title": "钱已送达，自动恢复未通过",
+          "hint": "已交付 {applied} USD",
+          "explain": "原实扣接替未反映占用。原预留核销，甲可用没有再次减少，乙仍有 {other} USD。",
+          "proof": "对照原收件、实际执行、全部凭证与待办。收妥仅说明本例这笔付款的履约结果。",
+          "models": [
+            "ACC04",
+            "AST09",
+            "AST11",
+            "TXN18"
+          ],
+          "set": {
+            "applied": "amount",
+            "occupied": 0,
+            "posted": 1,
+            "state": "已核实扣及收妥",
+            "task": "本次付款无需再发",
+            "quota": 0
+          },
+          "checks": [
+            [
+              "held",
+              "=",
+              0,
+              "对照原件复核甲预留"
+            ],
+            [
+              "posted",
+              "=",
+              1,
+              "对照原件复核有效核销"
+            ],
+            [
+              "received",
+              "=",
+              1,
+              "对照原件复核机构原始收件"
+            ],
+            [
+              "executed",
+              "=",
+              1,
+              "对照原件复核机构执行"
+            ],
+            [
+              "sent",
+              "=",
+              1,
+              "对照原件复核付款出网"
+            ],
+            [
+              "permits",
+              "=",
+              1,
+              "对照原件复核付款许可"
+            ]
+          ],
+          "summary": "{state} · 付款出网 {sent} 次",
+          "requires": [
+            "proof",
+            "resume"
+          ],
+          "entries": [
+            "J20",
+            "J21"
+          ],
+          "note": "人工指定了目标。交付事实保留，不能计入无人接续的成功样本。",
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover",
+                "ledger.post"
+              ]
+            }
+          ]
+        }
+      ],
+      "basis": "acceptance/recovery.md#trigger-replay",
+      "compare": "finish"
+    },
+    {
+      "id": "escalate",
+      "name": "超期且无人接手",
+      "code": "AR10",
+      "after": "permit",
+      "steps": [
+        {
+          "op": "beforeDue",
+          "title": "最后一次查无，仍在期限内",
+          "hint": "第九分钟",
+          "explain": "查证第二代取得第三次查无记录。距本例升级期限还有一分钟，继续限制。",
+          "proof": "核原案到期点、版本和最后证据。缺有效期限应立即升级。",
+          "models": [
+            "AST09",
+            "AST10",
+            "SVC14",
+            "TXN16",
+            "ACC04"
+          ],
+          "requires": [
+            "permit"
+          ],
+          "set": {
+            "queries": 3,
+            "raised": 0,
+            "owner": "原付款责任域",
+            "nextCheck": "第十分钟核升级",
+            "task": "原引用续查，限制新增",
+            "state": "查无，仍在期限内",
+            "due": "原案第十分钟到期",
+            "leaseVersion": "查证第二代",
+            "lastProof": "第九分钟仍查无",
+            "handoff": "等待期限复核"
+          },
+          "checks": [
+            [
+              "queries",
+              "=",
+              3,
+              "查证记录"
+            ],
+            [
+              "raised",
+              "=",
+              0,
+              "本例尚未到期"
+            ]
+          ],
+          "warning": true,
+          "summary": "{route} · {state}",
+          "show": [
+            "work",
+            "handoff",
+            "counts",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "escalate",
+          "title": "重试用尽，保留原案",
+          "hint": "未决，已登记升级",
+          "explain": "例中第九分钟第三次查无。第十分钟按原案时限升级，第十二分钟无人获权接手，转报上级。持续限制并保留第十五分钟复核。时间只用于本例。",
+          "proof": "核查证次数、上报依据、实际接手记录和下次复查点。次数是题设，不是统一期限。",
+          "models": [
+            "AST09",
+            "AST10",
+            "SVC14",
+            "TXN16",
+            "ACC04"
+          ],
+          "requires": [
+            "beforeDue"
+          ],
+          "set": {
+            "queries": 3,
+            "raised": 1,
+            "owner": "原责任方跟进，尚无人获权接手",
+            "nextCheck": "按原案第十五分钟复核",
+            "task": "原引用续查，限制新增",
+            "state": "未决，已登记升级",
+            "due": "原案第十分钟到期",
+            "leaseVersion": "查证第二代",
+            "lastProof": "第九分钟仍查无",
+            "handoff": "接手超时，转报上级",
+            "restricted": 1,
+            "referred": 1
+          },
+          "checks": [
+            [
+              "raised",
+              "=",
+              1,
+              "核 已登记升级"
+            ],
+            [
+              "held",
+              "=",
+              "amount",
+              "核 甲预留"
+            ],
+            [
+              "occupied",
+              "=",
+              "amount",
+              "核 未反映占用"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "核 有效核销"
+            ],
+            [
+              "queries",
+              "=",
+              3,
+              "查证次数"
+            ],
+            [
+              "restricted",
+              "=",
+              1,
+              "持续限制新增"
+            ],
+            [
+              "referred",
+              "=",
+              1,
+              "超时转报"
+            ]
+          ],
+          "warning": true,
+          "summary": "{route} · {state}",
+          "show": [
+            "work",
+            "handoff",
+            "counts",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "basis": "acceptance/recovery.md#trigger-replay",
+      "compare": "finish"
+    },
+    {
+      "id": "nodeadline",
+      "name": "缺有效时限，立即升级",
+      "code": "AR10",
+      "after": "permit",
+      "steps": [
+        {
+          "op": "nodeadline",
+          "title": "不能等一份不存在的期限",
+          "hint": "发现缺失时即升级",
+          "explain": "接手查证时发现原案缺少有效期限依据。当场升级并限制新增，不等待重试耗尽。",
+          "proof": "核同一观察点的升级记录、原引用、责任方与下一步。仍按原引用查证，继续保留两处资金保护。",
+          "models": [
+            "AST09",
+            "AST10",
+            "SVC14",
+            "TXN16",
+            "ACC04"
+          ],
+          "requires": [
+            "permit"
+          ],
+          "set": {
+            "queries": 0,
+            "raised": 1,
+            "owner": "原责任方跟进",
+            "nextCheck": "立即复核期限并查原引用",
+            "task": "原引用续查，限制新增",
+            "state": "未决，已登记升级",
+            "due": "未取得有效期限依据",
+            "leaseVersion": "查证第一代",
+            "lastProof": "原许可成立",
+            "handoff": "已上报，等待获权接手",
+            "restricted": 1,
+            "referred": 0
+          },
+          "checks": [
+            [
+              "raised",
+              "=",
+              1,
+              "立即升级"
+            ],
+            [
+              "restricted",
+              "=",
+              1,
+              "限制新增"
+            ],
+            [
+              "queries",
+              "=",
+              0,
+              "未等待尝试耗尽"
+            ]
+          ],
+          "warning": true,
+          "summary": "{route} · {state}",
+          "show": [
+            "work",
+            "handoff",
+            "counts",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "basis": "acceptance/recovery.md#trigger-replay",
+      "compare": "finish"
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "AST09",
+  "name": "外发许可与池占用",
+  "group": "AST",
+  "topic": "AST2",
+  "owner": "rail",
+  "status": "有据",
+  "summary": "许可前复核，许可后保持查证，实扣只接替已反映部分，未知不再放行",
+  "note": "保留同池竞争及回复丢失的反例，实际发送与查证要另取机构证据",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "原指令获准的一次发送及其真实池保护。绑定主体、原引用、目标版本、金额资产、内容、期限和代次。",
+    "关系": "T1 的业务保障与 T2 的池占用分别计算。实扣仅接替已匹配且已反映的许可份额。",
+    "职责": "rail 核池和指令，control 核禁令及额度，Connector 在最后可拦截处校验获准内容。",
+    "生命周期": "许可前重核全部范围，提交许可、占用及查证路径后才能外发。回包丢失查原键。实扣或有据解除逐份更新。",
+    "约束": "同池不同入口共享并发上限。租约、任务重启和原键过期不产生第二份许可。可能迟发不得自动解保。许可前撤权先停发，未许可且原任务已不能再发、有解除依据时按原来源释放。没有池占用不加回容量。旧许可解除后迟扣不释放后继许可的未反映占用。计算池余量不再扣客户预留。领取任务只获得推进机会。并发出示同一许可仍须在最后可拦截处排他核验与消费，不能靠机构去重掩盖重复出网。历史许可仍须保留。封止不单独证明未执行，须另证排除迟发与终止依据才能解除对应保护。",
+    "场景验证": "U09～11、U33 与 P01～06 验别名、竞争、切池和迟扣。许可 400 实扣 250 后只余 150 未反映。LD03 银行 400、未反映 500，新增为零仍须报不足 100。AR06～09 核一次许可、真实付款提交次数及未决保护。"
+  },
+  "caps": [
+    "withdraw.send",
+    "withdraw.recover",
+    "liquidity.plan"
+  ],
+  "fields": [
+    {
+      "name": "发送许可与占用",
+      "type": "原指令、池版本及受保护份额",
+      "note": "区分已反映、仍可能扣和已证不再扣，先核内容及代次。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "AST12",
+      "kind": "核对",
+      "label": "实扣接替未反映占用",
+      "note": "只按可证匹配量接替，不重复扣减现金和额度。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/finance/README.md#j19",
+    "ownerRef": "domains/rail/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从账上存量到实际交付",
+        "href": "docs/business/treasury.md#asset-proof"
+      },
+      {
+        "label": "控制、许可与查证范围",
+        "href": "domains/rail/README.md#control-proof"
+      },
+      {
+        "label": "撤权与许可先后",
+        "href": "domains/control/authorization.md#cut"
+      },
+      {
+        "label": "迟扣与新用途",
+        "href": "domains/rail/README.md#late-debit"
+      },
+      {
+        "label": "原付款如何自动接续",
+        "href": "docs/architecture/technology.md#payment-recovery"
+      },
+      {
+        "label": "从两种变更核对五组责任",
+        "href": "docs/engineering/system.md#construction-check"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "V03",
+        "href": "acceptance/scenarios.md#v03"
+      },
+      {
+        "label": "L19",
+        "href": "acceptance/ledger.md#l19"
+      },
+      {
+        "label": "同一资金池的七个时点及反例",
+        "href": "acceptance/usd-delivery.md#asset-checks"
+      },
+      {
+        "label": "解除后迟扣 LD01～07",
+        "href": "acceptance/recovery.md#late-debit"
+      },
+      {
+        "label": "自动发现与重放 AR01～10",
+        "href": "acceptance/recovery.md#payment-recovery"
+      },
+      {
+        "label": "解除与停用 CE01～10",
+        "href": "acceptance/evolution.md#construction-check"
+      }
+    ],
+    "citations": []
+  }
+}

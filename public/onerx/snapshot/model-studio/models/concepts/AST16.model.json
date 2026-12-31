@@ -1,0 +1,102 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "AST16",
+  "name": "对账来源与完整性",
+  "group": "AST",
+  "topic": "AST4",
+  "owner": "recon",
+  "status": "待补",
+  "summary": "按来源、账户、资产、价值日及截点核对，先判缺页重页再比较金额",
+  "note": "区分空段、缺页和更正版本。具体文件日历及接续保证待核。",
+  "condition": "",
+  "gaps": [
+    "关系",
+    "生命周期",
+    "场景验证"
+  ],
+  "answers": {
+    "对象": "按机构、实际账户、资产、期间、价值日、时区及版本定义应有的外部材料与核对截点。",
+    "关系": "以独立结单、余额、变动子项核分户及在途，逐项保留差异和覆盖进度。",
+    "职责": "recon 判断完整性和差异，rail 提供外部原证，finance 提供连续提交范围及账内明细。",
+    "生命周期": "先列应有来源，再验分页、行数、起止余额和收付总量。更正版保留旧结论，影响范围待复核。",
+    "约束": "无交易须有证明。缺页、同额串户或版本不齐不报相符。重复导入不增加原始变动。",
+    "场景验证": "U16、L23 及同额借贷漏行反例。期末同为 600.80 也可能缺一进一出。C01、C02、C07 用承接原件和双方结单查漏项、串户与缺页，独立验证覆盖范围。"
+  },
+  "caps": [
+    "recon.close",
+    "rail.clear"
+  ],
+  "fields": [
+    {
+      "name": "来源覆盖与截点",
+      "type": "应有范围、文件序列和版本",
+      "note": "区分已取得、空段、缺失、重复和更正。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "AST17",
+      "kind": "引用",
+      "label": "记录未解释范围",
+      "note": "来源更正重核原范围及差异，不按文件名重复开案。"
+    },
+    {
+      "to": "AST12",
+      "kind": "核对",
+      "label": "按完整来源核实外部明细",
+      "note": "总额相等也要查缺失、重复和跨账户错配。"
+    }
+  ],
+  "evidence": {
+    "source": "docs/operations/reconciliation.md#cutoff",
+    "ownerRef": "domains/recon/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从账上存量到实际交付",
+        "href": "docs/business/treasury.md#asset-proof"
+      },
+      {
+        "label": "控制、许可与查证范围",
+        "href": "domains/rail/README.md#control-proof"
+      },
+      {
+        "label": "跨域复核与闭合",
+        "href": "docs/architecture/business-model.md#cross-check"
+      },
+      {
+        "label": "退出或恢复备份后如何保留原责任",
+        "href": "docs/operations/recovery.md#exit-recovery"
+      }
+    ],
+    "checks": [
+      {
+        "label": "视图",
+        "href": "docs/architecture/model-map.md#views"
+      },
+      {
+        "label": "E25",
+        "href": "acceptance/scenarios.md#e25"
+      },
+      {
+        "label": "L23",
+        "href": "acceptance/ledger.md#l23"
+      },
+      {
+        "label": "同一资金池的七个时点及反例",
+        "href": "acceptance/usd-delivery.md#asset-checks"
+      },
+      {
+        "label": "C01～11",
+        "href": "acceptance/responsibility.md#cross-check"
+      },
+      {
+        "label": "退出与恢复 BC01～10",
+        "href": "acceptance/recovery.md#exit-recovery"
+      }
+    ],
+    "citations": []
+  }
+}

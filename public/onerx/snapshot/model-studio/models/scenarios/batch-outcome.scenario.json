@@ -1,0 +1,3594 @@
+{
+  "$schema": "../schema/scenario.schema.json",
+  "version": 2,
+  "id": "batch-outcome",
+  "name": "一批结束，哪笔还欠着？",
+  "assumptions": "复用周期出款第一期。允许逐项办理，同名目标最终到账才算交付。金额为 USD，无费用或其他占用。每支独立复位，受控端为题设，未运行真实支付。",
+  "basis": "acceptance/recovery.md#batch-outcome",
+  "exceptions": "acceptance/recovery.md#batch-faults",
+  "journal": "domains/finance/README.md",
+  "normalLabel": "A 成功、B 未知、C 跳过",
+  "units": {
+    "USD": 2,
+    "count": 0
+  },
+  "fields": {
+    "original": {
+      "unit": "USD",
+      "label": "原余额",
+      "input": 100000
+    },
+    "a": {
+      "unit": "USD",
+      "label": "A 已交付",
+      "input": 30000
+    },
+    "b": {
+      "unit": "USD",
+      "label": "B 已受理",
+      "input": 40000
+    },
+    "c": {
+      "unit": "USD",
+      "label": "C 原候选",
+      "input": 20000
+    },
+    "manual": {
+      "unit": "USD",
+      "label": "手工已付",
+      "input": 10000
+    },
+    "outside": {
+      "unit": "USD",
+      "label": "计划外",
+      "input": 10000
+    },
+    "min": {
+      "unit": "USD",
+      "label": "最低金额",
+      "input": 15000
+    },
+    "debit": {
+      "unit": "USD",
+      "label": "B 已记实扣",
+      "initial": 0
+    },
+    "done": {
+      "unit": "USD",
+      "label": "B 已核交付",
+      "initial": 0
+    },
+    "blocked": {
+      "unit": "USD",
+      "label": "未反映占用",
+      "initial": 0
+    },
+    "permit": {
+      "unit": "count",
+      "label": "许可",
+      "initial": 0
+    },
+    "sent": {
+      "unit": "count",
+      "label": "出网",
+      "initial": 0
+    },
+    "received": {
+      "unit": "count",
+      "label": "实收",
+      "initial": 0
+    },
+    "queries": {
+      "unit": "count",
+      "label": "查单",
+      "initial": 0
+    },
+    "copies": {
+      "unit": "count",
+      "label": "结果原件接收",
+      "initial": 0
+    },
+    "usedD": {
+      "unit": "count",
+      "label": "已用扣款子项",
+      "initial": 0
+    },
+    "usedP": {
+      "unit": "count",
+      "label": "已用交付子项",
+      "initial": 0
+    },
+    "posted": {
+      "unit": "count",
+      "label": "本地核销",
+      "initial": 0
+    },
+    "raised": {
+      "unit": "count",
+      "label": "升级",
+      "initial": 0
+    },
+    "runs": {
+      "unit": "count",
+      "label": "批任务结束次数",
+      "initial": 0
+    },
+    "status": {
+      "unit": "text",
+      "label": "B 的进度",
+      "initial": "预留，尚未许可"
+    },
+    "next": {
+      "unit": "text",
+      "label": "B 的下一步",
+      "initial": "核当前授权与池"
+    },
+    "fact": {
+      "unit": "text",
+      "label": "独立观察",
+      "initial": "未发"
+    },
+    "batch": {
+      "unit": "text",
+      "label": "本期",
+      "initial": "逐项办理中"
+    },
+    "left": {
+      "unit": "USD",
+      "label": "C 本期余量",
+      "formula": "c - manual"
+    },
+    "cycle": {
+      "unit": "USD",
+      "label": "本期已交付",
+      "formula": "a + done"
+    },
+    "held": {
+      "unit": "USD",
+      "label": "B 预留",
+      "formula": "b - done"
+    },
+    "liability": {
+      "unit": "USD",
+      "label": "余额负债",
+      "formula": "original - manual - cycle"
+    },
+    "free": {
+      "unit": "USD",
+      "label": "商户可用",
+      "formula": "liability - held"
+    },
+    "cash": {
+      "unit": "USD",
+      "label": "银行账面",
+      "formula": "original - manual - a - debit"
+    },
+    "pool": {
+      "unit": "USD",
+      "label": "池可用",
+      "formula": "cash - blocked"
+    },
+    "transit": {
+      "unit": "USD",
+      "label": "在途",
+      "formula": "debit - done"
+    },
+    "replayA": {
+      "label": "A 重收",
+      "unit": "count",
+      "initial": 0
+    },
+    "extraA": {
+      "label": "A 新增应用",
+      "unit": "count",
+      "initial": 0
+    },
+    "reads": {
+      "label": "竞争或重启后读回",
+      "unit": "count",
+      "initial": 0
+    },
+    "isolated": {
+      "label": "隔离原件",
+      "unit": "count",
+      "initial": 0
+    },
+    "rejected": {
+      "label": "拒绝错误汇总",
+      "unit": "count",
+      "initial": 0
+    },
+    "newC": {
+      "label": "C 受理数",
+      "unit": "count",
+      "initial": 0
+    },
+    "header": {
+      "label": "误报金额",
+      "unit": "USD",
+      "initial": 0
+    },
+    "order": {
+      "label": "依据路径",
+      "unit": "text",
+      "initial": "核原件"
+    },
+    "aReceipts": {
+      "label": "A 原结果接收总数",
+      "unit": "count",
+      "initial": 1
+    },
+    "aPosted": {
+      "label": "A 累计核销",
+      "unit": "count",
+      "initial": 1
+    },
+    "manualPaid": {
+      "label": "手工累计核销",
+      "unit": "count",
+      "initial": 1
+    },
+    "caller": {
+      "label": "接手者所知",
+      "unit": "text",
+      "initial": "按原案核对"
+    },
+    "reissued": {
+      "label": "接手者新增付款出网",
+      "unit": "count",
+      "initial": 0
+    },
+    "newWork": {
+      "label": "重提新增待办",
+      "unit": "count",
+      "initial": 0
+    },
+    "manualLines": {
+      "label": "重提新增手工分录",
+      "unit": "count",
+      "initial": 0
+    },
+    "asked": {
+      "label": "实际查单目标",
+      "unit": "text",
+      "initial": "本步未列"
+    },
+    "answer": {
+      "label": "实际回复归属",
+      "unit": "text",
+      "initial": "本步未列"
+    },
+    "freshGroups": {
+      "label": "重提窗新增凭证组",
+      "unit": "count",
+      "initial": 0
+    },
+    "freshLines": {
+      "label": "重提窗全量新增分录",
+      "unit": "count",
+      "initial": 0
+    }
+  },
+  "checks": [
+    [
+      "original",
+      "=",
+      "a + b + c + outside",
+      "核原余额"
+    ],
+    [
+      "original",
+      "=",
+      "cycle + held + left + manual + outside",
+      "核原余额"
+    ],
+    [
+      "free",
+      "=",
+      "left + outside",
+      "核商户可用"
+    ],
+    [
+      "liability",
+      "=",
+      "cash + transit",
+      "核余额负债"
+    ],
+    [
+      "left",
+      "<",
+      "min",
+      "本例 C 低于门槛"
+    ],
+    [
+      "sent",
+      "<=",
+      "permit",
+      "不得超发"
+    ],
+    [
+      "received",
+      "<=",
+      "sent",
+      "已观测收件不能先于付款出网"
+    ],
+    [
+      "posted",
+      "=",
+      "usedP",
+      "核本地核销"
+    ]
+  ],
+  "cards": {
+    "items": {
+      "type": "table",
+      "title": "本期逐项查去向 · USD",
+      "columns": [
+        "核对项",
+        "当前记录"
+      ],
+      "rows": [
+        [
+          "批任务",
+          "{batch}"
+        ],
+        [
+          "A 已交付",
+          "{a}，不再发送"
+        ],
+        [
+          "B 原指令",
+          "{b}，{status}"
+        ],
+        [
+          "B 责任",
+          "{next}"
+        ],
+        [
+          "C 本期跳过",
+          "手工已付 {manual}，余 {left} 低于 {min}，下期另核"
+        ],
+        [
+          "A 重收 / 新增应用",
+          "{replayA} / {extraA}"
+        ],
+        [
+          "C 本期受理次数",
+          "{newC}"
+        ],
+        [
+          "A 接收 / 核销",
+          "{aReceipts} / {aPosted}"
+        ]
+      ]
+    },
+    "track": {
+      "type": "table",
+      "title": "B 的独立观察与本地记录",
+      "columns": [
+        "核对项",
+        "当前记录"
+      ],
+      "rows": [
+        [
+          "受控端",
+          "{fact}"
+        ],
+        [
+          "许可 / 出网 / 收件",
+          "{permit} / {sent} / {received}"
+        ],
+        [
+          "查单 / 结果证据包",
+          "{queries} / {copies}"
+        ],
+        [
+          "扣款 / 交付已用子项",
+          "{usedD} / {usedP}"
+        ],
+        [
+          "核销 / 升级",
+          "{posted} / {raised}"
+        ]
+      ]
+    },
+    "funds": {
+      "type": "metrics",
+      "title": "按本地已应用截点 · USD",
+      "fields": [
+        "cycle",
+        "liability",
+        "held",
+        "free",
+        "cash",
+        "blocked",
+        "pool",
+        "transit"
+      ]
+    },
+    "detail": {
+      "type": "table",
+      "title": "原件和汇总分别判断",
+      "columns": [
+        "观察",
+        "记录"
+      ],
+      "rows": [
+        [
+          "取证与应用",
+          "{order}"
+        ],
+        [
+          "失败方或重启读回",
+          "{reads}"
+        ],
+        [
+          "隔离原件",
+          "{isolated}"
+        ],
+        [
+          "批头误报 USD / 拒绝次数",
+          "{header} / {rejected}"
+        ],
+        [
+          "接手者所知",
+          "{caller}"
+        ],
+        [
+          "接手者新增付款出网",
+          "{reissued}"
+        ]
+      ]
+    },
+    "origin": {
+      "type": "table",
+      "title": "停用后核查单原件",
+      "columns": [
+        "观察项",
+        "机构 / 账户 / 协议 / 请求"
+      ],
+      "rows": [
+        [
+          "实际查单",
+          "{asked}"
+        ],
+        [
+          "回复归属",
+          "{answer}"
+        ]
+      ]
+    },
+    "retry": {
+      "type": "table",
+      "title": "只看这次重提",
+      "columns": [
+        "核查项",
+        "新增记录"
+      ],
+      "rows": [
+        [
+          "待办",
+          "{newWork}"
+        ],
+        [
+          "手工分录",
+          "{manualLines}"
+        ],
+        [
+          "全部凭证组 / 分录",
+          "{freshGroups} / {freshLines}"
+        ]
+      ]
+    }
+  },
+  "show": [
+    "items",
+    "track",
+    "funds"
+  ],
+  "overview": [
+    {
+      "label": "B 的进度",
+      "value": "{status}"
+    },
+    {
+      "label": "本期已交付",
+      "value": "{cycle}"
+    },
+    {
+      "label": "B 预留",
+      "value": "{held}"
+    },
+    {
+      "label": "银行账面",
+      "value": "{cash}"
+    },
+    {
+      "label": "未反映占用",
+      "value": "{blocked}"
+    },
+    {
+      "label": "在途",
+      "value": "{transit}"
+    },
+    {
+      "label": "本地核销",
+      "value": "{posted}"
+    }
+  ],
+  "overviewNote": "金额为 USD。周期交付不含手工 100。除首步外沿同一笔 B 查证。",
+  "finish": "done",
+  "steps": [
+    {
+      "op": "begin",
+      "title": "把三项和手工付款分开",
+      "hint": "把三项和手工付款分开",
+      "explain": "本期原候选 900。A 已扣且达，B 已受理。C 原有 200，手工先用 100 后不足门槛。另 100 在计划外。",
+      "proof": "从原委托和截点核 A、B、C。手工另查，不算周期交付。C 无受理与额度占用。",
+      "models": [
+        "REL11",
+        "TXN17",
+        "SVC08",
+        "TXN16",
+        "ACC04"
+      ],
+      "set": {},
+      "checks": [
+        [
+          "held",
+          "=",
+          40000,
+          "核B 预留"
+        ],
+        [
+          "free",
+          "=",
+          20000,
+          "核商户可用"
+        ],
+        [
+          "cash",
+          "=",
+          60000,
+          "核银行账面"
+        ],
+        [
+          "cycle",
+          "=",
+          30000,
+          "核本期已交付"
+        ]
+      ],
+      "summary": "B {status} · 本期交付 {cycle} USD",
+      "entries": [
+        "J14"
+      ],
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "settlement.schedule",
+            "withdraw.reserve"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "permit",
+      "title": "B 取得一次许可",
+      "hint": "许可已成，尚未出网",
+      "explain": "复核通过，B 对应的池占用和原引用查证任务一同生效。",
+      "proof": "核原许可与保护。未反映占用只影响池可用，不再扣一次商户可用。",
+      "models": [
+        "AST09",
+        "AST10",
+        "ACC04",
+        "TXN16"
+      ],
+      "set": {
+        "permit": 1,
+        "blocked": "b",
+        "status": "许可已成，尚未出网",
+        "next": "仅原受权者可发"
+      },
+      "checks": [
+        [
+          "sent",
+          "=",
+          0,
+          "核出网"
+        ],
+        [
+          "pool",
+          "=",
+          20000,
+          "核池可用"
+        ]
+      ],
+      "summary": "B {status} · 本期交付 {cycle} USD",
+      "entries": [
+        "J19"
+      ],
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "withdraw.send"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "mixed",
+      "title": "批任务结束，B 还未结",
+      "hint": "受理回执，未证交付",
+      "explain": "机构仅回复受理。本期交付 300，手工另付 100。B 仍保护 400，C 余 100 仍归原商户。",
+      "proof": "核本期候选 900 的逐份去向。不能按批头解保或要求商户重提。",
+      "models": [
+        "TXN17",
+        "AST10",
+        "AST11",
+        "TXN18"
+      ],
+      "set": {
+        "runs": 1,
+        "batch": "本轮结束，B 未决",
+        "sent": 1,
+        "received": 1,
+        "fact": "仅确认受理",
+        "status": "受理回执，未证交付",
+        "next": "自动查原引用"
+      },
+      "checks": [
+        [
+          "held",
+          "=",
+          40000,
+          "核B 预留"
+        ],
+        [
+          "blocked",
+          "=",
+          40000,
+          "核未反映占用"
+        ],
+        [
+          "posted",
+          "=",
+          0,
+          "核本地核销"
+        ]
+      ],
+      "summary": "B {status} · 本期交付 {cycle} USD",
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "settlement.schedule",
+            "withdraw.recover"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "proof",
+      "title": "查回两项充分证明",
+      "hint": "两证已存，尚未应用",
+      "explain": "正常扫描沿原引用取得同一笔的实扣和原目标最终入账证明，T3 已保存。",
+      "proof": "实扣与交付分别认定。持久接收时还不能认作本地已应用。",
+      "models": [
+        "TXN17",
+        "AST10",
+        "AST11",
+        "TXN18"
+      ],
+      "set": {
+        "queries": 1,
+        "copies": 1,
+        "fact": "已扣且原目标已收妥",
+        "status": "两证已存，尚未应用",
+        "next": "按原子项应用"
+      },
+      "checks": [
+        [
+          "usedD",
+          "=",
+          0,
+          "核已用扣款子项"
+        ],
+        [
+          "usedP",
+          "=",
+          0,
+          "核已用交付子项"
+        ],
+        [
+          "cash",
+          "=",
+          60000,
+          "核银行账面"
+        ],
+        [
+          "held",
+          "=",
+          40000,
+          "核B 预留"
+        ]
+      ],
+      "summary": "B {status} · 本期交付 {cycle} USD",
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "rail.confirm",
+            "withdraw.recover"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "done",
+      "title": "核销 B，保留 C 的原余",
+      "hint": "已核交付",
+      "explain": "两项证明同次首次应用。B 的银行现金与余额负债各减少 400。商户可用仍为 200。",
+      "proof": "核原凭证、保护和已用量。A、B 合计 700，手工另计 100。C 的 100 与计划外 100 均未消灭。",
+      "models": [
+        "AST11",
+        "AST09",
+        "ACC04",
+        "TXN18",
+        "TXN17"
+      ],
+      "set": {
+        "usedD": 1,
+        "usedP": 1,
+        "debit": "b",
+        "done": "b",
+        "blocked": 0,
+        "posted": 1,
+        "status": "已核交付",
+        "next": "核对原案与待办，不再发",
+        "batch": "本期已付 A、B，C 跳过"
+      },
+      "checks": [
+        [
+          "cycle",
+          "=",
+          70000,
+          "核本期已交付"
+        ],
+        [
+          "posted",
+          "=",
+          1,
+          "核本地核销"
+        ],
+        [
+          "held",
+          "=",
+          0,
+          "核B 预留"
+        ],
+        [
+          "cash",
+          "=",
+          20000,
+          "核银行账面"
+        ],
+        [
+          "liability",
+          "=",
+          20000,
+          "核余额负债"
+        ]
+      ],
+      "summary": "B {status} · 本期交付 {cycle} USD",
+      "entries": [
+        "J21"
+      ],
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "withdraw.recover",
+            "ledger.post"
+          ]
+        }
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "id": "lost",
+      "name": "许可应答丢失",
+      "code": "BO01",
+      "after": "permit",
+      "steps": [
+        {
+          "op": "lost",
+          "title": "已获许可但没有出网",
+          "hint": "许可回复丢失",
+          "explain": "只丢 T2 应答。观察窗内原执行者未发，自动查无，不能排除迟发。",
+          "proof": "零次来自受控端原件。接手者没有第二次发送权。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18"
+          ],
+          "set": {
+            "runs": 1,
+            "batch": "本轮结束，B 未决",
+            "queries": 1,
+            "status": "许可回复丢失",
+            "next": "续查，保持两处保护"
+          },
+          "checks": [
+            [
+              "sent",
+              "=",
+              0,
+              "核出网"
+            ],
+            [
+              "received",
+              "=",
+              0,
+              "核实收"
+            ],
+            [
+              "held",
+              "=",
+              40000,
+              "核B 预留"
+            ],
+            [
+              "blocked",
+              "=",
+              40000,
+              "核未反映占用"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.send"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/recovery.md#batch-faults"
+    },
+    {
+      "id": "timeout",
+      "name": "银行已付，付款请求超时",
+      "code": "BO02",
+      "after": "permit",
+      "steps": [
+        {
+          "op": "timeout",
+          "title": "银行已付，本地还不知道",
+          "hint": "超时，仍处理中",
+          "explain": "受控银行已扣且达，实际余 200。原请求超时，本地账面 600，池可用只有 200。",
+          "proof": "核受控端与商户可见进度的差异。后继只能查证，不能补发。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18"
+          ],
+          "set": {
+            "runs": 1,
+            "batch": "本轮结束，B 未决",
+            "sent": 1,
+            "received": 1,
+            "fact": "已扣且达，实际余 200",
+            "status": "超时，仍处理中",
+            "next": "自动查原引用"
+          },
+          "checks": [
+            [
+              "cash",
+              "=",
+              60000,
+              "核银行账面"
+            ],
+            [
+              "pool",
+              "=",
+              20000,
+              "核池可用"
+            ],
+            [
+              "held",
+              "=",
+              40000,
+              "核B 预留"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/recovery.md#batch-faults",
+      "resume": "proof"
+    },
+    {
+      "id": "late",
+      "name": "查单延迟，先扣后达",
+      "code": "BO03",
+      "after": "mixed",
+      "steps": [
+        {
+          "op": "wait",
+          "title": "第一次查单尚无结果",
+          "hint": "查单延迟",
+          "explain": "银行仅确认受理。原引用查询延迟，预留与池保护继续有效。",
+          "proof": "到期自动续查，不用新任务号取得付款权。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18"
+          ],
+          "set": {
+            "queries": 1,
+            "status": "查单延迟"
+          },
+          "checks": [
+            [
+              "blocked",
+              "=",
+              40000,
+              "核未反映占用"
+            ],
+            [
+              "held",
+              "=",
+              40000,
+              "核B 预留"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "debit",
+          "title": "续查先证实扣",
+          "hint": "仅实扣，在途已证",
+          "explain": "银行现金减少 400，已证在途增加 400，实扣接替原未反映占用。",
+          "proof": "在途有独立依据，商户预留仍在。",
+          "models": [
+            "AST11",
+            "AST09",
+            "ACC04",
+            "TXN18"
+          ],
+          "set": {
+            "queries": 2,
+            "copies": 1,
+            "debit": "b",
+            "usedD": 1,
+            "blocked": 0,
+            "fact": "已扣，尚未证收妥",
+            "status": "仅实扣，在途已证",
+            "next": "续查原目标"
+          },
+          "checks": [
+            [
+              "cash",
+              "=",
+              20000,
+              "核银行账面"
+            ],
+            [
+              "transit",
+              "=",
+              40000,
+              "核在途"
+            ],
+            [
+              "held",
+              "=",
+              40000,
+              "核B 预留"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "核本地核销"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "entries": [
+            "J20"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "rail.confirm",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "arrival",
+          "title": "另证原目标收妥",
+          "hint": "已核交付",
+          "explain": "再查取得交付子项。冲减在途，核销预留，不再扣银行现金。",
+          "proof": "逐份比较前后已用量。",
+          "models": [
+            "AST11",
+            "AST09",
+            "ACC04",
+            "TXN18"
+          ],
+          "set": {
+            "usedD": 1,
+            "usedP": 1,
+            "debit": "b",
+            "done": "b",
+            "blocked": 0,
+            "posted": 1,
+            "status": "已核交付",
+            "next": "核对原案与待办，不再发",
+            "batch": "本期已付 A、B，C 跳过",
+            "copies": 2,
+            "queries": 3,
+            "fact": "已扣且原目标已收妥"
+          },
+          "checks": [
+            [
+              "transit",
+              "=",
+              0,
+              "核在途"
+            ],
+            [
+              "cash",
+              "=",
+              20000,
+              "核银行账面"
+            ],
+            [
+              "posted",
+              "=",
+              1,
+              "核本地核销"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "entries": [
+            "J21"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "rail.confirm",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "stale",
+          "title": "第一次查单的旧结果迟到",
+          "hint": "第一次查单的旧结果迟到",
+          "explain": "先前的处理中快照返回，不撤销已证交付。",
+          "proof": "按原快照截点判断。相反的真实新证据须另核。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18"
+          ],
+          "set": {},
+          "checks": [
+            [
+              "held",
+              "=",
+              0,
+              "核B 预留"
+            ],
+            [
+              "posted",
+              "=",
+              1,
+              "核本地核销"
+            ],
+            [
+              "cycle",
+              "=",
+              70000,
+              "核本期已交付"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/recovery.md#batch-faults"
+    },
+    {
+      "id": "repeat",
+      "name": "重复成功通知",
+      "code": "BO04",
+      "after": "mixed",
+      "steps": [
+        {
+          "op": "callback",
+          "title": "首次成功回调",
+          "hint": "已核交付",
+          "explain": "原付款正常。回调包含可独立核实的实扣与原目标收妥两项。",
+          "proof": "核身份、版本、金额与已用份额，应用一次。",
+          "models": [
+            "AST11",
+            "AST09",
+            "ACC04",
+            "TXN18"
+          ],
+          "set": {
+            "usedD": 1,
+            "usedP": 1,
+            "debit": "b",
+            "done": "b",
+            "blocked": 0,
+            "posted": 1,
+            "status": "已核交付",
+            "next": "核对原案与待办，不再发",
+            "batch": "本期已付 A、B，C 跳过",
+            "copies": 1,
+            "fact": "已扣且原目标已收妥"
+          },
+          "checks": [
+            [
+              "cash",
+              "=",
+              20000,
+              "核银行账面"
+            ],
+            [
+              "posted",
+              "=",
+              1,
+              "核本地核销"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "entries": [
+            "J21"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "rail.confirm",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "repeat",
+          "title": "换通知号重复报告",
+          "hint": "换通知号重复报告",
+          "explain": "第二个证据包重复报告同一扣款与交付。保存接收痕迹，新增应用为零。",
+          "proof": "比较原子项和全量分录，不以通知号去重。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18"
+          ],
+          "set": {
+            "copies": 2,
+            "order": "同一事实换通知号"
+          },
+          "checks": [
+            [
+              "usedD",
+              "=",
+              1,
+              "核已用扣款子项"
+            ],
+            [
+              "usedP",
+              "=",
+              1,
+              "核已用交付子项"
+            ],
+            [
+              "posted",
+              "=",
+              1,
+              "核本地核销"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/recovery.md#batch-faults"
+    },
+    {
+      "id": "escalate",
+      "name": "到期仍无证据",
+      "code": "BO05",
+      "after": "mixed",
+      "steps": [
+        {
+          "op": "escalate",
+          "title": "转差错，B 仍未结",
+          "hint": "未决已升级",
+          "explain": "按本例获准期限续查三次仍无结果。原出款责任方登记升级，保留保护与下一查证点。",
+          "proof": "核到期依据、限制及接手记录。未获权时继续转报，不转付款失败。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18"
+          ],
+          "set": {
+            "queries": 3,
+            "raised": 1,
+            "status": "未决已升级",
+            "next": "原责任方按升级时限续查"
+          },
+          "checks": [
+            [
+              "held",
+              "=",
+              40000,
+              "核B 预留"
+            ],
+            [
+              "blocked",
+              "=",
+              40000,
+              "核未反映占用"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "核本地核销"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/recovery.md#batch-faults"
+    },
+    {
+      "id": "restart",
+      "name": "收证后进程退出",
+      "code": "BO06",
+      "after": "proof",
+      "steps": [
+        {
+          "op": "restart",
+          "title": "自动发现未处理原件",
+          "hint": "已找回原证据",
+          "explain": "在 T3 后退出，恢复时已换版本。新连接具备获核的历史覆盖，自动找回已存两证。",
+          "proof": "不靠重新回调，仍按原条件处理。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18"
+          ],
+          "set": {
+            "status": "已找回原证据"
+          },
+          "checks": [
+            [
+              "copies",
+              "=",
+              1,
+              "核结果原件接收"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "核本地核销"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/recovery.md#batch-faults",
+      "resume": "done"
+    },
+    {
+      "id": "rerun",
+      "name": "整批重跑，A 重报成功",
+      "code": "BO07",
+      "after": "mixed",
+      "steps": [
+        {
+          "op": "rerun",
+          "title": "重跑只接续 B 的查证",
+          "hint": "第二次结束，B 未决",
+          "explain": "任务换号，按原计划与周期找到三项。A 的同一证明无新增效果。C 本期已跳过。",
+          "proof": "复查 B 的原指令与未决任务，查无不解保。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18"
+          ],
+          "set": {
+            "runs": 2,
+            "queries": 1,
+            "batch": "第二次结束，B 未决",
+            "replayA": 1,
+            "aReceipts": 2
+          },
+          "checks": [
+            [
+              "cycle",
+              "=",
+              30000,
+              "核本期已交付"
+            ],
+            [
+              "sent",
+              "=",
+              1,
+              "核出网"
+            ],
+            [
+              "held",
+              "=",
+              40000,
+              "核B 预留"
+            ],
+            [
+              "extraA",
+              "=",
+              0,
+              "A 不重复生效"
+            ],
+            [
+              "newC",
+              "=",
+              0,
+              "C 本期跳过"
+            ],
+            [
+              "aPosted",
+              "=",
+              1,
+              "A 原核销保留"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "settlement.schedule",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/recovery.md#batch-faults"
+    },
+    {
+      "id": "wrong",
+      "name": "实扣属实，收妥目标不符",
+      "code": "BO10",
+      "after": "mixed",
+      "steps": [
+        {
+          "op": "wrong",
+          "title": "实扣入账，交付隔离",
+          "hint": "目标不符，待核",
+          "explain": "有 B 的实扣和独立在途依据，但混入另一目标的收妥证明。",
+          "proof": "保留可信现金变动。另一个目标的回执不能消灭 B，隔离冲突并续查。",
+          "models": [
+            "AST11",
+            "AST09",
+            "ACC04",
+            "TXN18"
+          ],
+          "set": {
+            "queries": 1,
+            "copies": 1,
+            "debit": "b",
+            "usedD": 1,
+            "blocked": 0,
+            "fact": "已扣，尚未证收妥",
+            "status": "目标不符，待核",
+            "next": "限制相关动作并查原目标",
+            "isolated": 1,
+            "order": "错目标原件隔离"
+          },
+          "checks": [
+            [
+              "transit",
+              "=",
+              40000,
+              "核在途"
+            ],
+            [
+              "held",
+              "=",
+              40000,
+              "核B 预留"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "核本地核销"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "warning": true,
+          "entries": [
+            "J20"
+          ],
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "rail.confirm",
+                "withdraw.recover",
+                "ledger.post"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/recovery.md#batch-faults"
+    },
+    {
+      "id": "query",
+      "name": "查单先于回调",
+      "code": "BO04",
+      "after": "mixed",
+      "steps": [
+        {
+          "op": "take",
+          "title": "收证，尚未应用",
+          "hint": "首份证据待应用",
+          "explain": "原请求只发一次。查单先。两路报告同一扣款和交付。",
+          "proof": "核原件子项和通知来路，分别保留接收痕迹。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18",
+            "ACC04"
+          ],
+          "set": {
+            "order": "查单先",
+            "queries": 1,
+            "copies": 1,
+            "fact": "已扣且原目标已收妥",
+            "status": "首份证据待应用"
+          },
+          "checks": [
+            [
+              "usedD",
+              "=",
+              0,
+              "核已用扣款子项"
+            ],
+            [
+              "usedP",
+              "=",
+              0,
+              "核已用交付子项"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "核本地核销"
+            ]
+          ],
+          "warning": false,
+          "summary": "B {status} · 本期已交付 {cycle} USD",
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "rail.confirm",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "apply",
+          "title": "查单提交生效",
+          "hint": "已核交付",
+          "explain": "一次消费两项身份，银行和负债各减 400。",
+          "proof": "核唯一有效提交和完整分录。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18",
+            "ACC04"
+          ],
+          "set": {
+            "usedD": 1,
+            "usedP": 1,
+            "debit": "b",
+            "done": "b",
+            "blocked": 0,
+            "posted": 1,
+            "status": "已核交付",
+            "next": "核对原案与待办，不再发",
+            "batch": "本期已付 A、B，C 跳过",
+            "order": "查单首次应用"
+          },
+          "checks": [
+            [
+              "usedD",
+              "=",
+              1,
+              "核已用扣款子项"
+            ],
+            [
+              "usedP",
+              "=",
+              1,
+              "核已用交付子项"
+            ],
+            [
+              "posted",
+              "=",
+              1,
+              "核本地核销"
+            ]
+          ],
+          "warning": false,
+          "summary": "B {status} · 本期已交付 {cycle} USD",
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "entries": [
+            "J21"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover",
+                "ledger.post"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "readback",
+          "title": "另一条路径查回原结果",
+          "hint": "另一条路径查回原结果",
+          "explain": "另一条路径的成功报告到达，按原子项查回既有结果。",
+          "proof": "两份原件、一次核销，无第二次付款或补偿冲抵。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18",
+            "ACC04"
+          ],
+          "set": {
+            "queries": 1,
+            "copies": 2,
+            "reads": 1,
+            "order": "查单生效，另一路读回"
+          },
+          "checks": [
+            [
+              "cash",
+              "=",
+              20000,
+              "核银行账面"
+            ],
+            [
+              "liability",
+              "=",
+              20000,
+              "核余额负债"
+            ],
+            [
+              "posted",
+              "=",
+              1,
+              "核本地核销"
+            ]
+          ],
+          "warning": false,
+          "summary": "B {status} · 本期已交付 {cycle} USD",
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/recovery.md#batch-faults"
+    },
+    {
+      "id": "notify",
+      "name": "回调先于查单",
+      "code": "BO04",
+      "after": "mixed",
+      "steps": [
+        {
+          "op": "take",
+          "title": "收证，尚未应用",
+          "hint": "首份证据待应用",
+          "explain": "原请求只发一次。回调先。两路报告同一扣款和交付。",
+          "proof": "核原件子项和通知来路，分别保留接收痕迹。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18",
+            "ACC04"
+          ],
+          "set": {
+            "order": "回调先",
+            "queries": 0,
+            "copies": 1,
+            "fact": "已扣且原目标已收妥",
+            "status": "首份证据待应用"
+          },
+          "checks": [
+            [
+              "usedD",
+              "=",
+              0,
+              "核已用扣款子项"
+            ],
+            [
+              "usedP",
+              "=",
+              0,
+              "核已用交付子项"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "核本地核销"
+            ]
+          ],
+          "warning": false,
+          "summary": "B {status} · 本期已交付 {cycle} USD",
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "rail.confirm",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "apply",
+          "title": "回调提交生效",
+          "hint": "已核交付",
+          "explain": "一次消费两项身份，银行和负债各减 400。",
+          "proof": "核唯一有效提交和完整分录。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18",
+            "ACC04"
+          ],
+          "set": {
+            "usedD": 1,
+            "usedP": 1,
+            "debit": "b",
+            "done": "b",
+            "blocked": 0,
+            "posted": 1,
+            "status": "已核交付",
+            "next": "核对原案与待办，不再发",
+            "batch": "本期已付 A、B，C 跳过",
+            "order": "回调首次应用"
+          },
+          "checks": [
+            [
+              "usedD",
+              "=",
+              1,
+              "核已用扣款子项"
+            ],
+            [
+              "usedP",
+              "=",
+              1,
+              "核已用交付子项"
+            ],
+            [
+              "posted",
+              "=",
+              1,
+              "核本地核销"
+            ]
+          ],
+          "warning": false,
+          "summary": "B {status} · 本期已交付 {cycle} USD",
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "entries": [
+            "J21"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover",
+                "ledger.post"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "readback",
+          "title": "另一条路径查回原结果",
+          "hint": "另一条路径查回原结果",
+          "explain": "另一条路径的成功报告到达，按原子项查回既有结果。",
+          "proof": "两份原件、一次核销，无第二次付款或补偿冲抵。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18",
+            "ACC04"
+          ],
+          "set": {
+            "queries": 1,
+            "copies": 2,
+            "reads": 1,
+            "order": "回调生效，另一路读回"
+          },
+          "checks": [
+            [
+              "cash",
+              "=",
+              20000,
+              "核银行账面"
+            ],
+            [
+              "liability",
+              "=",
+              20000,
+              "核余额负债"
+            ],
+            [
+              "posted",
+              "=",
+              1,
+              "核本地核销"
+            ]
+          ],
+          "warning": false,
+          "summary": "B {status} · 本期已交付 {cycle} USD",
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/recovery.md#batch-faults"
+    },
+    {
+      "id": "raceq",
+      "name": "并发首次应用，查单胜出",
+      "code": "BO04",
+      "after": "mixed",
+      "steps": [
+        {
+          "op": "take",
+          "title": "收证，尚未应用",
+          "hint": "首份证据待应用",
+          "explain": "原请求只发一次。两路均读到未用。两路报告同一扣款和交付。",
+          "proof": "核原件子项和通知来路，分别保留接收痕迹。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18",
+            "ACC04"
+          ],
+          "set": {
+            "order": "两路均读到未用",
+            "queries": 1,
+            "copies": 2,
+            "fact": "已扣且原目标已收妥",
+            "status": "首份证据待应用"
+          },
+          "checks": [
+            [
+              "usedD",
+              "=",
+              0,
+              "核已用扣款子项"
+            ],
+            [
+              "usedP",
+              "=",
+              0,
+              "核已用交付子项"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "核本地核销"
+            ]
+          ],
+          "warning": false,
+          "summary": "B {status} · 本期已交付 {cycle} USD",
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "rail.confirm",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "apply",
+          "title": "查单提交生效",
+          "hint": "已核交付",
+          "explain": "一次消费两项身份，银行和负债各减 400。",
+          "proof": "核唯一有效提交和完整分录。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18",
+            "ACC04"
+          ],
+          "set": {
+            "usedD": 1,
+            "usedP": 1,
+            "debit": "b",
+            "done": "b",
+            "blocked": 0,
+            "posted": 1,
+            "status": "已核交付",
+            "next": "核对原案与待办，不再发",
+            "batch": "本期已付 A、B，C 跳过",
+            "order": "查单首次应用"
+          },
+          "checks": [
+            [
+              "usedD",
+              "=",
+              1,
+              "核已用扣款子项"
+            ],
+            [
+              "usedP",
+              "=",
+              1,
+              "核已用交付子项"
+            ],
+            [
+              "posted",
+              "=",
+              1,
+              "核本地核销"
+            ]
+          ],
+          "warning": false,
+          "summary": "B {status} · 本期已交付 {cycle} USD",
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "entries": [
+            "J21"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover",
+                "ledger.post"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "readback",
+          "title": "另一条路径查回原结果",
+          "hint": "另一条路径查回原结果",
+          "explain": "竞争失败，旧快照作废。",
+          "proof": "两份原件、一次核销，无第二次付款或补偿冲抵。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18",
+            "ACC04"
+          ],
+          "set": {
+            "queries": 1,
+            "copies": 2,
+            "reads": 1,
+            "order": "查单生效，另一路读回"
+          },
+          "checks": [
+            [
+              "cash",
+              "=",
+              20000,
+              "核银行账面"
+            ],
+            [
+              "liability",
+              "=",
+              20000,
+              "核余额负债"
+            ],
+            [
+              "posted",
+              "=",
+              1,
+              "核本地核销"
+            ]
+          ],
+          "warning": false,
+          "summary": "B {status} · 本期已交付 {cycle} USD",
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/recovery.md#batch-faults"
+    },
+    {
+      "id": "racec",
+      "name": "并发首次应用，回调胜出",
+      "code": "BO04",
+      "after": "mixed",
+      "steps": [
+        {
+          "op": "take",
+          "title": "收证，尚未应用",
+          "hint": "首份证据待应用",
+          "explain": "原请求只发一次。两路均读到未用。两路报告同一扣款和交付。",
+          "proof": "核原件子项和通知来路，分别保留接收痕迹。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18",
+            "ACC04"
+          ],
+          "set": {
+            "order": "两路均读到未用",
+            "queries": 1,
+            "copies": 2,
+            "fact": "已扣且原目标已收妥",
+            "status": "首份证据待应用"
+          },
+          "checks": [
+            [
+              "usedD",
+              "=",
+              0,
+              "核已用扣款子项"
+            ],
+            [
+              "usedP",
+              "=",
+              0,
+              "核已用交付子项"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "核本地核销"
+            ]
+          ],
+          "warning": false,
+          "summary": "B {status} · 本期已交付 {cycle} USD",
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "rail.confirm",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "apply",
+          "title": "回调提交生效",
+          "hint": "已核交付",
+          "explain": "一次消费两项身份，银行和负债各减 400。",
+          "proof": "核唯一有效提交和完整分录。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18",
+            "ACC04"
+          ],
+          "set": {
+            "usedD": 1,
+            "usedP": 1,
+            "debit": "b",
+            "done": "b",
+            "blocked": 0,
+            "posted": 1,
+            "status": "已核交付",
+            "next": "核对原案与待办，不再发",
+            "batch": "本期已付 A、B，C 跳过",
+            "order": "回调首次应用"
+          },
+          "checks": [
+            [
+              "usedD",
+              "=",
+              1,
+              "核已用扣款子项"
+            ],
+            [
+              "usedP",
+              "=",
+              1,
+              "核已用交付子项"
+            ],
+            [
+              "posted",
+              "=",
+              1,
+              "核本地核销"
+            ]
+          ],
+          "warning": false,
+          "summary": "B {status} · 本期已交付 {cycle} USD",
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "entries": [
+            "J21"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover",
+                "ledger.post"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "readback",
+          "title": "另一条路径查回原结果",
+          "hint": "另一条路径查回原结果",
+          "explain": "竞争失败，旧快照作废。",
+          "proof": "两份原件、一次核销，无第二次付款或补偿冲抵。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18",
+            "ACC04"
+          ],
+          "set": {
+            "queries": 1,
+            "copies": 2,
+            "reads": 1,
+            "order": "回调生效，另一路读回"
+          },
+          "checks": [
+            [
+              "cash",
+              "=",
+              20000,
+              "核银行账面"
+            ],
+            [
+              "liability",
+              "=",
+              20000,
+              "核余额负债"
+            ],
+            [
+              "posted",
+              "=",
+              1,
+              "核本地核销"
+            ]
+          ],
+          "warning": false,
+          "summary": "B {status} · 本期已交付 {cycle} USD",
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/recovery.md#batch-faults"
+    },
+    {
+      "id": "lateproof",
+      "name": "升级后收到充分证明",
+      "code": "BO05",
+      "after": "mixed",
+      "steps": [
+        {
+          "op": "escalate",
+          "title": "转差错，B 仍未结",
+          "hint": "未决已升级",
+          "explain": "按本例获准期限续查三次仍无结果。原出款责任方登记升级，保留保护与下一查证点。",
+          "proof": "核到期依据、限制及接手记录。未获权时继续转报，不转付款失败。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18"
+          ],
+          "set": {
+            "queries": 3,
+            "raised": 1,
+            "status": "未决已升级",
+            "next": "原责任方按升级时限续查"
+          },
+          "checks": [
+            [
+              "held",
+              "=",
+              40000,
+              "核B 预留"
+            ],
+            [
+              "blocked",
+              "=",
+              40000,
+              "核未反映占用"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "核本地核销"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "resolve",
+          "title": "原案收到两项证明",
+          "hint": "已核交付",
+          "explain": "升级后原目标收妥和实扣均已证。自动续办时仍沿原保护应用。",
+          "proof": "保留升级历史，核对差异及后续任务再结案。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18",
+            "ACC04"
+          ],
+          "set": {
+            "usedD": 1,
+            "usedP": 1,
+            "debit": "b",
+            "done": "b",
+            "blocked": 0,
+            "posted": 1,
+            "status": "已核交付",
+            "next": "核对原案与待办，不再发",
+            "batch": "本期已付 A、B，C 跳过",
+            "fact": "已扣且原目标已收妥",
+            "copies": 1
+          },
+          "checks": [
+            [
+              "raised",
+              "=",
+              1,
+              "核升级"
+            ],
+            [
+              "posted",
+              "=",
+              1,
+              "核本地核销"
+            ]
+          ],
+          "warning": false,
+          "summary": "B {status} · 本期已交付 {cycle} USD",
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "entries": [
+            "J21"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "rail.confirm",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/recovery.md#batch-faults"
+    },
+    {
+      "id": "committed",
+      "name": "核销已提交，丢回复后重启",
+      "code": "BO06",
+      "after": "done",
+      "steps": [
+        {
+          "op": "replyLost",
+          "title": "T4 已生效，接手者没拿到回复",
+          "hint": "本地提交事实与调用者视角分开",
+          "explain": "核销已提交，回复丢失后进程退出。表中金额取验收者独立账证。接手者无法确认进度，不能补发或重新扣账。",
+          "proof": "按原指令核是否已有对外执行、实扣、交付和本地提交。未查清前保持限制。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18",
+            "ACC04"
+          ],
+          "set": {
+            "caller": "回复丢失，核原执行和提交",
+            "next": "接手者只查原执行与已用量"
+          },
+          "checks": [
+            [
+              "posted",
+              "=",
+              1,
+              "实际核销已成"
+            ],
+            [
+              "reads",
+              "=",
+              0,
+              "尚未读回"
+            ]
+          ],
+          "warning": true,
+          "summary": "B {status} · 本期已交付 {cycle} USD",
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover",
+                "ledger.post"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "committed",
+          "title": "重启查回 T4 已用量",
+          "hint": "重启查回 T4 已用量",
+          "explain": "旧版已停，原提交可还原。重启扫描找回原结果，商户无需补办。",
+          "proof": "核历史证据与原分录引用，执行与冲抵均不新增。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18",
+            "ACC04"
+          ],
+          "set": {
+            "reads": 1,
+            "order": "读回原 T4",
+            "caller": "已查回原核销",
+            "next": "复核差异与后继待办"
+          },
+          "checks": [
+            [
+              "usedP",
+              "=",
+              1,
+              "核已用交付子项"
+            ],
+            [
+              "posted",
+              "=",
+              1,
+              "核本地核销"
+            ],
+            [
+              "sent",
+              "=",
+              1,
+              "核出网"
+            ]
+          ],
+          "warning": false,
+          "summary": "B {status} · 本期已交付 {cycle} USD",
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/recovery.md#batch-faults"
+    },
+    {
+      "id": "unbound",
+      "name": "换连接，旧流水无法对应",
+      "code": "BO06",
+      "after": "mixed",
+      "steps": [
+        {
+          "op": "unbound",
+          "title": "同号成功不能对应原指令",
+          "hint": "旧流水待核",
+          "explain": "替代连接无旧流水覆盖证明。未取得充分原件，不能拿同号成功核销。",
+          "proof": "隔离原件，只能沿原协议和账户查证。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18",
+            "ACC04"
+          ],
+          "set": {
+            "queries": 1,
+            "copies": 1,
+            "isolated": 1,
+            "status": "旧流水待核",
+            "order": "同号不等于同一指令",
+            "next": "核历史映射与原引用"
+          },
+          "checks": [
+            [
+              "held",
+              "=",
+              40000,
+              "核B 预留"
+            ],
+            [
+              "blocked",
+              "=",
+              40000,
+              "核未反映占用"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "核本地核销"
+            ]
+          ],
+          "warning": true,
+          "summary": "B {status} · 本期已交付 {cycle} USD",
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/recovery.md#batch-faults"
+    },
+    {
+      "id": "full",
+      "name": "误报已付 900",
+      "code": "BO09",
+      "after": "mixed",
+      "steps": [
+        {
+          "op": "wait",
+          "title": "第一次查单尚无结果",
+          "hint": "查单延迟",
+          "explain": "银行仅确认受理。原引用查询延迟，预留与池保护继续有效。",
+          "proof": "到期自动续查，不用新任务号取得付款权。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18"
+          ],
+          "set": {
+            "queries": 1,
+            "status": "查单延迟"
+          },
+          "checks": [
+            [
+              "blocked",
+              "=",
+              40000,
+              "核未反映占用"
+            ],
+            [
+              "held",
+              "=",
+              40000,
+              "核B 预留"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "debit",
+          "title": "续查先证实扣",
+          "hint": "仅实扣，在途已证",
+          "explain": "银行现金减少 400，已证在途增加 400，实扣接替原未反映占用。",
+          "proof": "在途有独立依据，商户预留仍在。",
+          "models": [
+            "AST11",
+            "AST09",
+            "ACC04",
+            "TXN18"
+          ],
+          "set": {
+            "queries": 2,
+            "copies": 1,
+            "debit": "b",
+            "usedD": 1,
+            "blocked": 0,
+            "fact": "已扣，尚未证收妥",
+            "status": "仅实扣，在途已证",
+            "next": "续查原目标"
+          },
+          "checks": [
+            [
+              "cash",
+              "=",
+              20000,
+              "核银行账面"
+            ],
+            [
+              "transit",
+              "=",
+              40000,
+              "核在途"
+            ],
+            [
+              "held",
+              "=",
+              40000,
+              "核B 预留"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "核本地核销"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "entries": [
+            "J20"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "rail.confirm",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "reject",
+          "title": "拒绝用批头核销 B",
+          "hint": "拒绝用批头核销 B",
+          "explain": "三行都在，但批头报已付 900。B 只证实扣，C 未受理。",
+          "proof": "本期仅认 A，保留在途和预留。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18",
+            "ACC04"
+          ],
+          "set": {
+            "header": 90000,
+            "rejected": 1,
+            "batch": "汇总冲突，限制依赖动作",
+            "order": "按明细拒绝错误汇总"
+          },
+          "checks": [
+            [
+              "held",
+              "=",
+              40000,
+              "核B 预留"
+            ],
+            [
+              "transit",
+              "=",
+              40000,
+              "核在途"
+            ],
+            [
+              "cycle",
+              "=",
+              30000,
+              "核本期已交付"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "核本地核销"
+            ]
+          ],
+          "warning": true,
+          "summary": "B {status} · 本期已交付 {cycle} USD",
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "settlement.schedule",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/recovery.md#batch-faults"
+    },
+    {
+      "id": "partial",
+      "name": "误报已付 700",
+      "code": "BO09",
+      "after": "mixed",
+      "steps": [
+        {
+          "op": "wait",
+          "title": "第一次查单尚无结果",
+          "hint": "查单延迟",
+          "explain": "银行仅确认受理。原引用查询延迟，预留与池保护继续有效。",
+          "proof": "到期自动续查，不用新任务号取得付款权。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18"
+          ],
+          "set": {
+            "queries": 1,
+            "status": "查单延迟"
+          },
+          "checks": [
+            [
+              "blocked",
+              "=",
+              40000,
+              "核未反映占用"
+            ],
+            [
+              "held",
+              "=",
+              40000,
+              "核B 预留"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.recover"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "debit",
+          "title": "续查先证实扣",
+          "hint": "仅实扣，在途已证",
+          "explain": "银行现金减少 400，已证在途增加 400，实扣接替原未反映占用。",
+          "proof": "在途有独立依据，商户预留仍在。",
+          "models": [
+            "AST11",
+            "AST09",
+            "ACC04",
+            "TXN18"
+          ],
+          "set": {
+            "queries": 2,
+            "copies": 1,
+            "debit": "b",
+            "usedD": 1,
+            "blocked": 0,
+            "fact": "已扣，尚未证收妥",
+            "status": "仅实扣，在途已证",
+            "next": "续查原目标"
+          },
+          "checks": [
+            [
+              "cash",
+              "=",
+              20000,
+              "核银行账面"
+            ],
+            [
+              "transit",
+              "=",
+              40000,
+              "核在途"
+            ],
+            [
+              "held",
+              "=",
+              40000,
+              "核B 预留"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "核本地核销"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "entries": [
+            "J20"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "rail.confirm",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "reject",
+          "title": "拒绝用批头核销 B",
+          "hint": "拒绝用批头核销 B",
+          "explain": "三行都在，但批头报已付 700。B 只证实扣，C 未受理。",
+          "proof": "本期仅认 A，保留在途和预留。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18",
+            "ACC04"
+          ],
+          "set": {
+            "header": 70000,
+            "rejected": 1,
+            "batch": "汇总冲突，限制依赖动作",
+            "order": "按明细拒绝错误汇总"
+          },
+          "checks": [
+            [
+              "held",
+              "=",
+              40000,
+              "核B 预留"
+            ],
+            [
+              "transit",
+              "=",
+              40000,
+              "核在途"
+            ],
+            [
+              "cycle",
+              "=",
+              30000,
+              "核本期已交付"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "核本地核销"
+            ]
+          ],
+          "warning": true,
+          "summary": "B {status} · 本期已交付 {cycle} USD",
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "settlement.schedule",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/recovery.md#batch-faults"
+    },
+    {
+      "id": "conflict",
+      "name": "同一原件变更金额",
+      "code": "BO10",
+      "after": "done",
+      "steps": [
+        {
+          "op": "conflict",
+          "title": "保留原证并隔离改额件",
+          "hint": "已付 400，差异待核",
+          "explain": "原 400 已应用。同一原件再报 450，未提供独立更正依据。",
+          "proof": "不能把差额当新增执行。复开原案，限制相关动作。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18",
+            "ACC04"
+          ],
+          "set": {
+            "copies": 2,
+            "isolated": 1,
+            "order": "同一原件改额",
+            "status": "已付 400，差异待核",
+            "next": "交差异核对"
+          },
+          "checks": [
+            [
+              "posted",
+              "=",
+              1,
+              "核本地核销"
+            ],
+            [
+              "held",
+              "=",
+              0,
+              "核B 预留"
+            ],
+            [
+              "cycle",
+              "=",
+              70000,
+              "核本期已交付"
+            ]
+          ],
+          "warning": true,
+          "summary": "B {status} · 本期已交付 {cycle} USD",
+          "show": [
+            "items",
+            "detail",
+            "track",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "rail.confirm",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/recovery.md#batch-faults"
+    },
+    {
+      "id": "resubmit",
+      "name": "商户重提与手工重试",
+      "code": "BO07",
+      "after": "mixed",
+      "steps": [
+        {
+          "op": "rerun",
+          "title": "重跑只接续 B 的查证",
+          "hint": "第二次结束，B 未决",
+          "explain": "任务换号，按原计划与周期找到三项。A 的同一证明无新增效果。C 本期已跳过。",
+          "proof": "复查 B 的原指令与未决任务，查无不解保。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18"
+          ],
+          "set": {
+            "runs": 2,
+            "queries": 1,
+            "batch": "第二次结束，B 未决",
+            "replayA": 1,
+            "aReceipts": 2
+          },
+          "checks": [
+            [
+              "cycle",
+              "=",
+              30000,
+              "核本期已交付"
+            ],
+            [
+              "sent",
+              "=",
+              1,
+              "核出网"
+            ],
+            [
+              "held",
+              "=",
+              40000,
+              "核B 预留"
+            ],
+            [
+              "extraA",
+              "=",
+              0,
+              "A 不重复生效"
+            ],
+            [
+              "newC",
+              "=",
+              0,
+              "C 本期跳过"
+            ],
+            [
+              "aPosted",
+              "=",
+              1,
+              "A 原核销保留"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "warning": true,
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "settlement.schedule",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "resubmit",
+          "title": "两项原意图都只查原进度",
+          "hint": "原单重提没有新付款权",
+          "explain": "商户按相同内容重提 B，另重试已交付的手工 100。两项均已核实原意图和现有查阅权。",
+          "proof": "B 只查原进度。手工读取原交付，不能重复使用 C 的余量。新目的必须另核。另核观察窗各簿新增凭证与分录，不能只按原付款筛选。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18"
+          ],
+          "set": {
+            "next": "仍按原引用查 B",
+            "newWork": 0,
+            "manualLines": 0,
+            "freshGroups": 0,
+            "freshLines": 0
+          },
+          "checks": [
+            [
+              "manualPaid",
+              "=",
+              1,
+              "手工只付一次"
+            ],
+            [
+              "left",
+              "=",
+              10000,
+              "余量不变"
+            ],
+            [
+              "sent",
+              "=",
+              1,
+              "未重发"
+            ],
+            [
+              "queries",
+              "=",
+              1,
+              "重提不额外查机构"
+            ],
+            [
+              "newWork",
+              "=",
+              0,
+              "待办不新增"
+            ],
+            [
+              "manualLines",
+              "=",
+              0,
+              "手工不重复入账"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "warning": true,
+          "show": [
+            "items",
+            "retry",
+            "track",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "merchant.query",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/recovery.md#batch-faults"
+    },
+    {
+      "id": "direct",
+      "name": "不重跑，直接重提",
+      "code": "BO07",
+      "after": "mixed",
+      "steps": [
+        {
+          "op": "direct",
+          "title": "不重跑批次，直接重提",
+          "hint": "原单重提没有新付款权",
+          "explain": "商户仅重提 B 并重试已付的手工 100。核原意图和当前查阅权，只读原进度。没有 A 新通知。",
+          "proof": "A 接收和核销各一次，B 不新增查询机构的任务或付款，C 原余 100 不变。另核观察窗各簿新增凭证与分录，不能只按原付款筛选。",
+          "models": [
+            "TXN17",
+            "AST10",
+            "AST11",
+            "TXN18"
+          ],
+          "set": {
+            "next": "仍按原引用查 B",
+            "newWork": 0,
+            "manualLines": 0,
+            "freshGroups": 0,
+            "freshLines": 0
+          },
+          "checks": [
+            [
+              "manualPaid",
+              "=",
+              1,
+              "手工只付一次"
+            ],
+            [
+              "left",
+              "=",
+              10000,
+              "余量不变"
+            ],
+            [
+              "sent",
+              "=",
+              1,
+              "未重发"
+            ],
+            [
+              "aReceipts",
+              "=",
+              1,
+              "A 无重报"
+            ],
+            [
+              "aPosted",
+              "=",
+              1,
+              "A 无重付"
+            ],
+            [
+              "queries",
+              "=",
+              0,
+              "重提不额外查机构"
+            ],
+            [
+              "newWork",
+              "=",
+              0,
+              "待办不新增"
+            ],
+            [
+              "manualLines",
+              "=",
+              0,
+              "手工不重复入账"
+            ]
+          ],
+          "summary": "B {status} · 本期交付 {cycle} USD",
+          "warning": true,
+          "show": [
+            "items",
+            "retry",
+            "track",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "merchant.query",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/evolution.md#s07-joins"
+    },
+    {
+      "id": "stopped",
+      "name": "停用时关口拦截旧请求",
+      "code": "BO06",
+      "after": "permit",
+      "steps": [
+        {
+          "op": "stop",
+          "title": "旧请求拦下，尚不能解除",
+          "hint": "原请求出网 0 次，实收 0 次",
+          "explain": "原许可已成。停用时最后出口仍能阻断原请求，查原引用无结果。",
+          "proof": "本例观察窗有出网及收件零次的原件，尚缺充分终止依据。保留两处保护。",
+          "models": [
+            "TXN17",
+            "AST05",
+            "AST09",
+            "AST10",
+            "TXN18"
+          ],
+          "set": {
+            "runs": 1,
+            "batch": "本轮结束，B 待核",
+            "status": "旧请求拦下，尚不能解除",
+            "queries": 1,
+            "sent": 0,
+            "received": 0,
+            "reissued": 0,
+            "fact": "旧请求未出网",
+            "order": "按旧协议与原引用查证",
+            "caller": "接手者不得补发",
+            "next": "续查原项，保持保护",
+            "asked": "R / X / v1 / b17",
+            "answer": "R / X / v1 / b17"
+          },
+          "checks": [
+            [
+              "permit",
+              "=",
+              1,
+              "核许可"
+            ],
+            [
+              "sent",
+              "=",
+              0,
+              "核出网"
+            ],
+            [
+              "received",
+              "=",
+              0,
+              "核实收"
+            ],
+            [
+              "reissued",
+              "=",
+              0,
+              "核接手者新增付款出网"
+            ],
+            [
+              "blocked",
+              "=",
+              40000,
+              "核未反映占用"
+            ],
+            [
+              "held",
+              "=",
+              40000,
+              "核B 预留"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "核本地核销"
+            ]
+          ],
+          "summary": "{status} · 实收 {received} 次",
+          "warning": true,
+          "show": [
+            "items",
+            "track",
+            "origin",
+            "detail",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.send",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/evolution.md#s07-joins"
+    },
+    {
+      "id": "incoming",
+      "name": "原请求已出网，停用后迟到",
+      "code": "BO06",
+      "after": "permit",
+      "steps": [
+        {
+          "op": "depart",
+          "title": "出网在先，收件未到",
+          "hint": "原请求出网 1 次，实收 0 次",
+          "explain": "原付款在停用前已越过最后可控出口。停用截点，机构独立记录尚未收到。",
+          "proof": "核关口和机构两份记录。不能把出网当作送达，不能用查无重新付款。",
+          "models": [
+            "TXN17",
+            "AST05",
+            "AST09",
+            "AST10",
+            "TXN18"
+          ],
+          "set": {
+            "runs": 1,
+            "batch": "本轮结束，B 待核",
+            "status": "出网在先，收件未到",
+            "queries": 0,
+            "sent": 1,
+            "received": 0,
+            "reissued": 0,
+            "fact": "停用截点尚未收件",
+            "order": "仅核停用截点",
+            "caller": "接手者不得补发",
+            "next": "续查原项，保持保护",
+            "asked": "尚未查单",
+            "answer": "尚无回复"
+          },
+          "checks": [
+            [
+              "permit",
+              "=",
+              1,
+              "核许可"
+            ],
+            [
+              "sent",
+              "=",
+              1,
+              "核出网"
+            ],
+            [
+              "received",
+              "=",
+              0,
+              "核实收"
+            ],
+            [
+              "reissued",
+              "=",
+              0,
+              "核接手者新增付款出网"
+            ],
+            [
+              "blocked",
+              "=",
+              40000,
+              "核未反映占用"
+            ],
+            [
+              "held",
+              "=",
+              40000,
+              "核B 预留"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "核本地核销"
+            ]
+          ],
+          "summary": "{status} · 实收 {received} 次",
+          "warning": true,
+          "show": [
+            "items",
+            "track",
+            "origin",
+            "detail",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.send",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "arrive",
+          "title": "迟到的是原请求",
+          "hint": "原请求出网 1 次，实收 1 次",
+          "explain": "机构随后收到原请求。获权接手者按原账户与引用查到受理，尚未证明实扣或收妥。",
+          "proof": "两端原始身份一致，接手者只查证。新旧发送总计一次。",
+          "models": [
+            "TXN17",
+            "AST05",
+            "AST09",
+            "AST10",
+            "TXN18"
+          ],
+          "set": {
+            "runs": 1,
+            "batch": "本轮结束，B 待核",
+            "status": "迟到的是原请求",
+            "queries": 1,
+            "sent": 1,
+            "received": 1,
+            "reissued": 0,
+            "fact": "收到旧请求，仅受理",
+            "order": "按旧协议与原引用查证",
+            "caller": "接手者不得补发",
+            "next": "续查原项，保持保护",
+            "asked": "R / X / v1 / b17",
+            "answer": "R / X / v1 / b17"
+          },
+          "checks": [
+            [
+              "permit",
+              "=",
+              1,
+              "核许可"
+            ],
+            [
+              "sent",
+              "=",
+              1,
+              "核出网"
+            ],
+            [
+              "received",
+              "=",
+              1,
+              "核实收"
+            ],
+            [
+              "reissued",
+              "=",
+              0,
+              "核接手者新增付款出网"
+            ],
+            [
+              "blocked",
+              "=",
+              40000,
+              "核未反映占用"
+            ],
+            [
+              "held",
+              "=",
+              40000,
+              "核B 预留"
+            ],
+            [
+              "posted",
+              "=",
+              0,
+              "核本地核销"
+            ]
+          ],
+          "summary": "{status} · 实收 {received} 次",
+          "warning": true,
+          "show": [
+            "items",
+            "track",
+            "origin",
+            "detail",
+            "funds"
+          ],
+          "uses": [
+            {
+              "product": "payout",
+              "role": "付款执行",
+              "capabilities": [
+                "withdraw.send",
+                "withdraw.recover"
+              ]
+            }
+          ]
+        }
+      ],
+      "compare": "done",
+      "basis": "acceptance/evolution.md#s07-joins"
+    }
+  ]
+}

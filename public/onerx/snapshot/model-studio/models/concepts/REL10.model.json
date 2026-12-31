@@ -1,0 +1,163 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "REL10",
+  "name": "操作身份与代表范围",
+  "group": "REL",
+  "topic": "REL2",
+  "owner": "control",
+  "status": "有据",
+  "summary": "每次明确真实身份、代表链、范围和入口",
+  "note": "换代表和旧任务重启均重核。原单查证另取当前授权",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "实际执行者是登录人员、员工、应用或任务身份。每次动作记录实际身份、入口与环境、调用会话或任务、所代表方、授权来源及版本、服务范围、目的、动作、目标和时间。代理链含原委托人与每段被授权人。代录员工实名留痕。",
+    "关系": "身份与商户为多对多。每次请求只激活一条明确的代表路径及对应范围。批量任务逐项绑定。party 提供参与方和代理关系。操作者、授权人、被代表人、受款人可以不同。应用不能从创建人员获取额外权限。",
+    "职责": "control 从可信入口解析身份，核实每段代表依据及交集。读取由各来源域在服务端按当前权限执行。任务保留发起者与实际执行身份，后台服务用自身受限的处置权限查旧单，不能冒用离职人员。",
+    "生命周期": "登记并建立代表范围 → 生效 → 暂停、过期或撤销。换代表或入口重取当前上下文，原会话、已排任务及下载链接在实际使用时重核。恢复需有效的新依据。旧单保留历史上下文，重启任务不得沿用旧授权新增风险。",
+    "约束": "交集取实际身份、完整代表链、商户和单元、入口环境、操作和目标范围。缺段、循环、超期或无转授权依据均不得扩权。主体和商户参数仅作选择条件。越权时列表、计数、详情、导出、下载、通知和错误均不暴露受限对象是否存在。不能把不同角色、代表路径或单元的权限拼接到同一动作，运行角色和技术身份不授予业务写权。",
+    "场景验证": "R10 员工换代表、应用换入口和旧任务重启。核旧账可解释、越权零披露、后台查证权限独立。AUTH-01～05 同时约束各入口。AX05～08 核角色组合、旧会话与独立查证。"
+  },
+  "caps": [
+    "mandate.authorize",
+    "merchant.query"
+  ],
+  "fields": [
+    {
+      "name": "实际身份",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "入口",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "环境",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "所代表方",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "授权来源",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "REL11",
+      "label": "按本次代表路径核委托",
+      "kind": "核对",
+      "note": "需要委托或确认时逐项核原内容和当前权限。旧请求不能借新身份执行。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/control/authorization.md#rel10",
+    "ownerRef": "domains/control/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "付款动作与决定依据",
+        "href": "domains/control/authorization.md#action-authority"
+      },
+      {
+        "label": "从两种变更核对五组责任",
+        "href": "docs/engineering/system.md#construction-check"
+      },
+      {
+        "label": "商户如何核对三处结果",
+        "href": "docs/business/transactions.md#merchant-support"
+      },
+      {
+        "label": "从报差到复核和复开",
+        "href": "docs/operations/reconciliation.md#case-resolution"
+      },
+      {
+        "label": "运营与交付的六项核对",
+        "href": "docs/engineering/delivery.md#operations-check"
+      }
+    ],
+    "checks": [
+      {
+        "label": "决策",
+        "href": "docs/architecture/model-map.md#decisions"
+      },
+      {
+        "label": "AUTH-03",
+        "href": "acceptance/invariants.md#auth-03"
+      },
+      {
+        "label": "E05",
+        "href": "acceptance/scenarios.md#e05"
+      },
+      {
+        "label": "R10",
+        "href": "acceptance/relationships.md#r10"
+      },
+      {
+        "label": "R11",
+        "href": "acceptance/relationships.md#r11"
+      },
+      {
+        "label": "R13",
+        "href": "acceptance/relationships.md#r13"
+      },
+      {
+        "label": "R16",
+        "href": "acceptance/relationships.md#r16"
+      },
+      {
+        "label": "R18",
+        "href": "acceptance/relationships.md#r18"
+      },
+      {
+        "label": "动作与权限 AX01～10",
+        "href": "acceptance/evolution.md#action-binding"
+      },
+      {
+        "label": "解除与停用 CE01～10",
+        "href": "acceptance/evolution.md#construction-check"
+      },
+      {
+        "label": "商户排障 MX01～10",
+        "href": "acceptance/business.md#merchant-support"
+      },
+      {
+        "label": "异常续办 OP01～10",
+        "href": "acceptance/recovery.md#case-resolution"
+      },
+      {
+        "label": "运营合审 DX01～10",
+        "href": "acceptance/evolution.md#operations-check"
+      },
+      {
+        "label": "关系边界 GR01～08",
+        "href": "acceptance/relationships.md#model-links"
+      }
+    ],
+    "citations": [
+      {
+        "section": "场景验证",
+        "label": "R10",
+        "href": "acceptance/relationships.md#r10"
+      },
+      {
+        "section": "场景验证",
+        "label": "AUTH-01～05",
+        "href": "acceptance/invariants.md#auth-01"
+      }
+    ]
+  }
+}

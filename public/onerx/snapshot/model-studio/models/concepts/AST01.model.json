@@ -1,0 +1,109 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "AST01",
+  "name": "资产、网络与计量版本",
+  "group": "AST",
+  "topic": "AST0",
+  "owner": "rail 维护共用身份及外部映射",
+  "status": "待补",
+  "summary": "共用资产身份、交付形态、计量版本及原量读法",
+  "note": "保留原量和计量转换。逐机构真实映射、代次冲突与退役保证仍待取证。",
+  "condition": "",
+  "gaps": [
+    "生命周期",
+    "约束",
+    "场景验证"
+  ],
+  "answers": {
+    "对象": "金额先定位计价资产和定义版本，再按用途引用交付形态、网络、单位版本与原整数数量。",
+    "关系": "机构映射按命名空间、方向、形态和区间选版。工具、指令和变动都须能还原原量。",
+    "职责": "rail 维护共用资产与外部映射，finance 核账内精度，pricing-fx 判换算及舍入。",
+    "生命周期": "登记、核前版、批准生效、逐笔锁定。旧版只停新增。迁移后须能按原协议读回旧量及迟到证据。",
+    "约束": "同名不保证同资产或可替代。仅单位变化须核整除、步长和范围，不能精确换算时保留原量并查依据。",
+    "场景验证": "原量 60,080 按百分单位为 600.80，改千分单位为 600,800。映射重叠不自动认领。"
+  },
+  "caps": [
+    "instrument.register",
+    "rail.confirm",
+    "ledger.post"
+  ],
+  "fields": [
+    {
+      "name": "计量与形态依据",
+      "type": "资产、形态、映射与单位版本",
+      "note": "保留原量、方向、适用场合和生效区间。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "AST02",
+      "kind": "约束",
+      "label": "限定支持的资产形态",
+      "note": "计价代码相同不保证两个工具支持同一路径与网络。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/rail/assets.md#minimum",
+    "ownerRef": "domains/rail/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从账上存量到实际交付",
+        "href": "docs/business/treasury.md#asset-proof"
+      },
+      {
+        "label": "控制、许可与查证范围",
+        "href": "domains/rail/README.md#control-proof"
+      },
+      {
+        "label": "退出或恢复备份后如何保留原责任",
+        "href": "docs/operations/recovery.md#exit-recovery"
+      }
+    ],
+    "checks": [
+      {
+        "label": "值",
+        "href": "docs/architecture/model-map.md#values"
+      },
+      {
+        "label": "BA08",
+        "href": "acceptance/business.md#ba08"
+      },
+      {
+        "label": "FIN-05",
+        "href": "acceptance/invariants.md#fin-05"
+      },
+      {
+        "label": "SV16",
+        "href": "acceptance/services.md#sv16"
+      },
+      {
+        "label": "SV17",
+        "href": "acceptance/services.md#sv17"
+      },
+      {
+        "label": "SV22",
+        "href": "acceptance/services.md#sv22"
+      },
+      {
+        "label": "SV26",
+        "href": "acceptance/services.md#sv26"
+      },
+      {
+        "label": "SV27",
+        "href": "acceptance/services.md#sv27"
+      },
+      {
+        "label": "同一资金池的七个时点及反例",
+        "href": "acceptance/usd-delivery.md#asset-checks"
+      },
+      {
+        "label": "退出与恢复 BC01～10",
+        "href": "acceptance/recovery.md#exit-recovery"
+      }
+    ],
+    "citations": []
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN17",
+  "name": "周期委托与批次明细",
+  "group": "TXN",
+  "topic": "TXN3",
+  "owner": "outbound",
+  "status": "待补",
+  "summary": "计划、周期、分段和逐项进度分开，重启不补发成功项",
+  "note": "余额路径按条件验证。截点、优先级、等待与部分支付政策待 O05。原用途解除后，rail 判定有足以质疑解除的可信反证时，沿原明细查受影响的周期任务，按稳定计划、归属范围、原周期和分段核原明细，跨期不重领。",
+  "condition": "",
+  "gaps": [
+    "生命周期",
+    "约束",
+    "场景验证"
+  ],
+  "answers": {
+    "对象": "从有效计划、归属范围、业务周期和约定分段识别应办明细，候选、等待与未生成付款的原因同样可查。",
+    "关系": "按原委托和截点选款，逐项派生付款意图。沿原意图核来源保护、外发许可、证据与剩余。",
+    "职责": "outbound 核计划覆盖、明细及续办。control 核委托、资格与限额，finance 核余额与预留，rail 核外部指令与收付。",
+    "生命周期": "应办周期 → 逐项试算 → 待确认、等待、跳过或受理。受理后按原指令查交付和退回，批次结束不清除未决。",
+    "约束": "补查从应办范围发现遗漏。候选不占款。截点变化不重领，续办复核可用性，重算须有依据。旧等待与新期重叠时在共同范围互斥核对接续决定，同一目的只留一个经办入口。周期续办按原单元和当前动作核权，旧任务不能沿用已失效的发送权。批任务结束时逐项列原来源去向和后继。已付、仍保护、其他用途已用和未动用分开，汇总冲突不得驱动新增或解除。",
+    "场景验证": "CY01～07 核漏期、换截点、额度竞争和跨期接续。C 的候选 200 未付，手工用去 100 后仅旧余 100 和新入 50 进入次期。UA01～08 核两单元的第三方付款、读取、混合导入和旧任务。BO07～09 从委托反查 A、B、C，手工已付不计周期交付，重复 B 不能抵缺 C。"
+  },
+  "caps": [
+    "settlement.schedule",
+    "withdraw.recover"
+  ],
+  "fields": [],
+  "relations": [
+    {
+      "to": "TXN16",
+      "label": "逐项派生付款意图",
+      "kind": "引用",
+      "note": "仅实际产生付款的明细关联原意图，跨期未决继续查原引用。"
+    },
+    {
+      "to": "REL11",
+      "label": "核周期委托与逐项授权",
+      "kind": "核对",
+      "note": "只在委托范围内受理。计划存在不授予动款权。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/outbound/README.md#batch",
+    "ownerRef": "domains/outbound/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "迟扣与新用途",
+        "href": "domains/outbound/README.md#late-debit"
+      },
+      {
+        "label": "逐期还原与续办",
+        "href": "domains/outbound/README.md#cycle"
+      },
+      {
+        "label": "单元付款与历史任务",
+        "href": "domains/outbound/README.md#unit-payment"
+      },
+      {
+        "label": "混合批次逐项闭合",
+        "href": "domains/outbound/README.md#batch-outcome"
+      }
+    ],
+    "checks": [
+      {
+        "label": "任务",
+        "href": "docs/architecture/model-map.md#tasks"
+      },
+      {
+        "label": "BA14",
+        "href": "acceptance/business.md#ba14"
+      },
+      {
+        "label": "L22",
+        "href": "acceptance/ledger.md#l22"
+      },
+      {
+        "label": "解除后迟扣 LD01～07",
+        "href": "acceptance/recovery.md#late-debit"
+      },
+      {
+        "label": "周期竞争 CY01～07",
+        "href": "acceptance/recovery.md#cycle"
+      },
+      {
+        "label": "两单元付款权限 UA01～08",
+        "href": "acceptance/services.md#unit-payment"
+      },
+      {
+        "label": "未知与混合批次 BO01～10",
+        "href": "acceptance/recovery.md#batch-outcome"
+      },
+      {
+        "label": "S07 跨域反例与证据边界",
+        "href": "acceptance/evolution.md#s07"
+      }
+    ],
+    "citations": [
+      {
+        "section": "note",
+        "label": "O05",
+        "href": "docs/decisions.md#o05"
+      }
+    ]
+  }
+}

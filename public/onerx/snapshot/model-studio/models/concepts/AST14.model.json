@@ -1,0 +1,155 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "AST14",
+  "name": "机构清算明细与交割匹配",
+  "group": "AST",
+  "topic": "AST3",
+  "owner": "rail",
+  "status": "有据",
+  "summary": "按批次、价值日和份额匹配外部应收与实收，区分成交差与到账差",
+  "note": "限成交两腿与机构交割匹配。实际证明力和协议兼容逐机构核实",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "清算项以主体、对手、真实账户、资产、协议唯一范围、批次及子项定位，保存价值日、收付方向、原量、明确费用、证明力和修订链。实际流水另按 AST12 的物理变动定位。新文件名、日期或新消息不能复制同一项",
+    "关系": "一份成交可分批收付，一笔流水可覆盖多项。每条匹配边引用原交收腿、流水子项、匹配量和依据版本。另按该边和成交来源分配行登记归属。只证到交收腿可先结该腿，订单仍待核。仅有批次总额不能定位交收腿时保留未配流水",
+    "职责": "rail 独占清算项、实际变动和匹配。pricing-fx 核来源和费用，finance 按 J02、J07、J08 记账，outbound 判释放，recon 核范围完整及差异",
+    "生命周期": "收证 → 去重采信 → 待匹配、部分或足额匹配 → 复核。先来款后成交时先记真实取得，后来只转列。缺页、倒序更正、金额冲突保留各版和未决责任。终止合作后按旧引用查证",
+    "约束": "每币、每侧分别守恒。原净交割额经有效调整后，减已核销净额为剩余。实际收、付各等于该方向有效已配加未配。每条有效匹配量等于已归属加待分到来源的量。净清算另列有据扣项和承担方，已含于净成交的费用不得再次核销。并发同时锁定或条件更新交收腿及流水剩余，重试只取原结果",
+    "场景验证": "U03～U07 及两侧更正核累计重报、多对多、错配与更正。对照 L05、BA21。美元到账 1,000.80 追至原成交与本单。银行存量和来源归属各自核对。M03 核一笔银行入账分别匹配两条交收腿再归属四行。补归属不再记现金。"
+  },
+  "caps": [
+    "rail.clear",
+    "fx.trade"
+  ],
+  "fields": [
+    {
+      "name": "主体",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "对手",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "真实账户",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "资产",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "批次",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "ACC05",
+      "kind": "核对",
+      "label": "核对按交割释放的条件",
+      "note": "仅在原约以交割为释放条件时核归属，不能凭整批到账增加余额。"
+    },
+    {
+      "to": "ACC06",
+      "kind": "核对",
+      "label": "逐腿核交割入账",
+      "note": "已核交收腿的入账与补订单归属不能重复记现金"
+    }
+  ],
+  "evidence": {
+    "source": "domains/rail/README.md#clearing",
+    "ownerRef": "domains/rail/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "href": "domains/rail/README.md#ast14",
+        "label": "六问"
+      },
+      {
+        "label": "从账上存量到实际交付",
+        "href": "docs/business/treasury.md#asset-proof"
+      },
+      {
+        "label": "从原约到两笔提现",
+        "href": "docs/architecture/business-model.md#trace"
+      },
+      {
+        "label": "共享余额的来源与反转",
+        "href": "docs/business/funds.md#mixed"
+      },
+      {
+        "label": "交付与开放的分项依据",
+        "href": "docs/engineering/delivery.md#release-scope"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "BA21",
+        "href": "acceptance/business.md#ba21"
+      },
+      {
+        "label": "L05",
+        "href": "acceptance/ledger.md#l05"
+      },
+      {
+        "label": "U03～07",
+        "href": "acceptance/usd-delivery.md#fx"
+      },
+      {
+        "label": "同一资金池的七个时点及反例",
+        "href": "acceptance/usd-delivery.md#asset-checks"
+      },
+      {
+        "label": "五组贯通",
+        "href": "acceptance/trace.md#forward"
+      },
+      {
+        "label": "多单贯通",
+        "href": "acceptance/mixed.md#compete"
+      },
+      {
+        "label": "首项业务 DG01～10",
+        "href": "acceptance/evolution.md#release-scope"
+      }
+    ],
+    "citations": [
+      {
+        "section": "场景验证",
+        "label": "U03～U07",
+        "href": "acceptance/usd-delivery.md#fx"
+      },
+      {
+        "section": "场景验证",
+        "label": "两侧更正",
+        "href": "acceptance/usd-delivery.md#revision"
+      },
+      {
+        "section": "场景验证",
+        "label": "L05",
+        "href": "acceptance/ledger.md#l05"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA21",
+        "href": "acceptance/business.md#ba21"
+      }
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN14",
+  "name": "净额抵扣明细",
+  "group": "TXN",
+  "topic": "TXN2",
+  "owner": "outbound",
+  "status": "待建",
+  "summary": "已要求保留抵扣前明细、双方、资产、到期和抵扣依据",
+  "note": "若支持抵扣，定义抵扣项、双边授权、核销上限、撤回与差额。无依据不抵扣",
+  "condition": "",
+  "gaps": [
+    "对象",
+    "关系",
+    "生命周期",
+    "约束",
+    "场景验证"
+  ],
+  "answers": {
+    "对象": "待建。只保留抵扣前逐笔权利义务、双方、资产、到期条件与拟用依据的辨认要求。",
+    "关系": "抵扣请求须能逐笔回到两侧原明细。分润应付与旧追偿分别保留，不能只留差额。",
+    "职责": "outbound 仅为拟归属。债权与应付仍由原责任域判断，未开放抵扣写入。",
+    "生命周期": "目前停在分别跟踪未结量。双边授权、核销上限、撤回与差额处置均待定义。",
+    "约束": "追偿成立不能推出可抵扣。不得因此减少新应付或释放原保护，旧单亦同。",
+    "场景验证": "FA21 中已付 0.50，追回 0.20 后重报，余 0.30 不能从新佣金扣除。仅验证禁用边界。"
+  },
+  "caps": [
+    "settlement.due"
+  ],
+  "fields": [],
+  "relations": [
+    {
+      "to": "TXN13",
+      "label": "抵扣未开放",
+      "kind": "导航",
+      "note": "保留原分配和双方明细，不凭债权减少应付。"
+    }
+  ],
+  "evidence": {
+    "source": "docs/business/transactions.md#payout-result",
+    "ownerRef": "domains/outbound/README.md#boundary",
+    "removable": false,
+    "references": [],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "TX-03",
+        "href": "acceptance/invariants.md#tx-03"
+      },
+      {
+        "label": "分润追偿不自动抵扣 FA21",
+        "href": "acceptance/allocation.md#fa21"
+      },
+      {
+        "label": "关系边界 GR01～08",
+        "href": "acceptance/relationships.md#model-links"
+      }
+    ],
+    "citations": []
+  }
+}

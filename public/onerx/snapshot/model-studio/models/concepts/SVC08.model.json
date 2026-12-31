@@ -1,0 +1,177 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "SVC08",
+  "name": "风险限额与占用",
+  "group": "SVC",
+  "topic": "SVC1",
+  "owner": "control",
+  "status": "有据",
+  "summary": "同次核对多项额度，原份额按证据转用、保留或解除",
+  "note": "跨期、降额及切版不重置存量。未知不释放，外部事实仍接收",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "限额规则定义受限对象、风险口径、计量单位、动作、窗口和计入时点、上限、版本及释放依据。占用明细记录原业务效果、来源份额、受限对象、原量及折算依据、窗口、占用量、已转用、解除和未决量。",
+    "关系": "每个动作可命中多条规则，多个入口可能共用同一上限。按实际受限范围归并商户、单元、机构、受益人或主体。规则引用和计算版本可多份，同一业务份额在同一上限内只承担一次相同风险。",
+    "职责": "control 核和占风险额度。来源域证明新增、履行及终止，finance 管预留，rail 管外部池，recon 对照。额度解除只改变该风险口径，不能单独释放预留、重发或核销应付。",
+    "生命周期": "试算不占用 → 受理时占用 → 许可前复核并只取新增量 → 按证据分次转已用、继续占用或解除。拒绝未提交的请求不占用。未知继续保护。窗口切换、下调上限或换版本需承接已有责任。",
+    "约束": "同次判断全部适用限制。原明细按相同效果去重，任一不足整项不受理，除非另有明确的部分意图。缺折算、上限、窗口或证据时不推定无限额度。冲突回到原明细重读。禁止换键、换入口或换规则版本重新取得用量。角色可管理应用不代表能变更限额。限额、窗口与计量口径变更须有对应决定及适用版本，禁止通用写入改动规则或占用。",
+    "场景验证": "SV08 两个窗口、部分使用与跨日未知。SV19 核多窗拒绝及随后降额。SV27 核换算依据。SV28、SV29 核共享额度竞争、降额与受理交错，原量不漏不重。对照 L19、L20。AX04、AX05 核改窗口或角色后再受理的间接越权。"
+  },
+  "caps": [
+    "risk.limit",
+    "withdraw.reserve",
+    "settlement.schedule"
+  ],
+  "fields": [
+    {
+      "name": "受限对象",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "风险口径",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "计量单位",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "窗口",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "上限",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN16",
+      "label": "核对出款限额",
+      "kind": "约束",
+      "note": "受理占额与许可前重核分开。额度变化不抹去原责任，解除按证据逐份处置。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/control/eligibility.md#svc08",
+    "ownerRef": "domains/control/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "两种履约来源及失败处置",
+        "href": "docs/business/transactions.md#fulfillment"
+      },
+      {
+        "label": "撤权与许可先后",
+        "href": "domains/control/authorization.md#cut"
+      },
+      {
+        "label": "付款动作与决定依据",
+        "href": "domains/control/authorization.md#action-authority"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "L19",
+        "href": "acceptance/ledger.md#l19"
+      },
+      {
+        "label": "L20",
+        "href": "acceptance/ledger.md#l20"
+      },
+      {
+        "label": "SV08",
+        "href": "acceptance/services.md#sv08"
+      },
+      {
+        "label": "SV13",
+        "href": "acceptance/services.md#sv13"
+      },
+      {
+        "label": "SV19",
+        "href": "acceptance/services.md#sv19"
+      },
+      {
+        "label": "SV20",
+        "href": "acceptance/services.md#sv20"
+      },
+      {
+        "label": "SV27",
+        "href": "acceptance/services.md#sv27"
+      },
+      {
+        "label": "SV28",
+        "href": "acceptance/services.md#sv28"
+      },
+      {
+        "label": "SV29",
+        "href": "acceptance/services.md#sv29"
+      },
+      {
+        "label": "双来源履约对照",
+        "href": "acceptance/usd-delivery.md#paired-payout"
+      },
+      {
+        "label": "U33 两端迟发",
+        "href": "acceptance/usd-delivery.md#u33"
+      },
+      {
+        "label": "动作与权限 AX01～10",
+        "href": "acceptance/evolution.md#action-binding"
+      }
+    ],
+    "citations": [
+      {
+        "section": "场景验证",
+        "label": "SV08",
+        "href": "acceptance/services.md#sv08"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV19",
+        "href": "acceptance/services.md#sv19"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV27",
+        "href": "acceptance/services.md#sv27"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV28",
+        "href": "acceptance/services.md#sv28"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV29",
+        "href": "acceptance/services.md#sv29"
+      },
+      {
+        "section": "场景验证",
+        "label": "L19",
+        "href": "acceptance/ledger.md#l19"
+      },
+      {
+        "section": "场景验证",
+        "label": "L20",
+        "href": "acceptance/ledger.md#l20"
+      }
+    ]
+  }
+}

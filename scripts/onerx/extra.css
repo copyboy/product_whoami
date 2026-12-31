@@ -1,0 +1,201 @@
+/* OnerX 工作台内嵌到博客后的覆盖样式（附在作用域化 app.css 之后）：
+   1) 配色对齐博客：主色 indigo-600 / indigo-400，文字 slate，背景 slate
+   2) 内嵌容器里高度铺满（原始是 100dvh 全屏）
+   3) 暗色主题变量与重点按钮、渐变 */
+
+.onerx-root {
+  --p: #4f46e5;
+  --lilac: #eef2ff;
+  --paper: #f8fafc;
+  --line: #e2e8f0;
+  --ink: #0f172a;
+  --mid: #64748b;
+  --shadow: 0 2px 5px rgb(15 23 42 / 4%), 0 1px 2px rgb(15 23 42 / 6%);
+  color: #0f172a;
+  font: 14px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    "PingFang SC", Arial, sans-serif;
+}
+
+.onerx-root .app {
+  height: 100%;
+}
+
+/* 紫色的品牌渐变 → 博客的 indigo 渐变 */
+.onerx-root .logo,
+.onerx-root .TXNCard .archNode,
+.onerx-root .TXNCard .archNode:hover:not(:disabled),
+.onerx-root .familyRoot,
+.onerx-root .simRoot,
+.onerx-root .node.focus,
+.onerx-root .journeyParty:nth-child(3):not(:last-child) b {
+  background: linear-gradient(135deg, #6366f1, #4338ca);
+}
+.onerx-root .TXNCard {
+  border-color: #4f46e5;
+  box-shadow: 0 5px 20px rgb(79 70 229 / 14%), 0 0 0 4px rgb(79 70 229 / 8%);
+}
+.onerx-root .node.focus,
+.onerx-root .familyRoot {
+  border-color: #4f46e5;
+}
+.onerx-root .familyRoot {
+  box-shadow: 0 0 0 4px rgb(79 70 229 / 8%), 0 6px 18px rgb(79 70 229 / 14%);
+}
+.onerx-root .feedback {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+  color: #4f46e5;
+}
+.onerx-root .goalCard .archNode,
+.onerx-root .incomeCard .archNode,
+.onerx-root .unifiedCard .archNode {
+  background: linear-gradient(110deg, #eef2ff, #f8fafc);
+}
+.onerx-root .goalCard .archIcon,
+.onerx-root .incomeCard .archIcon,
+.onerx-root .unifiedCard .archIcon {
+  background: #e0e7ff;
+}
+.onerx-root .goalCard,
+.onerx-root .unifiedCard,
+.onerx-root .incomeCard {
+  border-color: #c7d2fe;
+}
+.onerx-root .archCore {
+  background: #eef2fff5;
+  border-color: #c7d2fe;
+}
+
+/* 暗色主题：变量与少数「背景是主色 + 白字」的按钮 */
+html.dark .onerx-root {
+  --p: #818cf8;
+  --lilac: #1e2547;
+  --paper: #0b1220;
+  --line: #263248;
+  --ink: #e2e8f0;
+  --mid: #94a3b8;
+  --shadow: 0 2px 5px rgb(0 0 0 / 30%), 0 1px 2px rgb(0 0 0 / 35%);
+  color: #e2e8f0;
+  background: #0b1220;
+}
+html.dark .onerx-root .primary,
+html.dark .onerx-root .mobileRoot,
+html.dark .onerx-root .caseSteps button[aria-current="step"] i,
+html.dark .onerx-root .usageScroll td button[aria-expanded="true"],
+html.dark .onerx-root .usageScroll td button:hover {
+  background: #4f46e5;
+  color: #fff;
+}
+html.dark .onerx-root .logo,
+html.dark .onerx-root .TXNCard .archNode,
+html.dark .onerx-root .TXNCard .archNode:hover:not(:disabled),
+html.dark .onerx-root .familyRoot,
+html.dark .onerx-root .simRoot,
+html.dark .onerx-root .node.focus,
+html.dark .onerx-root .journeyParty:nth-child(3):not(:last-child) b {
+  background: linear-gradient(135deg, #6366f1, #4338ca);
+}
+html.dark .onerx-root .goalCard .archNode,
+html.dark .onerx-root .incomeCard .archNode,
+html.dark .onerx-root .unifiedCard .archNode {
+  background: linear-gradient(110deg, #1c2547, #131c31);
+}
+html.dark .onerx-root .goalCard .archIcon,
+html.dark .onerx-root .incomeCard .archIcon,
+html.dark .onerx-root .unifiedCard .archIcon {
+  background: #232f5c;
+}
+html.dark .onerx-root .goalCard,
+html.dark .onerx-root .unifiedCard,
+html.dark .onerx-root .incomeCard,
+html.dark .onerx-root .archCore {
+  border-color: #33417a;
+}
+html.dark .onerx-root .archCore {
+  background: #151e38f0;
+}
+html.dark .onerx-root .feedback {
+  background: #1e2547;
+  border-color: #3b4a8c;
+  color: #a5b4fc;
+}
+
+/* 只读快照：隐藏编辑入口。
+   注意：关系图中心节点卡片 / ER 属性列表的 title 也以「编辑」开头，不能按 title 一刀切，
+   它们由页面脚本拦点击（见 src/pages/onerx.astro）。 */
+.onerx-root .mainHeader .actions .primary,
+.onerx-root .mainHeader .actions .sync,
+.onerx-root button[title="撤销修改"],
+.onerx-root button[title="重做"],
+.onerx-root .modelBrief .row button:last-child {
+  display: none !important;
+}
+
+/* 暗色下把状态色块压暗，贴合博客暗色 */
+html.dark .onerx-root .status {
+  --bg: #12342b;
+  --fg: #5fd0aa;
+}
+html.dark .onerx-root .status.s1 {
+  --bg: #3a2f1a;
+  --fg: #e0b05a;
+}
+html.dark .onerx-root .status.s2 {
+  --bg: #3a1d26;
+  --fg: #e07b8c;
+}
+html.dark .onerx-root .status.s3 {
+  --bg: #232b3c;
+  --fg: #9aa6bd;
+}
+
+/* 窄一点的主区里，清单标题和分组下拉别换行 */
+.onerx-root .listView h2 {
+  white-space: nowrap;
+}
+.onerx-root .listView .row > small {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.onerx-root .listView select {
+  min-width: 0;
+  max-width: 60%;
+}
+
+/* 关系图 / 总体架构的 SVG 连线统一到博客的 slate / indigo */
+.onerx-root .archLinks > path {
+  stroke: #94a3b8;
+}
+.onerx-root .archLinks > path[stroke="#8c78dc"] {
+  stroke: #6366f1;
+}
+.onerx-root .archLinks marker#architecture-arrow0 path {
+  fill: #94a3b8;
+}
+.onerx-root .archLinks marker#architecture-arrow1 path {
+  fill: #6366f1;
+}
+.onerx-root .curves g path,
+.onerx-root .curves g circle {
+  stroke: #94a3b8;
+}
+.onerx-root .curves marker#arrow path {
+  fill: #6366f1;
+}
+html.dark .onerx-root .archLinks > path,
+html.dark .onerx-root .curves g path,
+html.dark .onerx-root .curves g circle {
+  stroke: #64748b;
+}
+html.dark .onerx-root .archLinks > path[stroke="#8c78dc"] {
+  stroke: #818cf8;
+}
+html.dark .onerx-root .archLinks marker#architecture-arrow0 path {
+  fill: #64748b;
+}
+html.dark .onerx-root .archLinks marker#architecture-arrow1 path {
+  fill: #818cf8;
+}
+html.dark .onerx-root .curves marker#arrow path {
+  fill: #818cf8;
+}

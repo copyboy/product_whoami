@@ -1,0 +1,151 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN09",
+  "name": "计费结果与退费",
+  "group": "TXN",
+  "topic": "TXN2",
+  "owner": "pricing-fx",
+  "status": "有据",
+  "summary": "费项保留触发、基数、承担方、净扣和舍入位置",
+  "note": "核原费唯一触发、收取与赚取，按原行限制跨期退减和追补",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "每个独立收费目的有一项原费。定位责任主体、原交易及触发事实、约定计费单位、项目与覆盖份额。保留收费权人、承担人、资产、精度、计价期、原基数、方向、逐段计算、上下限、折算和舍入。明确谁收、谁付、从哪收、何时赚取。",
+    "关系": "一笔业务可有多项独立收费。同一项可跨多次认领汇总，也可按约逐份触发。原行关联 SVC10、接受版本、适用的分配行及收取效果。追补、减免、退费各自有原行、调整事实、覆盖段、数量和未结去向。",
+    "职责": "pricing-fx 持有计费事实、适用版本、计量使用与可退上限。来源产品核触发、经济目的及收取或退款责任。outbound 管应付与履约。finance 唯一记账。收取事实通过同一 Core 提交回指原费。价格试算不动资金。",
+    "生命周期": "试算 → 锁定费率或金额 → 发生约定触发事实 → 确认费用 → 部分或全部收取、减免、退费与结清。若接受即触发，锁定与确认同成。另追踪是否已赚、是否在途及争议。预收、已赚未收、已确认退费未交付可以分别成立。",
+    "约束": "按经济目的核重并核累计。原费只能按一条有据路径收取。同一计费单位的基数份额不可重叠。缺必需依据、同义性不明、目标冲突或超额均不推进。不得把缺值当免收，不把含价成本、报价加点和已净扣项目再收一次。",
+    "场景验证": "FA01～08 核同额不同事、已净扣、分次、换版、错承担方、跨资产、超退、尾差与未赚。原 SV18 和 SV30～31 继续检验选择与累计。"
+  },
+  "caps": [
+    "fee.calculate",
+    "partner.share"
+  ],
+  "fields": [
+    {
+      "name": "责任主体",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "原交易",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "计费单位",
+      "type": "约定计费口径",
+      "candidate": false,
+      "note": "按独立收费目的判断触发，重试不重复计费。"
+    },
+    {
+      "name": "覆盖份额",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "承担人",
+      "type": "角色引用",
+      "candidate": false,
+      "note": "只有获约定净扣的费用影响相应受益份额。"
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN10",
+      "label": "按原收费项确定净额",
+      "kind": "约束",
+      "note": "只有约定净扣的费用进入本次分配，独立收费另计，退减追溯原项。"
+    },
+    {
+      "to": "TXN11",
+      "label": "按约取可分收入",
+      "kind": "引用",
+      "note": "仅在原协议采用该收费结果时适用。已收、已赚取和可分量分别判断。"
+    },
+    {
+      "to": "TXN24",
+      "label": "按原计费口径归集收入",
+      "kind": "引用",
+      "note": "核收入归属、已含费用和调整，商户本金不计收入。"
+    },
+    {
+      "to": "TXN19",
+      "label": "核对已含退费",
+      "kind": "核对",
+      "note": "原收费项随本次退款调减时，共用一次退款义务及可退消耗。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/pricing-fx/README.md#fee",
+    "ownerRef": "domains/pricing-fx/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "href": "domains/pricing-fx/README.md#txn09",
+        "label": "六问"
+      },
+      {
+        "label": "交易与经济结果 · 业务推导",
+        "href": "docs/business/transactions.md#results"
+      },
+      {
+        "label": "五类逆向变化及责任归属",
+        "href": "docs/business/transactions.md#reverse"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "L03",
+        "href": "acceptance/ledger.md#l03"
+      },
+      {
+        "label": "L06",
+        "href": "acceptance/ledger.md#l06"
+      },
+      {
+        "label": "FA01～08",
+        "href": "acceptance/allocation.md#fees"
+      },
+      {
+        "label": "共验 FA23～24",
+        "href": "acceptance/allocation.md#recovery"
+      },
+      {
+        "label": "同一笔分账的逆向对照",
+        "href": "acceptance/allocation.md#reverse-cases"
+      }
+    ],
+    "citations": [
+      {
+        "section": "关系",
+        "label": "SVC10",
+        "href": "domains/pricing-fx/README.md#svc10"
+      },
+      {
+        "section": "场景验证",
+        "label": "FA01～08",
+        "href": "acceptance/allocation.md#fees"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV18",
+        "href": "acceptance/services.md#sv18"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV30～31",
+        "href": "acceptance/services.md#sv30"
+      }
+    ]
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN13",
+  "name": "履约分配与直付占用",
+  "group": "TXN",
+  "topic": "TXN2",
+  "owner": "outbound",
+  "status": "有据",
+  "summary": "一份未结可转余额或直接交付，处理中份额排他，两路共用上限",
+  "note": "保留同时入账与直付均取原剩余的反例。实际开放仍受 TECH02 约束",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "一项履约分配标明原应付、责任主体、受益人、资产、份额、用途、进度与释放或完成依据。",
+    "关系": "每份回指原责任和对应去向。原应付直接交付与转余额共用剩余上限，转入后的提现另查余额来源。",
+    "职责": "outbound 判断份额和履约，finance 负责账内变化，rail 证明外部执行。允许分配不授予外发权限。",
+    "生命周期": "先核未结和限制，选定用途并保护份额。转入成功或直付达到约定交付条件才计履约。直付未知只查原指令。未执行解除或扣后未交付返还仅解对应占用，原未结不减。交付后退汇另判新责任，不恢复原应付。",
+    "约束": "按主体和同一截点从未结中扣除占用与不可动部分的并集。不得重复扣减交集，超额且不准拆分则整项拒绝。未获许可且已封止，或已证未执行且排除迟发，满足解除条件才按未执行解除。实扣未交付后回款，匹配且未处置、不再交付、归属与费用明确并获准返还时，按原份额结束占用，保留实扣记录。部分返还另核分段和独立终局。",
+    "场景验证": "L08 和 RC21 分别核转入 600、直付占用 300 后的余量、查无、解除、最终交付和另行调减。 以相同的 600 分别走直付和余额提现，部分交付后仅按各自原来源处置。BX05～07 同一商户两路各差 100。退回归属不同，终值现金相同，可用分别为 300 和 200。"
+  },
+  "caps": [
+    "settlement.direct",
+    "merchant.usd.credit"
+  ],
+  "fields": [
+    {
+      "name": "原义务",
+      "type": "应付引用",
+      "candidate": false,
+      "note": "按原债务人、权利人、资产和未结范围核对。"
+    },
+    {
+      "name": "履约份额",
+      "type": "资产金额",
+      "candidate": false,
+      "note": "同一份额不能同时转余额和直付。"
+    },
+    {
+      "name": "目的",
+      "type": "履约用途",
+      "candidate": false,
+      "note": "转余额或原应付直付，余额提现另立意图。"
+    },
+    {
+      "name": "进度",
+      "type": "业务结论",
+      "candidate": false,
+      "note": "分别记录处理中、已履约及可撤依据，未知不释放。"
+    }
+  ],
+  "relations": [
+    {
+      "to": "ACC05",
+      "label": "用选定份额转余额",
+      "kind": "履约",
+      "note": "转入成功才减少对应原应付。同一份额不可再直付，能否使用由余额条件决定。"
+    },
+    {
+      "to": "TXN16",
+      "label": "为直付保留原应付份额",
+      "kind": "履约",
+      "note": "仅直付从原应付未结中核可再分份额，受理时占用，许可前重核。付款未知保留占用，禁止另占余额。"
+    },
+    {
+      "to": "TXN22",
+      "label": "提供履约占用和剩余",
+      "kind": "引用",
+      "note": "查询区分未结和可再分配。履约占用不等于账户预留。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/outbound/README.md#boundary",
+    "ownerRef": "domains/outbound/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "交易与经济结果 · 业务推导",
+        "href": "docs/business/transactions.md#results"
+      },
+      {
+        "label": "未结与释放依据",
+        "href": "domains/outbound/README.md#release"
+      },
+      {
+        "label": "两种履约来源及失败处置",
+        "href": "docs/business/transactions.md#fulfillment"
+      },
+      {
+        "label": "原协议与终局证据",
+        "href": "domains/rail/README.md#finality"
+      },
+      {
+        "label": "直付和提现的处理边界",
+        "href": "domains/outbound/README.md#evidence-flow"
+      },
+      {
+        "label": "回款匹配与处置",
+        "href": "domains/finance/README.md#return"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "K01",
+        "href": "acceptance/evolution.md#k01"
+      },
+      {
+        "label": "V02",
+        "href": "acceptance/scenarios.md#v02"
+      },
+      {
+        "label": "分笔付款与合同对照",
+        "href": "acceptance/receipts.md#result-pairs"
+      },
+      {
+        "label": "RC21 调减与占用",
+        "href": "acceptance/receipts.md#rc21"
+      },
+      {
+        "label": "转入与直付的竞争",
+        "href": "acceptance/ledger.md#l08"
+      },
+      {
+        "label": "双来源履约对照",
+        "href": "acceptance/usd-delivery.md#paired-payout"
+      },
+      {
+        "label": "L15 两种来源的部分退回",
+        "href": "acceptance/ledger.md#return"
+      },
+      {
+        "label": "两路动款 BX01～09",
+        "href": "acceptance/ledger.md#two-sources"
+      }
+    ],
+    "citations": [
+      {
+        "section": "note",
+        "label": "TECH02",
+        "href": "docs/decisions.md#tech02"
+      }
+    ]
+  }
+}

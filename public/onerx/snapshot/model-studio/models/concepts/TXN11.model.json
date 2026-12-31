@@ -1,0 +1,120 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN11",
+  "name": "伙伴分润明细",
+  "group": "TXN",
+  "topic": "TXN2",
+  "owner": "来源产品",
+  "status": "有据",
+  "summary": "归属跟随原合作期与实际收入，定价域算金额，撤权不注销旧收益",
+  "note": "原产品按共同上限和合作期间立责，已付另判追偿，抵扣看 TXN14",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "一项分润把原来源事实的可分量、适用合作期间、分润项目与一名获益伙伴的本次份额关联。记录可分基数、口径、比例或固定额、上限、承担方、资产、舍入、结算条件、限制、退出及逆向依据。多方共享还保留统一组和共同上限。",
+    "关系": "同一来源可有多方主张，按 REL08 区分排他与共享。每个生效项回指原收入、原交易或获准的其他基数、计算结果、原约与对应责任项。多次结算或调整只消耗对应份额。",
+    "职责": "业务事实由原产品保存，按分润来源确定唯一写入域。party 核归属，pricing-fx 算金额，来源产品确认分润及其后续调整，outbound 保存可履约义务与交付进度，finance 记成本、应付及后续效果。control 核当前授权，伙伴不得核准自身收益。",
+    "生命周期": "候选 → 归属和基数待证 → 条件满足确认 → 受限或可结 → 占用、部分或完全交付。并行保留归属争议、撤单、退费、应追回及已追回量。全部处置有据才结案，后到事实另开关联调整。",
+    "约束": "按原目的、原基数份额、合作权益及项目限一次，按共享组和实际跨单周期另核上限。原费净扣与分润费用不可双扣客户。换伙伴、撤权、版本切换、任务重跑都不转移老单。已付部分不得把原应付减成负数。",
+    "场景验证": "FA17～22 对照客户总额、共享上限、排他冲突、换伙伴、追回和跨产品复用。R08 保留原比例和后到退款。"
+  },
+  "caps": [
+    "partner.share",
+    "fee.calculate"
+  ],
+  "fields": [
+    {
+      "name": "来源事实",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "获益伙伴",
+      "type": "角色引用",
+      "candidate": false,
+      "note": "按原合作期确定，更换伙伴不能改写旧份额。"
+    },
+    {
+      "name": "分润项目",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "可分基数",
+      "type": "金额与口径",
+      "candidate": false,
+      "note": "仅按原约认可的基数和共同上限分配。"
+    },
+    {
+      "name": "承担方",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN24",
+      "label": "归集本方承担的分润",
+      "kind": "引用",
+      "note": "按原受益人和所属期间核费用与调整，不能按当前伙伴重新分配。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/party/README.md#partners",
+    "ownerRef": "",
+    "removable": false,
+    "references": [
+      {
+        "href": "docs/business/commercial.md#txn11",
+        "label": "六问"
+      },
+      {
+        "label": "交易与经济结果 · 业务推导",
+        "href": "docs/business/transactions.md#results"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "BA03",
+        "href": "acceptance/business.md#ba03"
+      },
+      {
+        "label": "L03",
+        "href": "acceptance/ledger.md#l03"
+      },
+      {
+        "label": "FA17～22",
+        "href": "acceptance/allocation.md#share"
+      },
+      {
+        "label": "共验 FA23～24",
+        "href": "acceptance/allocation.md#recovery"
+      }
+    ],
+    "citations": [
+      {
+        "section": "关系",
+        "label": "REL08",
+        "href": "domains/party/relationships.md#rel08"
+      },
+      {
+        "section": "场景验证",
+        "label": "FA17～22",
+        "href": "acceptance/allocation.md#share"
+      },
+      {
+        "section": "场景验证",
+        "label": "R08",
+        "href": "acceptance/relationships.md#shared-share"
+      }
+    ]
+  }
+}

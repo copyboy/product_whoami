@@ -1,0 +1,155 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "REL02",
+  "name": "角色与责任分段",
+  "group": "REL",
+  "topic": "REL0",
+  "owner": "party",
+  "status": "有据",
+  "summary": "按协议、服务段和有效期明确实际承担者",
+  "note": "责任空缺或互斥冲突停止相关承诺。合作直供不复制自营负债，供给见 SVC02",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "一行角色约定以协议版本、适用范围、服务段、角色、承担方、责任内容、条件和区间标识。角色包括签约、实际服务、资产持有与控制、对客负债、受领、执行、退款和争议处理。说明每段起止事实、上一段交付物及下一段接收依据。",
+    "关系": "一方可兼多角，一段可有多方。同一责任能拆成明确份额或范围时逐行列出。未发生交易时权利人可以是可判定的选择条件，形成义务前必须落实到具体方与份额。无本段责任的角色要说明不适用依据。",
+    "职责": "party 保存约定。product 用 SVC02 确认能供给的组合，来源产品记录实际角色与结果，rail 保存外部控制和执行证据，outbound 跟踪应付，finance 判断本主体账务。渠道路由不能指定债务人。",
+    "生命周期": "拟分段 → 各方约定并生效 → 正常承担 → 停接新单或替换 → 存量交接或结清。更换执行机构时先判定是否改变对客承诺。改变责任方须走 REL06。后段未接收时保留前段已成立的事实以及待交接责任。",
+    "约束": "同一承诺、同一段及相同份额须有唯一可解释的责任安排。冲突、缺段、未约定共同责任如何承担时，停止对应新承诺。技术可达不能补缺。合作方直供仅跟踪其义务，本方独立报酬另判，见 J10。",
+    "场景验证": "R02 对同一入口切换自营、直供和冲突三支，核实际债务人、责任缺口和本方负债笔数。BA22 约束退出。"
+  },
+  "caps": [
+    "service.enable",
+    "service.exit"
+  ],
+  "fields": [
+    {
+      "name": "协议版本",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "适用范围",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "服务段",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "角色",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "承担方",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "REL06",
+      "label": "按原协议核责任段",
+      "kind": "核对",
+      "note": "对照签约方、执行方与实际债务人"
+    },
+    {
+      "to": "SVC02",
+      "label": "各段责任限定供给",
+      "kind": "约束",
+      "note": "能由谁提供须有有效责任安排"
+    },
+    {
+      "to": "REL09",
+      "label": "核原单实际角色",
+      "kind": "核对",
+      "note": "原承诺逐段落到本单，兼任角色分列"
+    }
+  ],
+  "evidence": {
+    "source": "domains/party/relationships.md#rel02",
+    "ownerRef": "domains/party/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从原约到两笔提现",
+        "href": "docs/architecture/business-model.md#trace"
+      },
+      {
+        "label": "首条服务与全局边界",
+        "href": "docs/architecture/model-map.md#global-check"
+      }
+    ],
+    "checks": [
+      {
+        "label": "定义",
+        "href": "docs/architecture/model-map.md#definitions"
+      },
+      {
+        "label": "BA22",
+        "href": "acceptance/business.md#ba22"
+      },
+      {
+        "label": "R02",
+        "href": "acceptance/relationships.md#r02"
+      },
+      {
+        "label": "R06",
+        "href": "acceptance/relationships.md#r06"
+      },
+      {
+        "label": "R16",
+        "href": "acceptance/relationships.md#r16"
+      },
+      {
+        "label": "五组贯通",
+        "href": "acceptance/trace.md#reverse"
+      },
+      {
+        "label": "全局交接 GX01～10",
+        "href": "acceptance/trace.md#global-check"
+      }
+    ],
+    "citations": [
+      {
+        "section": "note",
+        "label": "SVC02",
+        "href": "docs/models.md#svc02"
+      },
+      {
+        "section": "职责",
+        "label": "SVC02",
+        "href": "docs/models.md#svc02"
+      },
+      {
+        "section": "生命周期",
+        "label": "REL06",
+        "href": "domains/party/relationships.md#rel06"
+      },
+      {
+        "section": "约束",
+        "label": "J10",
+        "href": "domains/finance/README.md#j10"
+      },
+      {
+        "section": "场景验证",
+        "label": "R02",
+        "href": "acceptance/relationships.md#r02"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA22",
+        "href": "acceptance/business.md#ba22"
+      }
+    ]
+  }
+}

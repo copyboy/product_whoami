@@ -1,0 +1,102 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "ACC03",
+  "name": "份额和用途限制",
+  "group": "ACC",
+  "topic": "ACC0",
+  "owner": "finance",
+  "status": "有据",
+  "summary": "同一份额可受多项限制，按并集扣除，解除一项不解除其余",
+  "note": "保持保证金与争议重叠反例，风险决定归 control，生效份额归 finance",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "同一资金份额可同时受保证金、争议或用途限制。各自记录依据、覆盖量和解除条件。",
+    "关系": "未转余额的应付由原域限制。已入账份额按账户、来源和用途核对预留交集。关联来源失去支持时，核实际剩余及与预留的交集。尚未定位只保护可能受影响范围，不能在每个候选上重复确认缺口。",
+    "职责": "control 判限制与解除权限，finance 只对账内状态实际改变的部分转列。",
+    "生命周期": "追加限制、调整范围、按依据逐项解除。解除一个原因后重算剩余覆盖。",
+    "约束": "按覆盖并集限制使用。已预留部分保留交集依据，不再重复减可用。留存不增收入。",
+    "场景验证": "L10 中 90 含保证金 10，另有争议覆盖其中 4。可动上限由 80 到 86。M18 核原来源限制 80 和独立重叠 30。恢复原币支持不按比例释放美元。"
+  },
+  "caps": [
+    "funds.restrict",
+    "withdraw.reserve"
+  ],
+  "fields": [
+    {
+      "name": "限制覆盖",
+      "type": "依据与份额集合",
+      "note": "保留每项期限及交集，只对新增覆盖量改变状态。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "ACC04",
+      "kind": "约束",
+      "label": "确定预留及可释放量",
+      "note": "覆盖原预留的限制仍须保留，不重复扣可用。"
+    },
+    {
+      "to": "ACC05",
+      "kind": "核对",
+      "label": "按原转入行识别受限余额",
+      "note": "只在关联转入来源时核定覆盖量，不因共用余额扩大归责"
+    }
+  ],
+  "evidence": {
+    "source": "domains/finance/README.md#account-reservation",
+    "ownerRef": "domains/finance/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "一份责任怎样入账和核对",
+        "href": "domains/finance/README.md#responsibility"
+      },
+      {
+        "label": "共享余额的来源与反转",
+        "href": "docs/business/funds.md#mixed"
+      },
+      {
+        "label": "多次反转和重核",
+        "href": "docs/operations/reconciliation.md#restoration"
+      },
+      {
+        "label": "从两种变更核对五组责任",
+        "href": "docs/engineering/system.md#construction-check"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "BA10",
+        "href": "acceptance/business.md#ba10"
+      },
+      {
+        "label": "L10",
+        "href": "acceptance/ledger.md#l10"
+      },
+      {
+        "label": "六个时点与差异反查",
+        "href": "acceptance/ledger.md#responsibility-checks"
+      },
+      {
+        "label": "多单贯通",
+        "href": "acceptance/mixed.md#late"
+      },
+      {
+        "label": "M13～20",
+        "href": "acceptance/mixed.md#restore"
+      },
+      {
+        "label": "解除与停用 CE01～10",
+        "href": "acceptance/evolution.md#construction-check"
+      }
+    ],
+    "citations": []
+  }
+}

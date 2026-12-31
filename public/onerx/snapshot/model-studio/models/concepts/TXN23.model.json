@@ -1,0 +1,134 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN23",
+  "name": "商户事件与投递尝试",
+  "group": "TXN",
+  "topic": "TXN5",
+  "owner": "来源产品",
+  "status": "待补",
+  "summary": "原事件身份独立于投递次数，换目的地须重核，不以通知触发重付",
+  "note": "已覆盖出款事实与投递分离、版本缺口、目标撤销和授权补投。各订阅的顺序保证、重试期限及终止条款仍待 O07 和具体协议。",
+  "condition": "",
+  "gaps": [
+    "关系",
+    "生命周期",
+    "约束"
+  ],
+  "answers": {
+    "对象": "原业务事件以已提交事实、事件身份、业务版本和可见范围定位。投递另记目标及订阅依据、投递尝试和结果，保留原配置版本。",
+    "关系": "同一事件可以尚未投递或多次尝试。每次补投仍引用原事件。新退汇事实与原交付关联，不能把原成功通知改成失败通知。",
+    "职责": "来源产品判定可通知事实，获权投递方只处理发送和回执。查询按权威来源恢复进度，投递成功不证明交付。",
+    "生命周期": "同次留待发依据，提交后按授权发送。迟到、缺版或冲突先回查原事实。目标撤销时停止向原地址投递，保留原因和待处理记录。获准补投前重核订阅、目标及内容范围。误报须封止旧投递，保留原件并以独立更正事件关联原错。同主体内按原事件、受影响订阅和被纠正的错误内容版本同次查重。重投不新立更正，发送前重核现态、订阅和权限。不能送达时保留告知责任。",
+    "约束": "商户通知重试只改变投递结果。不能重发付款、重记分录或覆盖更强证据。换址不自动转发旧载荷。无有效补投依据不发，未决事实仍由原案续查。银行入站码和商户通知分别查各自协议。旧二值订阅按原约核终态含义，只证扣款不得冒报收妥。无法安全投递时保留告知责任和升级。",
+    "场景验证": "BA15、RC22 及履约对照核重报、撤权、换址、成功后退汇、版本乱序和补查。实际补投窗口与终止条件待证。SP02～06 同一笔提现先扣后达、先达后扣、旧整单重报与二值接口。"
+  },
+  "caps": [
+    "merchant.notify",
+    "merchant.query"
+  ],
+  "fields": [
+    {
+      "name": "事件身份",
+      "type": "来源事件引用",
+      "note": "同一已提交事件补投保持身份，后续独立变化另有依据。",
+      "candidate": false
+    },
+    {
+      "name": "原业务及版本",
+      "type": "事实引用",
+      "note": "保留原责任明细及适用版本，不能按投递顺序重建经济结果。",
+      "candidate": false
+    },
+    {
+      "name": "订阅与目标版本",
+      "type": "授权范围引用",
+      "note": "历史依据可追，发送前核当前权限、环境、目标及可见内容。",
+      "candidate": false
+    },
+    {
+      "name": "投递尝试与结果",
+      "type": "尝试记录",
+      "note": "记录尝试和响应，区别未发、未知和已证送达。与银行执行指令分开。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN22",
+      "kind": "核对",
+      "label": "缺版或乱序时查原业务",
+      "note": "核对相应版本、来源与截点，进度取自获权查询。投递结果不反写原资金事实。"
+    }
+  ],
+  "evidence": {
+    "source": "docs/business/transactions.md#experience",
+    "ownerRef": "",
+    "removable": false,
+    "references": [
+      {
+        "label": "两种履约来源及失败处置",
+        "href": "docs/business/transactions.md#fulfillment"
+      },
+      {
+        "label": "原案续办",
+        "href": "docs/operations/recovery.md#handoff"
+      },
+      {
+        "label": "通知与查询",
+        "href": "docs/business/transactions.md#experience"
+      },
+      {
+        "label": "回执拆分与旧接口",
+        "href": "docs/business/transactions.md#split-receipt"
+      },
+      {
+        "label": "分段回执的接手核对",
+        "href": "docs/engineering/development.md#handoff-check"
+      },
+      {
+        "label": "商户如何核对三处结果",
+        "href": "docs/business/transactions.md#merchant-support"
+      }
+    ],
+    "checks": [
+      {
+        "label": "任务",
+        "href": "docs/architecture/model-map.md#tasks"
+      },
+      {
+        "label": "BA15",
+        "href": "acceptance/business.md#ba15"
+      },
+      {
+        "label": "TX-01",
+        "href": "acceptance/invariants.md#tx-01"
+      },
+      {
+        "label": "双来源履约对照",
+        "href": "acceptance/usd-delivery.md#paired-payout"
+      },
+      {
+        "label": "U29～34 终局对照",
+        "href": "acceptance/usd-delivery.md#bank"
+      },
+      {
+        "label": "RC22 目标撤销",
+        "href": "acceptance/receipts.md#rc22"
+      },
+      {
+        "label": "拆分与回退 SP01～08",
+        "href": "acceptance/evolution.md#split-receipt"
+      },
+      {
+        "label": "分段回执接手 HT01～08",
+        "href": "acceptance/evolution.md#handoff-check"
+      },
+      {
+        "label": "商户排障 MX01～10",
+        "href": "acceptance/business.md#merchant-support"
+      }
+    ],
+    "citations": []
+  }
+}

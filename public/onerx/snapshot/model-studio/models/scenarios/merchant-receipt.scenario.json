@@ -1,0 +1,854 @@
+{
+  "$schema": "../schema/scenario.schema.json",
+  "version": 2,
+  "id": "merchant-receipt",
+  "name": "一笔跨境收款",
+  "assumptions": "案例名称仅用于推演。商户以美元标价，买家按接受的报价分两笔支付 USDT。商户固定净得约定美元，无额外扣费。服务方负责结算，整份交割匹配后转余额，不垫付。按商户申请部分提现，以同名账户收妥为准。金额与权限均为推演条件。",
+  "basis": "acceptance/usd-delivery.md#walk",
+  "exceptions": "acceptance/receipts.md#walk",
+  "journal": "domains/finance/README.md",
+  "normalLabel": "从下单到收妥",
+  "units": {
+    "USD": 2,
+    "USDT": 3
+  },
+  "fields": {
+    "merchant": {
+      "label": "商户主体（示例）",
+      "unit": "text",
+      "actor": "merchant"
+    },
+    "store": {
+      "label": "甲站（示例）",
+      "unit": "text",
+      "actor": "store"
+    },
+    "sponsor": {
+      "label": "签约服务方（示例）",
+      "unit": "text",
+      "actor": "provider"
+    },
+    "buyer": {
+      "label": "海外买家（示例）",
+      "unit": "text",
+      "actor": "buyer"
+    },
+    "price": {
+      "label": "商户固定净额",
+      "unit": "USD",
+      "input": 100000
+    },
+    "quote": {
+      "label": "买家接受报价",
+      "unit": "USDT",
+      "input": 1002000
+    },
+    "first": {
+      "label": "第一笔付款",
+      "unit": "USDT",
+      "input": 600000
+    },
+    "second": {
+      "label": "第二笔付款",
+      "unit": "USDT",
+      "input": 402000
+    },
+    "trade": {
+      "label": "换汇净成交",
+      "unit": "USD",
+      "input": 100080
+    },
+    "part": {
+      "label": "首笔美元交割",
+      "unit": "USD",
+      "input": 60000
+    },
+    "withdraw": {
+      "label": "同名提现",
+      "unit": "USD",
+      "input": 60000
+    },
+    "paid": {
+      "label": "已认领",
+      "unit": "USDT",
+      "initial": 0
+    },
+    "remaining": {
+      "label": "待支付",
+      "unit": "USDT",
+      "formula": "quote - paid"
+    },
+    "custody": {
+      "label": "托管实存",
+      "unit": "USDT",
+      "initial": 0
+    },
+    "locked": {
+      "label": "待付对手",
+      "unit": "USDT",
+      "initial": 0
+    },
+    "receivable": {
+      "label": "交割应收",
+      "unit": "USD",
+      "initial": 0
+    },
+    "bank": {
+      "label": "银行现金",
+      "unit": "USD",
+      "initial": 0
+    },
+    "transit": {
+      "label": "在途资金",
+      "unit": "USD",
+      "initial": 0
+    },
+    "due": {
+      "label": "未转应付",
+      "unit": "USD",
+      "initial": 0
+    },
+    "available": {
+      "label": "可用余额",
+      "unit": "USD",
+      "initial": 0
+    },
+    "reserved": {
+      "label": "提现预留",
+      "unit": "USD",
+      "initial": 0
+    },
+    "delivered": {
+      "label": "已经收妥",
+      "unit": "USD",
+      "initial": 0
+    },
+    "confirmed": {
+      "label": "已确认权益",
+      "unit": "USD",
+      "initial": 0
+    },
+    "rest": {
+      "label": "余款",
+      "unit": "USD",
+      "formula": "trade - part"
+    },
+    "spread": {
+      "label": "成交差额",
+      "unit": "USD",
+      "formula": "trade - price"
+    }
+  },
+  "checks": [
+    [
+      "confirmed",
+      "=",
+      "due + available + reserved + delivered",
+      "商户权益必须逐项核平"
+    ],
+    [
+      "locked",
+      "<=",
+      "custody",
+      "待交付不得超出实存"
+    ],
+    [
+      "transit",
+      "<=",
+      "reserved",
+      "在途须有原预留支持"
+    ],
+    [
+      "price",
+      ">",
+      0,
+      "样例输入应为正数"
+    ],
+    [
+      "first",
+      ">",
+      0,
+      "样例输入应为正数"
+    ],
+    [
+      "second",
+      ">",
+      0,
+      "样例输入应为正数"
+    ],
+    [
+      "part",
+      ">",
+      0,
+      "样例输入应为正数"
+    ],
+    [
+      "withdraw",
+      ">",
+      0,
+      "样例输入应为正数"
+    ]
+  ],
+  "cards": {
+    "roles": {
+      "type": "table",
+      "title": "这笔生意里有谁？",
+      "columns": [
+        "名称与角色",
+        "希望得到什么",
+        "承担什么责任"
+      ],
+      "rows": [
+        [
+          "{buyer}",
+          "买到商品",
+          "在报价有效期内付清订单"
+        ],
+        [
+          "{merchant}",
+          "净收 {price} USD",
+          "向买家提供商品"
+        ],
+        [
+          "{store}",
+          "展示商品、接受订单",
+          "商户经营的甲站，按开通范围收单"
+        ],
+        [
+          "{sponsor}",
+          "完成约定的收付服务",
+          "收取 USDT，向商户结算美元"
+        ]
+      ]
+    },
+    "quote": {
+      "type": "table",
+      "title": "同一笔订单，两份金额约定",
+      "columns": [
+        "谁与谁约定",
+        "约定金额",
+        "生效条件"
+      ],
+      "rows": [
+        [
+          "买家向商户付款",
+          "{quote} USDT",
+          "按有效报价付清，可拆付"
+        ],
+        [
+          "服务方向商户结算",
+          "{price} USD",
+          "足额认领并通过清分"
+        ]
+      ]
+    },
+    "payment": {
+      "type": "metrics",
+      "title": "买家付款进度",
+      "fields": [
+        "quote",
+        "paid",
+        "remaining"
+      ]
+    },
+    "claims": {
+      "type": "metrics",
+      "title": "商户的美元权益",
+      "fields": [
+        "due",
+        "available",
+        "reserved",
+        "delivered"
+      ]
+    },
+    "assets": {
+      "type": "metrics",
+      "title": "服务方实际资金",
+      "fields": [
+        "custody",
+        "receivable",
+        "bank",
+        "transit"
+      ]
+    }
+  },
+  "show": [
+    "claims",
+    "assets"
+  ],
+  "overview": [
+    {
+      "label": "托管 USDT",
+      "value": "{custody}"
+    },
+    {
+      "label": "待付 USDT",
+      "value": "{locked}"
+    },
+    {
+      "label": "交割应收",
+      "value": "{receivable}"
+    },
+    {
+      "label": "银行现金",
+      "value": "{bank}"
+    },
+    {
+      "label": "未转应付",
+      "value": "{due}"
+    },
+    {
+      "label": "可用",
+      "value": "{available}"
+    },
+    {
+      "label": "预留",
+      "value": "{reserved}"
+    },
+    {
+      "label": "在途",
+      "value": "{transit}"
+    },
+    {
+      "label": "已交付",
+      "value": "{delivered}"
+    }
+  ],
+  "overviewNote": "选择行可回到该步骤。前两列金额为 USDT，其他金额为 USD。商户权益与服务方资产分开看。",
+  "finish": "delivered",
+  "steps": [
+    {
+      "op": "agree",
+      "title": "商户想收美元",
+      "hint": "先确定谁向谁负责",
+      "explain": "买家在 {store} 下单，希望用 USDT 付款。{merchant} 希望净收 {price} USD，支付服务方负责按约结算。",
+      "flow": [
+        "{buyer}",
+        "用 USDT 付款",
+        "{sponsor}",
+        "按约结算美元",
+        "{merchant}"
+      ],
+      "proof": "本例只看甲站这一经营单元，假设入驻审核和服务开通已完成。没有平台分账或额外扣费。",
+      "models": [
+        "REL03",
+        "REL04",
+        "REL06",
+        "SVC03",
+        "TXN05"
+      ],
+      "set": {},
+      "entries": [],
+      "basis": "acceptance/receipts.md#walk",
+      "show": [
+        "roles"
+      ],
+      "uses": [
+        {
+          "product": "acquiring",
+          "role": "服务准备",
+          "capabilities": [
+            "product.offer"
+          ]
+        },
+        {
+          "product": "settlement",
+          "role": "服务准备",
+          "capabilities": [
+            "product.offer"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "quote",
+      "title": "买家接受报价",
+      "hint": "应付 {quote} USDT",
+      "explain": "商户按美元创建订单。买家接受有效报价，可以分两次付清。此时只锁定条件，服务方还没收到钱。",
+      "flow": [
+        "{merchant}",
+        "标价 {price} USD",
+        "{sponsor}",
+        "报价 {quote} USDT",
+        "{buyer}"
+      ],
+      "proof": "核对报价、买家接受记录和有效期限。本例报价参考 1 USDT/USD 加 20 个基点，不能把报价差直接当成已赚取的收入。",
+      "models": [
+        "TXN02",
+        "TXN04",
+        "TXN05"
+      ],
+      "requires": [
+        "agree"
+      ],
+      "set": {},
+      "entries": [],
+      "basis": "acceptance/receipts.md#walk",
+      "show": [
+        "quote"
+      ],
+      "checks": [
+        [
+          "quote",
+          "=",
+          "first + second",
+          "分笔须与有效报价一致"
+        ]
+      ],
+      "uses": [
+        {
+          "product": "acquiring",
+          "role": "订单受理",
+          "capabilities": [
+            "acquiring.order",
+            "acquiring.quote"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "first",
+      "title": "第一笔付款到账",
+      "hint": "还差 {remaining} USDT",
+      "explain": "服务方已取得并确认这笔钱属于本订单。买家只付了部分金额，商户暂时没有可用美元。",
+      "flow": [
+        "{buyer}",
+        "支付 {first} USDT",
+        "服务方托管账户"
+      ],
+      "proof": "按托管明细和订单核对归属。同一笔到账即使重复通知，也只计入一次。",
+      "models": [
+        "TXN03",
+        "AST11",
+        "AST12",
+        "TXN08"
+      ],
+      "requires": [
+        "quote"
+      ],
+      "set": {
+        "custody": "first",
+        "paid": "first"
+      },
+      "entries": [
+        "J02"
+      ],
+      "basis": "acceptance/receipts.md#walk",
+      "show": [
+        "payment",
+        "claims"
+      ],
+      "uses": [
+        {
+          "product": "acquiring",
+          "role": "订单受理",
+          "capabilities": [
+            "rail.confirm",
+            "inbound.claim"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "paid",
+      "title": "买家付清订单",
+      "hint": "清分前可用为零",
+      "explain": "第二笔也已到账并归入同一订单。买家付清了，下一步要核实美元归谁、该付多少，这个过程叫清分。",
+      "flow": [
+        "{buyer}",
+        "再付 {second} USDT",
+        "服务方托管账户"
+      ],
+      "proof": "核对两笔来源、金额和付款期限。本例允许付款条件满足后再单独确认应付。",
+      "models": [
+        "TXN02",
+        "TXN03",
+        "TXN08",
+        "TXN05"
+      ],
+      "requires": [
+        "first"
+      ],
+      "set": {
+        "custody": "custody + second",
+        "paid": "paid + second"
+      },
+      "entries": [
+        "J02"
+      ],
+      "basis": "acceptance/receipts.md#walk",
+      "show": [
+        "payment",
+        "claims"
+      ],
+      "checks": [
+        [
+          "remaining",
+          "=",
+          0,
+          "买家尚未付清"
+        ]
+      ],
+      "uses": [
+        {
+          "product": "acquiring",
+          "role": "订单受理",
+          "capabilities": [
+            "acquiring.order",
+            "rail.confirm",
+            "inbound.claim"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "clear",
+      "title": "确认商户应得金额",
+      "hint": "应付 {due} USD",
+      "explain": "清分通过。服务方现在欠商户 {due} USD，但实际持有的还是 USDT。按本例约定，换汇资金要足额到账才能转入余额。",
+      "flow": [
+        "{sponsor}",
+        "确认应付 {due} USD",
+        "{merchant}"
+      ],
+      "proof": "查清分结果、权利人和固定净额承诺。两笔来款对应同一份商户应付。",
+      "models": [
+        "TXN08",
+        "TXN05",
+        "TXN12",
+        "ACC06"
+      ],
+      "requires": [
+        "paid"
+      ],
+      "set": {
+        "due": "price",
+        "confirmed": "price"
+      },
+      "entries": [
+        "J03"
+      ],
+      "uses": [
+        {
+          "product": "settlement",
+          "role": "结算责任",
+          "capabilities": [
+            "settlement.due"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "trade",
+      "title": "服务方卖出 USDT",
+      "hint": "美元待交割",
+      "explain": "服务方卖出全部 {custody} USDT，成交后应从交易对手收到 {trade} USD。成交已经锁定这批 USDT，实际收付还没发生。",
+      "flow": [
+        "{sponsor}",
+        "承诺付出 {locked} USDT",
+        "交易对手",
+        "应付 {trade} USD",
+        "{sponsor}"
+      ],
+      "proof": "核对成交单和来源。商户固定应得金额不随服务方的实际成交价变化。",
+      "models": [
+        "AST13",
+        "AST14",
+        "TXN05"
+      ],
+      "requires": [
+        "clear"
+      ],
+      "set": {
+        "receivable": "trade",
+        "locked": "custody"
+      },
+      "entries": [
+        "J07"
+      ],
+      "uses": [
+        {
+          "product": "exchange",
+          "role": "内部履约",
+          "capabilities": [
+            "fx.trade"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "partial",
+      "title": "美元只到了一部分",
+      "hint": "还差 {receivable} USD",
+      "explain": "服务方已交出全部 USDT，银行账户先收到 {bank} USD。协议要求美元全部到账后再转入余额，商户暂时不能提现。",
+      "flow": [
+        "交易对手",
+        "实付 {bank} USD",
+        "服务方银行账户"
+      ],
+      "proof": "核对两边的实际交割记录。本例没有垫付安排，未收齐时保持商户原应付。",
+      "models": [
+        "AST13",
+        "AST14",
+        "AST12",
+        "TXN12"
+      ],
+      "requires": [
+        "trade"
+      ],
+      "set": {
+        "custody": "custody - locked",
+        "locked": 0,
+        "bank": "part",
+        "receivable": "receivable - part"
+      },
+      "entries": [
+        "J08"
+      ],
+      "checks": [
+        [
+          "receivable",
+          ">",
+          0,
+          "此步应为部分交割"
+        ],
+        [
+          "available",
+          "=",
+          0,
+          "不得提前转余额"
+        ]
+      ],
+      "uses": [
+        {
+          "product": "exchange",
+          "role": "内部履约",
+          "capabilities": [
+            "rail.confirm",
+            "rail.clear"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "settle",
+      "title": "美元已全部到账",
+      "hint": "待转入商户余额",
+      "explain": "交易对手补齐余款，服务方已收到 {bank} USD。比商户约定净额多出的 {spread} USD 需另查归属和成本，商户仍应得 {due} USD。",
+      "flow": [
+        "交易对手",
+        "补足 {rest} USD",
+        "服务方银行账户"
+      ],
+      "proof": "核对付币和收美元两边的证据、订单归属和价值日。资金到达服务方账户后，商户余额仍待入账。",
+      "models": [
+        "AST14",
+        "AST12"
+      ],
+      "requires": [
+        "partial"
+      ],
+      "set": {
+        "bank": "bank + receivable",
+        "receivable": 0
+      },
+      "entries": [
+        "J08"
+      ],
+      "uses": [
+        {
+          "product": "exchange",
+          "role": "内部履约",
+          "capabilities": [
+            "rail.confirm",
+            "rail.clear"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "credit",
+      "title": "商户余额可用",
+      "hint": "可用 {available} USD",
+      "explain": "转入条件满足，原应付转成商户可用余额。商户现在可以申请提现，服务方不会再用同一笔应付另付一次。",
+      "flow": [
+        "未转商户应付",
+        "转入 {available} USD",
+        "商户可用余额"
+      ],
+      "proof": "未转应付减少多少，可用余额就增加多少，银行现金没有变化。",
+      "models": [
+        "TXN12",
+        "ACC05",
+        "ACC02",
+        "ACC08"
+      ],
+      "requires": [
+        "settle"
+      ],
+      "set": {
+        "available": "due",
+        "due": 0
+      },
+      "entries": [
+        "J11"
+      ],
+      "before": [
+        [
+          "receivable",
+          "=",
+          0,
+          "尚未收齐"
+        ],
+        [
+          "bank",
+          "=",
+          "trade",
+          "交割不完整"
+        ]
+      ],
+      "uses": [
+        {
+          "product": "settlement",
+          "role": "结算责任",
+          "capabilities": [
+            "merchant.usd.credit",
+            "ledger.post"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "reserve",
+      "title": "商户申请提现",
+      "hint": "预留 {reserved} USD",
+      "explain": "商户申请提取 {withdraw} USD 到自己的银行账户。服务方先锁住这部分余额，再发出付款指令。其余 {available} USD 仍可使用。",
+      "flow": [
+        "商户可用余额",
+        "锁定 {reserved} USD",
+        "本次提现预留"
+      ],
+      "proof": "核对同名账户、提现授权与资金池许可。结果未知时要继续查证，不能重复出款。",
+      "models": [
+        "TXN16",
+        "ACC04",
+        "AST09",
+        "AST10"
+      ],
+      "requires": [
+        "credit"
+      ],
+      "set": {
+        "available": "available - withdraw",
+        "reserved": "withdraw"
+      },
+      "entries": [
+        "J14",
+        "J19"
+      ],
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "withdraw.create",
+            "withdraw.reserve"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "debit",
+      "title": "银行扣款，尚未收妥",
+      "hint": "在途 {transit} USD",
+      "explain": "银行从服务方账户扣了钱，暂时没有证据证明商户账户已入账。服务方仍需兑现这笔提现，预留继续保留。",
+      "flow": [
+        "服务方银行账户",
+        "已扣 {transit} USD",
+        "银行在途"
+      ],
+      "proof": "预留说明服务方还欠商户多少，在途说明钱走到了哪里。两项描述同一笔提现，不能相加。",
+      "models": [
+        "AST12",
+        "ACC10",
+        "ACC04",
+        "TXN18"
+      ],
+      "requires": [
+        "reserve"
+      ],
+      "set": {
+        "bank": "bank - reserved",
+        "transit": "reserved"
+      },
+      "entries": [
+        "J20"
+      ],
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "rail.confirm",
+            "withdraw.recover"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "delivered",
+      "title": "商户银行确认收妥",
+      "hint": "还可用 {available} USD",
+      "explain": "商户的同名银行账户已收到 {delivered} USD，商户账户的可用余额还剩 {available} USD。两项合计 {price} USD，符合最初约定。",
+      "flow": [
+        "银行在途",
+        "已交付 {delivered} USD",
+        "商户银行账户"
+      ],
+      "proof": "收妥凭证须匹配原目标和金额。本次提现已完成，剩余余额仍由服务方承担，整笔责任尚未全部解除。",
+      "models": [
+        "TXN18",
+        "AST11",
+        "ACC04",
+        "TXN25"
+      ],
+      "requires": [
+        "debit"
+      ],
+      "set": {
+        "delivered": "transit",
+        "reserved": "reserved - transit",
+        "transit": 0
+      },
+      "entries": [
+        "J21"
+      ],
+      "checks": [
+        [
+          "delivered",
+          "=",
+          "withdraw",
+          "未按申请交付"
+        ],
+        [
+          "price",
+          "=",
+          "available + delivered",
+          "核对原承诺"
+        ]
+      ],
+      "uses": [
+        {
+          "product": "payout",
+          "role": "付款执行",
+          "capabilities": [
+            "rail.confirm",
+            "withdraw.recover",
+            "ledger.post"
+          ]
+        }
+      ]
+    }
+  ],
+  "branches": []
+}

@@ -1,0 +1,122 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN04",
+  "name": "对客报价与接受",
+  "group": "TXN",
+  "topic": "TXN0",
+  "owner": "pricing-fx",
+  "status": "有据",
+  "summary": "支付价格有方向、市场参考、加点、舍入和有效期",
+  "note": "分别保留接受窗口、付款窗口和补充报价承接条件",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "报价标识固定适用方、尝试、计价与付款资产、原量、单位版本、参考行情与时点、加点方向、精确运算和舍入、时钟、接受区间、接受方式及履行条件。试算与有约束力的要约分开。",
+    "关系": "一项服务条款可产生多次报价。每次尝试绑定采用的一版。每次接受有同意人或协议认可的行为、接受事实和必要的风险占用，后续来款逐份引用，重报保留前后链。",
+    "职责": "pricing-fx 负责价格、版本与接受条件，inbound 负责本次尝试、客户接受事实及支付达标。control 按实际敞口核额。市场成交及商户应付均不能从一次询价产生。",
+    "生命周期": "试算 → 报价待接受 → 接受、拒绝、撤回或逾期。接受后按履行窗口判断分次支付。接受前失效必须重报。若按约允许以付款行为接受，另核可归因的动作、约定的生效时刻和获权依据，不能把回调自动当成同意。",
+    "约束": "接受、撤销、截止、额度与阶梯竞争同一有效版本。按约定时区、端点和可信证明判先后，不明则停。接受后锁住已确定的价格，新报价只约束明确同意的剩余范围。原部分的单位、价格及责任不可由新价覆盖。",
+    "场景验证": "RC05～07 先改接受时刻，再改履行时刻和通知时刻。分次跨窗时仅有明确宽限或补充协议才可续原价。"
+  },
+  "caps": [
+    "acquiring.quote",
+    "settlement.fx"
+  ],
+  "fields": [
+    {
+      "name": "报价标识",
+      "type": "报价版本引用",
+      "candidate": false,
+      "note": "试算不能代替已接受的价格，已锁定部分保留原版。"
+    },
+    {
+      "name": "适用方",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "尝试",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "计价资产",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "付款资产",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "接受区间",
+      "type": "时间区间",
+      "candidate": false,
+      "note": "明确时区和端点，只判能否接受本版报价。"
+    },
+    {
+      "name": "履行条件",
+      "type": "约定版本引用",
+      "candidate": false,
+      "note": "已接受部分另核支付期限、资产、数量和适用范围。"
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN05",
+      "label": "区分付款价与结算约定",
+      "kind": "核对",
+      "note": "按同一支付目的核对各自适用范围。付款报价无法单独确定商户净得或实际成交。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/pricing-fx/README.md",
+    "ownerRef": "domains/pricing-fx/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "href": "domains/pricing-fx/README.md#txn04",
+        "label": "六问"
+      },
+      {
+        "label": "交易与经济结果 · 业务推导",
+        "href": "docs/business/transactions.md#results"
+      }
+    ],
+    "checks": [
+      {
+        "label": "决策",
+        "href": "docs/architecture/model-map.md#decisions"
+      },
+      {
+        "label": "E14",
+        "href": "acceptance/scenarios.md#e14"
+      },
+      {
+        "label": "L01",
+        "href": "acceptance/ledger.md#l01"
+      },
+      {
+        "label": "RC05",
+        "href": "acceptance/receipts.md#rc05"
+      },
+      {
+        "label": "分笔付款与合同对照",
+        "href": "acceptance/receipts.md#result-pairs"
+      }
+    ],
+    "citations": [
+      {
+        "section": "场景验证",
+        "label": "RC05～07",
+        "href": "acceptance/receipts.md#rc05"
+      }
+    ]
+  }
+}

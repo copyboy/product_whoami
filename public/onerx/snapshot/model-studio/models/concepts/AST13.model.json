@@ -1,0 +1,143 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "AST13",
+  "name": "市场成交与来源分配",
+  "group": "AST",
+  "topic": "AST3",
+  "owner": "pricing-fx",
+  "status": "有据",
+  "summary": "成交、卖出来源、买入净额、费用和尾差分开，多单可共用成交",
+  "note": "限平台市场成交。商户自主兑换、其他产品的发起资格另核",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "平台卖出意图、对手委托、实际成交子项、成交与原来源之间的分配行分别定位。实际成交按主体、对手及账户、原委托、成交标识和协议规定的唯一范围识别。修订号指向原项，不能变成一笔额外成交",
+    "关系": "一份原认领可拆到多笔成交，一笔成交可覆盖多份相容来源。分配行同时留卖出原量、买入毛额、分币种费用、净额、舍入、价值日和对应义务。相同权利人也不能越过主体、资产形态、用途或条款范围",
+    "职责": "pricing-fx 管成交含义和分配，rail 管原委托外部执行、真实变动和清算匹配。control 判权限，finance 管凭证。原商户固定承诺沿用 TXN12。商户自主兑换 TXN15 不在此发起",
+    "生命周期": "来源核准 → 排他锁定 → 一次许可 → 部分或完整成交 → 分配 → 两腿分别查证 → 完成或差异。跨日结转原剩余、期限和委托引用，过期或发出撤单申请不等于未成交",
+    "约束": "以最小单位按同一有效版本核卖出与买入。有效来源中，已成交、锁定未成交和其余未用互斥，未用部分仍要剔除其他限制。每笔成交各资产的已分加未分回到该笔原量。并发提交须同时检查来源和成交剩余。无可证分摊规则时保留未分，不选最近一笔凑数",
+    "场景验证": "U02～U05 和 U05 扩展 查部分成交、迟报、重放、分配、短款与修订。另按 FA15 检查来源与汇差。将成交净得与银行现金逐笔对照，未交割部分不得进入提现可用池。M01 互换同一原单在两笔成交中的美元归属，以每笔成交和每个来源两向查出一分误配。"
+  },
+  "caps": [
+    "fx.trade",
+    "settlement.fx",
+    "merchant.convert"
+  ],
+  "fields": [
+    {
+      "name": "主体",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "对手",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "账户",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "原委托",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "成交标识",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "AST14",
+      "kind": "核对",
+      "label": "分开核对成交与实际交割",
+      "note": "卖出和买入分别比对，不以成交额代替现金。"
+    },
+    {
+      "to": "TXN08",
+      "kind": "引用",
+      "label": "沿卖出分配查原认领",
+      "note": "适用时核原认领可供卖出的份额。经济分配与成交分配各有上限"
+    }
+  ],
+  "evidence": {
+    "source": "domains/pricing-fx/README.md",
+    "ownerRef": "domains/pricing-fx/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "href": "domains/pricing-fx/README.md#ast13",
+        "label": "六问"
+      },
+      {
+        "label": "从账上存量到实际交付",
+        "href": "docs/business/treasury.md#asset-proof"
+      },
+      {
+        "label": "从原约到两笔提现",
+        "href": "docs/architecture/business-model.md#trace"
+      },
+      {
+        "label": "共享余额的来源与反转",
+        "href": "docs/business/funds.md#mixed"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "L05",
+        "href": "acceptance/ledger.md#l05"
+      },
+      {
+        "label": "L19",
+        "href": "acceptance/ledger.md#l19"
+      },
+      {
+        "label": "U02～05",
+        "href": "acceptance/usd-delivery.md#fx"
+      },
+      {
+        "label": "同一资金池的七个时点及反例",
+        "href": "acceptance/usd-delivery.md#asset-checks"
+      },
+      {
+        "label": "五组贯通",
+        "href": "acceptance/trace.md#reverse"
+      },
+      {
+        "label": "多单贯通",
+        "href": "acceptance/mixed.md#walk"
+      }
+    ],
+    "citations": [
+      {
+        "section": "场景验证",
+        "label": "U02～U05",
+        "href": "acceptance/usd-delivery.md#fx"
+      },
+      {
+        "section": "场景验证",
+        "label": "U05 扩展",
+        "href": "acceptance/usd-delivery.md#revision"
+      },
+      {
+        "section": "场景验证",
+        "label": "FA15",
+        "href": "acceptance/allocation.md#fa15"
+      }
+    ]
+  }
+}

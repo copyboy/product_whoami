@@ -1,0 +1,132 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "TXN05",
+  "name": "结算金额承诺",
+  "group": "TXN",
+  "topic": "TXN0",
+  "owner": "pricing-fx",
+  "status": "有据",
+  "summary": "同一份额按固定净得、同币权益或实际成交三者之一首次确认。已确原币权益仅可按授权转换",
+  "note": "原承诺、成交及交割分查，费用按原约，真实汇差承担待定",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "承诺身份固定服务责任段、受益人、原交易、承诺项、目标或公式、原币与结算币、毛净口径、费用及承担、锁定与成立条件、可确认范围和后续调整依据。",
+    "关系": "同一支付目的可有多次付款报价。适用的结算承诺按受益项和履约范围定位，可覆盖多份认领。付款价、结算约定、真实成交和实际交割各自有身份，不要求一一对应。",
+    "职责": "pricing-fx 保存已接受的条件和可确定量，inbound 核有效分配，outbound 认定义务。固定目标锁定不代表已欠款或可动用。交易净额和资金侧收益分别解释。",
+    "生命周期": "按协议在建单或接受时绑定规则。固定净额此时锁数，明确毛额须按原约核费用后才定净额。按成交结算先锁公式与分配方法，成交后按适用份额定量。条件未足列待定，到期、补充承诺或退款按原份额留调整链。",
+    "约束": "固定净得、同币权益和按成交首次确认互斥。若已先确原币权益，只从原权益走获准转换。不得再走首次确认。实际成交、到账短差、费率切换及换通道不改已锁原价。缺费用或汇差承担依据停依赖计算，不得吞掉已证明的无争议责任。",
+    "场景验证": "RC20 固定、原币、净成交三种同时对照。SV30 核旧费与新价。"
+  },
+  "caps": [
+    "settlement.fx",
+    "acquiring.quote",
+    "settlement.due"
+  ],
+  "fields": [
+    {
+      "name": "承诺身份",
+      "type": "承诺引用",
+      "candidate": false,
+      "note": "与付款报价、实际成交和交割分别识别。"
+    },
+    {
+      "name": "责任段",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "受益人",
+      "type": "角色引用",
+      "candidate": false,
+      "note": "依原交易的受益项和责任段定位，不能默认归付款人。"
+    },
+    {
+      "name": "原交易",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "结算币",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "成立条件",
+      "type": "约定版本引用",
+      "candidate": false,
+      "note": "逐段确定成立依据。固定净得、同币权益和按成交首次确认互斥。已确原币权益只走获准转换，不再首次确权。"
+    }
+  ],
+  "relations": [
+    {
+      "to": "TXN12",
+      "label": "限定应付金额和成立条件",
+      "kind": "约束",
+      "note": "只在对应责任段和承诺条件满足时确认。锁价本身不产生商户应付。"
+    },
+    {
+      "to": "TXN10",
+      "label": "限定可分配的经济结果",
+      "kind": "约束",
+      "note": "按受益项和原口径判断毛额、费用与净额。早确认须有独立成立依据和获准条件，清分直接引用 rail 已证对手权利段，不以认领为前置。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/pricing-fx/README.md#boundary",
+    "ownerRef": "domains/pricing-fx/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "href": "domains/pricing-fx/README.md#txn05",
+        "label": "六问"
+      },
+      {
+        "label": "交易与经济结果 · 业务推导",
+        "href": "docs/business/transactions.md#results"
+      },
+      {
+        "label": "确认时点与提交边界",
+        "href": "docs/business/transactions.md#due-cut"
+      }
+    ],
+    "checks": [
+      {
+        "label": "定义",
+        "href": "docs/architecture/model-map.md#definitions"
+      },
+      {
+        "label": "TX-04",
+        "href": "acceptance/invariants.md#tx-04"
+      },
+      {
+        "label": "E16",
+        "href": "acceptance/scenarios.md#e16"
+      },
+      {
+        "label": "RC20",
+        "href": "acceptance/receipts.md#rc20"
+      },
+      {
+        "label": "分笔付款与合同对照",
+        "href": "acceptance/receipts.md#result-pairs"
+      }
+    ],
+    "citations": [
+      {
+        "section": "场景验证",
+        "label": "RC20",
+        "href": "acceptance/receipts.md#rc20"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV30",
+        "href": "acceptance/services.md#sv30"
+      }
+    ]
+  }
+}

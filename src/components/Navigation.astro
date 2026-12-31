@@ -90,6 +90,34 @@ function isActiveCategory(categoryName: string): boolean {
           </a>
         </li>
         <li>
+          <a href="/topics/human-ai-collaboration" class:list={[
+            "flex items-center gap-2 p-2 rounded-lg transition-colors",
+            isActiveLink('/topics/human-ai-collaboration')
+              ? "bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 font-medium"
+              : "hover:bg-slate-100 dark:hover:bg-slate-800"
+          ]}>
+            <Icon name="cpu" class:list={[
+              "w-5 h-5",
+              isActiveLink('/topics/human-ai-collaboration') ? "text-indigo-600 dark:text-indigo-400" : ""
+            ]} />
+            <span>Human × AI</span>
+          </a>
+        </li>
+        <li>
+          <a href="/onerx/" class:list={[
+            "flex items-center gap-2 p-2 rounded-lg transition-colors",
+            isActiveLink('/onerx')
+              ? "bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 font-medium"
+              : "hover:bg-slate-100 dark:hover:bg-slate-800"
+          ]}>
+            <Icon name="layers" class:list={[
+              "w-5 h-5",
+              isActiveLink('/onerx') ? "text-indigo-600 dark:text-indigo-400" : ""
+            ]} />
+            <span>OnerX</span>
+          </a>
+        </li>
+        <li>
           <a href="/blog" class:list={[
             "flex items-center gap-2 p-2 rounded-lg transition-colors",
             isActiveLink('/blog')

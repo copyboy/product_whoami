@@ -1,0 +1,156 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "SVC03",
+  "name": "商户开通",
+  "group": "SVC",
+  "topic": "SVC0",
+  "owner": "product",
+  "status": "有据",
+  "summary": "开通按申请、批准范围、服务与有效版本追踪",
+  "note": "迟到审核、重复申请和续期不覆盖有效暂停",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "开通身份表示商户在特定主体服务及协议下的一次持续使用关系。保存开通申请和变更版本、目标能力、申请范围、审核引用、批准范围、开始及截止时点、暂停原因和承接版本。入驻申请与开通申请分别编号。",
+    "关系": "同户可开通多个服务。每一版本引用确切关系、协议、供给及 SVC06 结论，可含多个适用范围。服务升级需要明确原开通是否兼容、是否重新批准及旧版如何继续。",
+    "职责": "商户或获准代表提出意图，control 作审核，product 在条件同时满足时确认开通。仅审核通过、协议已签、站点可登录或已开户都不能单独使服务生效。",
+    "生命周期": "申请 → 待补件或审查 → 拒绝、撤回或同意待生效 → 生效 → 暂停、续期、到期或退出。范围扩大新建申请版本。续期保留前后版本，不改变现有暂停。恢复核实暂停原因已解除且在有效期内。",
+    "约束": "同一商户、服务和申请意图重试返回原进度。同键异内容冲突。并发申请另按实际授权范围查重。提交前比较申请前版和当前限制，停用期间到达的旧同意只留历史。续期重叠未消歧或存在空档时，不按最新提交者补位。换签后的新开通只覆盖本次获准范围，办理存量按原业务和当前授权另核。",
+    "场景验证": "SV03 交错补件、重复申请、旧同意、续期和暂停，核有效开通数与时间范围。SV24、SV25 核条件逐条满足、到期、独立复核和停用先后。参见 BA01。"
+  },
+  "caps": [
+    "service.enable",
+    "service.exit"
+  ],
+  "fields": [
+    {
+      "name": "开通身份",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "商户",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "目标能力",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "审核引用",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "批准范围",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [
+    {
+      "to": "SVC04",
+      "label": "限定经营单元",
+      "kind": "约束",
+      "note": "开通范围按实际单元及有效期展开"
+    },
+    {
+      "to": "SVC12",
+      "label": "核原开通的停新与续办范围",
+      "kind": "约束",
+      "note": "新服务开通不覆盖旧业务的查证、办理和退出义务"
+    }
+  ],
+  "evidence": {
+    "source": "domains/product/services.md#svc03",
+    "ownerRef": "domains/product/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "从原约到两笔提现",
+        "href": "docs/architecture/business-model.md#trace"
+      },
+      {
+        "label": "存量责任",
+        "href": "docs/business/commercial.md#legacy"
+      },
+      {
+        "label": "交付与开放的分项依据",
+        "href": "docs/engineering/delivery.md#release-scope"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "E03",
+        "href": "acceptance/scenarios.md#e03"
+      },
+      {
+        "label": "SV03",
+        "href": "acceptance/services.md#sv03"
+      },
+      {
+        "label": "SV12",
+        "href": "acceptance/services.md#sv12"
+      },
+      {
+        "label": "SV24",
+        "href": "acceptance/services.md#sv24"
+      },
+      {
+        "label": "SV25",
+        "href": "acceptance/services.md#sv25"
+      },
+      {
+        "label": "五组贯通",
+        "href": "acceptance/trace.md#reverse"
+      },
+      {
+        "label": "H01～14",
+        "href": "acceptance/responsibility.md#cases"
+      },
+      {
+        "label": "首项业务 DG01～10",
+        "href": "acceptance/evolution.md#release-scope"
+      }
+    ],
+    "citations": [
+      {
+        "section": "关系",
+        "label": "SVC06",
+        "href": "domains/control/eligibility.md#svc06"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV03",
+        "href": "acceptance/services.md#sv03"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV24",
+        "href": "acceptance/services.md#sv24"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV25",
+        "href": "acceptance/services.md#sv25"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA01",
+        "href": "acceptance/business.md#ba01"
+      }
+    ]
+  }
+}

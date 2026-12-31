@@ -1,0 +1,333 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OnerX 业务概念 v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "const": "../schema/model.schema.json"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_-]{1,23}$"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "group": {
+      "enum": [
+        "REL",
+        "SVC",
+        "TXN",
+        "ACC",
+        "AST"
+      ]
+    },
+    "topic": {
+      "type": "string",
+      "pattern": "^([A-Z][A-Z0-9_-]{1,23})?$"
+    },
+    "owner": {
+      "type": "string",
+      "maxLength": 12000
+    },
+    "status": {
+      "enum": [
+        "有据",
+        "待补",
+        "待建",
+        "预留"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 12000
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 12000
+    },
+    "condition": {
+      "type": "string",
+      "maxLength": 12000
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "对象",
+          "关系",
+          "职责",
+          "生命周期",
+          "约束",
+          "场景验证"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "caps": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 12000,
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "uniqueItems": true
+    },
+    "answers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "对象": {
+          "type": "string",
+          "maxLength": 12000
+        },
+        "关系": {
+          "type": "string",
+          "maxLength": 12000
+        },
+        "职责": {
+          "type": "string",
+          "maxLength": 12000
+        },
+        "生命周期": {
+          "type": "string",
+          "maxLength": 12000
+        },
+        "约束": {
+          "type": "string",
+          "maxLength": 12000
+        },
+        "场景验证": {
+          "type": "string",
+          "maxLength": 12000
+        }
+      },
+      "required": []
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 12000,
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "type": {
+            "type": "string",
+            "maxLength": 12000
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 12000
+          },
+          "candidate": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "note",
+          "candidate"
+        ]
+      }
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "to": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,23}$"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 24,
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "kind": {
+            "enum": [
+              "导航",
+              "组成",
+              "引用",
+              "依赖",
+              "约束",
+              "履约",
+              "核对",
+              "其他"
+            ]
+          },
+          "left": {
+            "enum": [
+              "",
+              "1",
+              "0..1",
+              "0..*",
+              "1..*"
+            ]
+          },
+          "right": {
+            "enum": [
+              "",
+              "1",
+              "0..1",
+              "0..*",
+              "1..*"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 12000
+          }
+        },
+        "required": [
+          "to",
+          "label",
+          "kind"
+        ]
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "type": "string",
+          "maxLength": 12000
+        },
+        "ownerRef": {
+          "type": "string",
+          "maxLength": 12000
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 12000,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "href": {
+                "type": "string",
+                "maxLength": 12000,
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "label",
+              "href"
+            ]
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 12000,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "href": {
+                "type": "string",
+                "maxLength": 12000,
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "label",
+              "href"
+            ]
+          }
+        },
+        "removable": {
+          "type": "boolean"
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "section": {
+                "enum": [
+                  "note",
+                  "对象",
+                  "关系",
+                  "职责",
+                  "生命周期",
+                  "约束",
+                  "场景验证"
+                ]
+              },
+              "href": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "section",
+              "href",
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "source",
+        "ownerRef",
+        "checks",
+        "references",
+        "removable",
+        "citations"
+      ]
+    }
+  },
+  "required": [
+    "$schema",
+    "version",
+    "id",
+    "name",
+    "group",
+    "topic",
+    "owner",
+    "status",
+    "summary",
+    "note",
+    "condition",
+    "gaps",
+    "caps",
+    "answers",
+    "fields",
+    "relations",
+    "evidence"
+  ]
+}

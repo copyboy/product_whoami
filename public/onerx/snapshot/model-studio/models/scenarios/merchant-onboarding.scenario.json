@@ -1,0 +1,1552 @@
+{
+  "$schema": "../schema/scenario.schema.json",
+  "version": 2,
+  "id": "merchant-onboarding",
+  "name": "商户接入",
+  "assumptions": "示例企业经营甲、乙两个站点。按委托执行安排推演，由签约的支付服务方负责美元结算。入驻覆盖两站，仅甲站申请 USDT 收单。假设指定入口、资产网络和授权可核实，其余条件按步骤变化。仅演示接入判断，未选定实际主体或开通任何服务。",
+  "basis": "domains/party/README.md#onboard",
+  "exceptions": "acceptance/business.md#ba01",
+  "journal": "domains/finance/README.md",
+  "normalLabel": "接入主线",
+  "units": {
+    "count": 0
+  },
+  "fields": {
+    "merchant": {
+      "label": "商户主体（示例）",
+      "unit": "text",
+      "actor": "merchant"
+    },
+    "store": {
+      "label": "甲站（示例）",
+      "unit": "text",
+      "actor": "store"
+    },
+    "sponsor": {
+      "label": "签约服务方（示例）",
+      "unit": "text",
+      "actor": "provider"
+    },
+    "buyer": {
+      "label": "海外买家（示例）",
+      "unit": "text",
+      "actor": "buyer"
+    },
+    "agent": {
+      "label": "受托执行机构",
+      "unit": "text",
+      "input": "合作机构"
+    },
+    "request": {
+      "label": "入驻申请",
+      "unit": "text",
+      "input": "A01"
+    },
+    "agreement": {
+      "label": "服务协议",
+      "unit": "text",
+      "input": "C01"
+    },
+    "service": {
+      "label": "收单开通申请",
+      "unit": "text",
+      "input": "S01"
+    },
+    "identity": {
+      "label": "代表资格",
+      "unit": "text",
+      "initial": "待核对"
+    },
+    "scope": {
+      "label": "申请范围",
+      "unit": "text",
+      "initial": "尚未提交"
+    },
+    "review": {
+      "label": "入驻审核",
+      "unit": "text",
+      "initial": "未申请"
+    },
+    "contract": {
+      "label": "协议与商户",
+      "unit": "text",
+      "initial": "未签约"
+    },
+    "enablement": {
+      "label": "收单开通",
+      "unit": "text",
+      "initial": "未申请"
+    },
+    "decision": {
+      "label": "本次请求",
+      "unit": "text",
+      "initial": "未发起"
+    },
+    "requests": {
+      "label": "入驻申请数",
+      "unit": "count",
+      "initial": 0
+    },
+    "version": {
+      "label": "当前材料版本",
+      "unit": "count",
+      "initial": 0
+    },
+    "approved": {
+      "label": "获准的材料版本",
+      "unit": "count",
+      "initial": 0
+    },
+    "customers": {
+      "label": "商户数",
+      "unit": "count",
+      "initial": 0
+    },
+    "signed": {
+      "label": "生效协议数",
+      "unit": "count",
+      "initial": 0
+    },
+    "services": {
+      "label": "开通申请数",
+      "unit": "count",
+      "initial": 0
+    },
+    "valid": {
+      "label": "当前有效的开通审核数",
+      "unit": "count",
+      "initial": 0
+    },
+    "enabled": {
+      "label": "有效开通数",
+      "unit": "count",
+      "initial": 0
+    },
+    "siteA": {
+      "label": "甲站有效收单范围数",
+      "unit": "count",
+      "initial": 0
+    },
+    "siteB": {
+      "label": "乙站有效收单范围数",
+      "unit": "count",
+      "initial": 0
+    },
+    "allowed": {
+      "label": "通过首单前复核的请求数",
+      "unit": "count",
+      "initial": 0
+    },
+    "arrangement": {
+      "label": "服务安排",
+      "unit": "text",
+      "initial": "待商议"
+    }
+  },
+  "checks": [
+    [
+      "requests",
+      "<=",
+      1,
+      "本例同一入驻意图只能有一份申请"
+    ],
+    [
+      "approved",
+      "<=",
+      "version",
+      "不能审批不存在的材料版本"
+    ],
+    [
+      "customers",
+      "<=",
+      "requests",
+      "重复建户"
+    ],
+    [
+      "signed",
+      "<=",
+      "customers",
+      "协议必须对应本例商户"
+    ],
+    [
+      "services",
+      "<=",
+      "signed",
+      "开通申请需要签约依据"
+    ],
+    [
+      "valid",
+      "<=",
+      "services",
+      "缺少开通申请"
+    ],
+    [
+      "enabled",
+      "<=",
+      "valid",
+      "没有有效同意不得启用"
+    ],
+    [
+      "enabled",
+      "=",
+      "siteA + siteB",
+      "核对本例唯一开放的站点范围"
+    ],
+    [
+      "siteB",
+      "=",
+      0,
+      "乙站未获收单授权"
+    ],
+    [
+      "allowed",
+      "<=",
+      "siteA",
+      "甲站不能越过开通范围接单"
+    ],
+    [
+      "approved",
+      "<=",
+      2,
+      "本例最多审核至第二版"
+    ]
+  ],
+  "cards": {
+    "roles": {
+      "type": "table",
+      "title": "同一笔生意，各方要什么？",
+      "columns": [
+        "名称与角色",
+        "要解决的问题",
+        "本例约定的分工"
+      ],
+      "rows": [
+        [
+          "{buyer}",
+          "想用 USDT 买商品",
+          "按订单报价付款"
+        ],
+        [
+          "{merchant}",
+          "以美元标价，想收到美元",
+          "经营站点并向买家交货"
+        ],
+        [
+          "{store}",
+          "展示商品、接受订单",
+          "商户经营的甲站，按开通范围收单"
+        ],
+        [
+          "{sponsor}",
+          "兑现美元结算承诺",
+          "按协议向商户负责，委托{agent}执行"
+        ]
+      ]
+    },
+    "responsibility": {
+      "type": "table",
+      "title": "如果美元没有到账，商户找谁？",
+      "columns": [
+        "合作方式",
+        "谁向商户负责",
+        "另一方做什么"
+      ],
+      "rows": [
+        [
+          "本例 · 委托执行",
+          "{sponsor}",
+          "{agent}按委托执行"
+        ],
+        [
+          "对照 · 机构直供",
+          "{agent}",
+          "本方只提供接入和查证"
+        ]
+      ]
+    },
+    "filing": {
+      "type": "table",
+      "title": "这份入驻申请走到哪了？",
+      "columns": [
+        "核对项",
+        "当前记录",
+        "业务含义"
+      ],
+      "rows": [
+        [
+          "申请与材料",
+          "{request} · V{version}",
+          "共 {requests} 份申请，补件沿用原编号"
+        ],
+        [
+          "经营范围",
+          "{scope}",
+          "{store} 对应甲站"
+        ],
+        [
+          "审核进度",
+          "{review}",
+          "当前已建 {customers} 个商户"
+        ]
+      ]
+    },
+    "account": {
+      "type": "table",
+      "title": "有了商户号，能做什么？",
+      "columns": [
+        "对象",
+        "当前状态",
+        "权限边界"
+      ],
+      "rows": [
+        [
+          "入驻申请 {request}",
+          "{review}",
+          "申请覆盖{scope}"
+        ],
+        [
+          "{merchant}",
+          "{contract}",
+          "商户 {customers} 个，生效协议 {signed} 份"
+        ],
+        [
+          "收单服务",
+          "{enablement}",
+          "目前有 {enabled} 份生效的收单开通"
+        ]
+      ]
+    },
+    "activation": {
+      "type": "table",
+      "title": "从签约到实际开通",
+      "columns": [
+        "核对项",
+        "当前状态",
+        "还需要核对什么？"
+      ],
+      "rows": [
+        [
+          "客户关系",
+          "{contract}",
+          "签约主体、经营单元和协议有效期"
+        ],
+        [
+          "服务申请 {service}",
+          "{enablement}",
+          "仅申请甲站的 USDT 收单"
+        ],
+        [
+          "{store}",
+          "{enabled} 份",
+          "审核、供给和约定条件须同时有效"
+        ]
+      ]
+    },
+    "access": {
+      "type": "table",
+      "title": "同一商户，两个站点能做什么？",
+      "columns": [
+        "使用范围",
+        "当前状态",
+        "判断依据"
+      ],
+      "rows": [
+        [
+          "{store}",
+          "{enablement}",
+          "甲站按 {service} 及当前限制核对"
+        ],
+        [
+          "乙站-经营单元",
+          "未开通",
+          "入驻覆盖乙站，未申请乙站收单"
+        ],
+        [
+          "本次请求",
+          "{decision}",
+          "仅核对新增收单资格，未发生付款"
+        ]
+      ]
+    },
+    "authority": {
+      "type": "table",
+      "title": "谁可以代表企业？",
+      "columns": [
+        "核对项",
+        "本例中的人或机构",
+        "可以做什么"
+      ],
+      "rows": [
+        [
+          "申请人",
+          "{merchant}",
+          "作为客户提出接入需求"
+        ],
+        [
+          "经办人",
+          "企业授权员工",
+          "{identity}"
+        ],
+        [
+          "签约人",
+          "另有签约权限的代表",
+          "在授权范围内签署协议"
+        ]
+      ]
+    }
+  },
+  "show": [
+    "account"
+  ],
+  "overview": [
+    {
+      "label": "入驻申请",
+      "value": "{requests}"
+    },
+    {
+      "label": "材料版本",
+      "value": "{version}"
+    },
+    {
+      "label": "入驻审核",
+      "value": "{review}"
+    },
+    {
+      "label": "商户数",
+      "value": "{customers}"
+    },
+    {
+      "label": "收单开通",
+      "value": "{enablement}"
+    },
+    {
+      "label": "甲站",
+      "value": "{siteA}"
+    },
+    {
+      "label": "乙站",
+      "value": "{siteB}"
+    },
+    {
+      "label": "本次请求",
+      "value": "{decision}"
+    }
+  ],
+  "overviewNote": "甲站、乙站两列表示当前生效的收单范围数。0 表示未获准或已暂停，1 表示本例约定范围生效。选一行可回到该步骤。",
+  "finish": "ready",
+  "steps": [
+    {
+      "op": "need",
+      "title": "商户为什么要接入",
+      "hint": "买家付 USDT，商户收美元",
+      "explain": "企业经营两家网店，准备先让 {store}（甲站）接入 OnerX。买家想付 USDT，店主希望收到美元。谁负责结算？",
+      "flow": [
+        "{buyer}",
+        "希望付 USDT",
+        "{sponsor}",
+        "约定结算美元",
+        "{merchant}"
+      ],
+      "proof": "本例使用虚构角色。OnerX 是业务入口，具体结算责任看签约安排。此时还没有订单、来款或应付。",
+      "basis": "docs/architecture/business-model.md#exchange",
+      "models": [
+        "REL01",
+        "REL03",
+        "REL04",
+        "REL02",
+        "SVC01",
+        "TXN05"
+      ],
+      "show": [
+        "roles"
+      ],
+      "set": {},
+      "focus": "root",
+      "impact": "先看企业和两家店的归属。此时还没有商户号，也没有收单权限。",
+      "uses": [
+        {
+          "product": "acquiring",
+          "role": "服务准备",
+          "capabilities": [
+            "product.offer"
+          ]
+        },
+        {
+          "product": "settlement",
+          "role": "服务准备",
+          "capabilities": [
+            "product.offer"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "provider",
+      "title": "确定谁负责结算",
+      "hint": "先确认签约方",
+      "explain": "企业拟与 {sponsor} 签约，由服务方委托{agent}执行。按这套安排，即使机构交付不足，签约服务方也要按约向商户结算。",
+      "flow": [
+        "{merchant}",
+        "拟签服务协议",
+        "{sponsor}",
+        "委托执行",
+        "{agent}"
+      ],
+      "proof": "同一个 OnerX 入口可以对应不同安排。签约前要逐段查清谁承担承诺，不能按通道价格推定责任方。",
+      "basis": "docs/architecture/business-model.md#next",
+      "models": [
+        "REL02",
+        "REL06",
+        "SVC01",
+        "SVC02"
+      ],
+      "requires": [
+        "need"
+      ],
+      "show": [
+        "responsibility"
+      ],
+      "set": {
+        "arrangement": "拟委托执行"
+      },
+      "focus": "partner",
+      "impact": "明确了拟承担结算责任的一方。协议还没生效，企业仍不能收单。",
+      "uses": [
+        {
+          "product": "settlement",
+          "role": "服务准备",
+          "capabilities": [
+            "product.offer"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "authorize",
+      "title": "核实企业和经办人",
+      "hint": "经办人可提交和补件",
+      "explain": "店主让员工代办入驻。先核实企业身份，再核对员工代表谁、在哪个入口能办哪些事。本例授权只覆盖提交和补件。",
+      "flow": [
+        "{merchant}",
+        "授权提交和补件",
+        "企业经办人"
+      ],
+      "proof": "同名企业需要分别核对身份依据。经办权限不能用来签约、提现或批准自己的申请。",
+      "basis": "domains/control/authorization.md#rel10",
+      "models": [
+        "REL01",
+        "REL10",
+        "REL05",
+        "SVC07"
+      ],
+      "requires": [
+        "provider"
+      ],
+      "show": [
+        "authority"
+      ],
+      "set": {
+        "identity": "仅提交和补件"
+      },
+      "checks": [
+        [
+          "requests",
+          "=",
+          0,
+          "核实代表身份不能替代提交"
+        ]
+      ],
+      "focus": "root",
+      "impact": "经办人可以提交和补件。签约、提现和审核权限没有增加。",
+      "uses": [
+        {
+          "product": "acquiring",
+          "role": "服务准备",
+          "capabilities": [
+            "merchant.onboard",
+            "mandate.authorize"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "submit",
+      "title": "提交甲站入驻申请",
+      "hint": "一份申请，第一版材料",
+      "explain": "经办人为 {store}（甲站）提交入驻申请。收到回执后可以按原编号查进度，此时还没有商户号，也不能收款。",
+      "flow": [
+        "{merchant}",
+        "提交 {request} · V{version}",
+        "入驻审核"
+      ],
+      "proof": "保留提交人、拟签主体、经营范围和材料版本。相同内容重试应返回原进度，不能另建申请。",
+      "basis": "domains/party/README.md#onboard",
+      "models": [
+        "REL05",
+        "REL01",
+        "REL04",
+        "REL10"
+      ],
+      "requires": [
+        "authorize"
+      ],
+      "show": [
+        "filing"
+      ],
+      "set": {
+        "requests": 1,
+        "version": 1,
+        "scope": "甲站",
+        "review": "审核中"
+      },
+      "focus": "left",
+      "impact": "收到申请回执后可以查进度。甲站还不能收款，乙站尚未列入申请。",
+      "uses": [
+        {
+          "product": "acquiring",
+          "role": "服务准备",
+          "capabilities": [
+            "merchant.onboard",
+            "unit.manage"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "amend",
+      "title": "补件并增加乙站",
+      "hint": "两站一起重新审核",
+      "explain": "企业希望把乙站也列入客户关系。经办人补交乙站的归属依据，原申请进入第二版审核。两个站点仍由同一家企业经营。",
+      "flow": [
+        "原申请 V1",
+        "补充乙站资料",
+        "{request} · V{version}"
+      ],
+      "proof": "旧材料和旧决定保留。即便第一版已获同意，也没有覆盖乙站。新增范围必须取得新结论。",
+      "basis": "domains/party/relationships.md#rel05",
+      "models": [
+        "REL05",
+        "REL04",
+        "SVC06"
+      ],
+      "requires": [
+        "submit",
+        "retry"
+      ],
+      "show": [
+        "filing"
+      ],
+      "set": {
+        "version": 2,
+        "scope": "甲站、乙站",
+        "review": "补件待审"
+      },
+      "focus": "right",
+      "impact": "原申请增加了乙站，商户数量不变。扩大后的范围要重新审核。",
+      "uses": [
+        {
+          "product": "acquiring",
+          "role": "服务准备",
+          "capabilities": [
+            "merchant.onboard",
+            "unit.manage"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "approve",
+      "title": "审核通过，等待签约",
+      "hint": "通过入驻审核",
+      "explain": "审核人员核对第二版材料及两个站点的归属，批准了本次入驻。经办人现在可以通知有签约权的代表办理下一步。",
+      "flow": [
+        "入驻审核",
+        "同意 V{approved} 的范围",
+        "{merchant}"
+      ],
+      "proof": "本次同意仅覆盖入驻申请。产品开通、收款工具和受益人核验各有自己的判断依据。",
+      "basis": "domains/control/eligibility.md#svc06",
+      "models": [
+        "SVC06",
+        "REL05",
+        "REL03",
+        "REL04"
+      ],
+      "requires": [
+        "amend",
+        "late"
+      ],
+      "show": [
+        "filing"
+      ],
+      "set": {
+        "approved": "version",
+        "review": "V2 已通过"
+      },
+      "before": [
+        [
+          "version",
+          "=",
+          2,
+          "只能审批当前补件版本"
+        ]
+      ],
+      "focus": "root",
+      "impact": "两站的入驻资料都已通过。现在可以办理签约，仍未取得收单资格。",
+      "uses": [
+        {
+          "product": "acquiring",
+          "role": "服务准备",
+          "capabilities": [
+            "merchant.onboard"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "sign",
+      "title": "签署协议并建户",
+      "hint": "一户两站，尚未开通",
+      "explain": "双方授权代表签署协议 {agreement}，约定收款方式、美元结算条件和费用。企业取得商户号，甲、乙两站登记为它的经营单元。",
+      "flow": [
+        "{merchant}",
+        "签署 {agreement}",
+        "{sponsor}"
+      ],
+      "proof": "重复收到同一建户决定仍返回原商户。商户号标识客户关系，不能据此推定已开资金账户或允许收单。",
+      "basis": "domains/party/relationships.md#rel03",
+      "models": [
+        "REL03",
+        "REL04",
+        "REL06",
+        "REL10",
+        "SVC10"
+      ],
+      "requires": [
+        "approve"
+      ],
+      "show": [
+        "account"
+      ],
+      "set": {
+        "signed": 1,
+        "customers": 1,
+        "contract": "已签约建户"
+      },
+      "before": [
+        [
+          "approved",
+          "=",
+          "version",
+          "本版尚未获准"
+        ],
+        [
+          "approved",
+          "=",
+          2,
+          "缺少有效审核"
+        ]
+      ],
+      "checks": [
+        [
+          "customers",
+          "=",
+          1,
+          "建户后只应有一个商户"
+        ],
+        [
+          "services",
+          "=",
+          0,
+          "签约不能自动开通服务"
+        ]
+      ],
+      "focus": "root",
+      "impact": "企业取得一个商户号，甲、乙两站都归在这个商户名下。两站都未开通收单。",
+      "uses": [
+        {
+          "product": "acquiring",
+          "role": "服务准备",
+          "capabilities": [
+            "merchant.onboard",
+            "unit.manage"
+          ]
+        },
+        {
+          "product": "settlement",
+          "role": "服务准备",
+          "capabilities": [
+            "product.offer"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "apply",
+      "title": "单独申请甲站收单",
+      "hint": "收单申请独立编号",
+      "explain": "商户先为甲站申请收单，也就是让买家在结账时用 USDT 支付订单。获授权的代表在协议 {agreement} 下另提服务申请 {service}，乙站暂不申请。",
+      "flow": [
+        "{store}",
+        "申请 {service}",
+        "收单服务审核"
+      ],
+      "proof": "入驻申请 {request} 和开通申请 {service} 分别跟踪。本次范围不自动包含提现、第三方付款或其他站点。",
+      "basis": "domains/product/services.md#svc03",
+      "models": [
+        "SVC03",
+        "SVC02",
+        "REL06",
+        "SVC04",
+        "SVC06"
+      ],
+      "requires": [
+        "sign"
+      ],
+      "show": [
+        "activation"
+      ],
+      "set": {
+        "services": 1,
+        "enablement": "审核中"
+      },
+      "focus": "left",
+      "impact": "只为甲站申请了收单。乙站虽在同一商户名下，仍不在申请范围内。",
+      "uses": [
+        {
+          "product": "acquiring",
+          "role": "服务准备",
+          "capabilities": [
+            "service.enable"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "pending",
+      "title": "开通获批，尚未生效",
+      "hint": "等待约定条件满足",
+      "explain": "甲站的收单申请已获同意，但约定的启用时间还没到。店主现在把收款按钮放到网站上，仍不能受理新订单。",
+      "flow": [
+        "服务审核",
+        "同意 {service}",
+        "等待启用"
+      ],
+      "proof": "到实际开通时还要核对审核是否仍有效、协议和供给是否可用、约定条件是否齐备。",
+      "basis": "acceptance/services.md#sv24",
+      "models": [
+        "SVC06",
+        "SVC03",
+        "SVC02",
+        "SVC04"
+      ],
+      "requires": [
+        "apply"
+      ],
+      "show": [
+        "activation"
+      ],
+      "set": {
+        "valid": 1,
+        "enablement": "同意待生效"
+      },
+      "checks": [
+        [
+          "enabled",
+          "=",
+          0,
+          "同意待生效不可开通"
+        ]
+      ],
+      "focus": "left",
+      "impact": "已经获批，但还没到约定启用时间。两家店都不能接单。",
+      "uses": [
+        {
+          "product": "acquiring",
+          "role": "服务准备",
+          "capabilities": [
+            "service.enable"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "enable",
+      "title": "甲站收单正式生效",
+      "hint": "仅甲站获准",
+      "explain": "约定启用时间已到，审核、服务供给和协议均有效。两家店共用一个商户号，现在分别试试能否接单。",
+      "flow": [
+        "{service}",
+        "仅向甲站生效",
+        "{store}"
+      ],
+      "proof": "核对具体站点、用途、资产网络和入口的完整组合。客户关系的范围可以大于服务开通范围。",
+      "basis": "domains/product/README.md#lifecycle",
+      "models": [
+        "SVC03",
+        "SVC04",
+        "SVC06",
+        "SVC02",
+        "REL04"
+      ],
+      "requires": [
+        "pending",
+        "renew"
+      ],
+      "show": [
+        "access"
+      ],
+      "set": {
+        "enabled": 1,
+        "siteA": 1,
+        "enablement": "已生效"
+      },
+      "before": [
+        [
+          "valid",
+          "=",
+          1,
+          "生效时须有有效审核"
+        ]
+      ],
+      "checks": [
+        [
+          "siteA",
+          "=",
+          1,
+          "甲站应有一份有效范围"
+        ]
+      ],
+      "focus": "left",
+      "impact": "甲站可以发起收单，乙站仍未开通。两家店的归属没有变化。",
+      "uses": [
+        {
+          "product": "acquiring",
+          "role": "服务准备",
+          "capabilities": [
+            "service.enable"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "ready",
+      "title": "首单前再核一次",
+      "hint": "甲站可进入下单流程",
+      "explain": "甲站准备接第一笔订单。复核当前授权、服务、用途和限制后，本次请求可以继续。接着看目录中的「一笔跨境收款」，追踪买家付款后商户如何收到美元。",
+      "flow": [
+        "{store}",
+        "核对本次收单请求",
+        "可进入下单流程"
+      ],
+      "proof": "本例到受理前为止，没有创建真实订单。后续收款样例另设同名提现等条件，本次开通不会赋予动款权限。",
+      "basis": "domains/product/services.md#svc05",
+      "models": [
+        "SVC05",
+        "SVC07",
+        "SVC04",
+        "REL10"
+      ],
+      "requires": [
+        "enable"
+      ],
+      "show": [
+        "access"
+      ],
+      "set": {
+        "allowed": 1,
+        "decision": "甲站可继续"
+      },
+      "checks": [
+        [
+          "allowed",
+          "=",
+          1,
+          "有效请求应能继续"
+        ]
+      ],
+      "before": [
+        [
+          "siteA",
+          "=",
+          1,
+          "原服务须覆盖甲站"
+        ]
+      ],
+      "focus": "left",
+      "impact": "本次甲站请求可以继续。还没有发生付款，也没有新增提现权限。",
+      "uses": [
+        {
+          "product": "acquiring",
+          "role": "服务准备",
+          "capabilities": [
+            "service.enable",
+            "mandate.authorize"
+          ]
+        }
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "id": "retry",
+      "name": "重复提交",
+      "code": "REL05",
+      "after": "submit",
+      "compare": "submit",
+      "resume": "amend",
+      "steps": [
+        {
+          "op": "retry",
+          "title": "重试只返回原进度",
+          "hint": "申请数保持不变",
+          "explain": "经办人没等到页面响应，用相同申请号重发同一份材料。服务方找到原提交，返回当前进度，后续仍可正常补件。",
+          "flow": [
+            "经办人",
+            "重发相同材料",
+            "原申请 {request}"
+          ],
+          "proof": "同一编号、同一版但内容不同，应提示冲突。需要改动时按原版本补件。",
+          "basis": "domains/party/relationships.md#rel05",
+          "models": [
+            "REL05",
+            "REL10",
+            "REL03"
+          ],
+          "requires": [
+            "submit"
+          ],
+          "show": [
+            "filing"
+          ],
+          "set": {},
+          "checks": [
+            [
+              "requests",
+              "=",
+              1,
+              "重试不能新增申请"
+            ],
+            [
+              "version",
+              "=",
+              1,
+              "重试不能创建材料版本"
+            ]
+          ],
+          "focus": "root",
+          "impact": "只返回原申请的进度。申请号、材料版本和商户数均未变化。",
+          "uses": [
+            {
+              "product": "acquiring",
+              "role": "服务准备",
+              "capabilities": [
+                "merchant.onboard"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late",
+      "name": "旧版同意迟到",
+      "code": "BA01",
+      "after": "amend",
+      "compare": "approve",
+      "resume": "approve",
+      "steps": [
+        {
+          "op": "late",
+          "title": "旧同意不能覆盖乙站",
+          "hint": "等待新审核",
+          "explain": "第二版材料已提交，这时才收到第一版的同意。第一版只审过甲站，不能据此通过包括乙站的新申请。原结论保留，当前进度不变。",
+          "flow": [
+            "V1 同意",
+            "只留在原版本",
+            "{request} · V1"
+          ],
+          "proof": "核对审核所指向的材料版本及范围。下一步模拟取得对第二版的独立同意。",
+          "basis": "acceptance/business.md#ba01",
+          "models": [
+            "REL05",
+            "SVC06",
+            "REL04",
+            "REL03"
+          ],
+          "requires": [
+            "amend"
+          ],
+          "show": [
+            "filing"
+          ],
+          "set": {},
+          "warning": true,
+          "nextLabel": "取得新版同意",
+          "checks": [
+            [
+              "approved",
+              "=",
+              0,
+              "旧结论不得推进新版本"
+            ],
+            [
+              "customers",
+              "=",
+              0,
+              "旧同意不能建户"
+            ]
+          ],
+          "focus": "right",
+          "impact": "旧同意只留在第一版。第二版仍待审，没有建户或扩大授权。",
+          "uses": [
+            {
+              "product": "acquiring",
+              "role": "服务准备",
+              "capabilities": [
+                "merchant.onboard",
+                "unit.manage"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expired",
+      "name": "审核已过期",
+      "code": "SV24",
+      "after": "pending",
+      "compare": "enable",
+      "resume": "enable",
+      "steps": [
+        {
+          "op": "expired",
+          "title": "启用当天审核已失效",
+          "hint": "必须重新审核",
+          "explain": "其他条件已经齐备，但提交开通时刚好到达审核失效时点。已签协议和商户身份保留，甲站暂时不能接单。",
+          "flow": [
+            "开通申请",
+            "审核已过期",
+            "暂停启用"
+          ],
+          "proof": "按实际提交时点判断，不能沿用前一天的查询结果。须取得同版、同范围的新有效结论。",
+          "basis": "acceptance/services.md#sv24",
+          "models": [
+            "SVC06",
+            "SVC03",
+            "SVC05"
+          ],
+          "requires": [
+            "pending"
+          ],
+          "show": [
+            "activation"
+          ],
+          "set": {
+            "valid": 0,
+            "enablement": "待重新审核"
+          },
+          "warning": true,
+          "nextLabel": "重新审核",
+          "checks": [
+            [
+              "enabled",
+              "=",
+              0,
+              "审核过期不得开通"
+            ]
+          ],
+          "focus": "left",
+          "impact": "审核在启用前失效。商户号和协议保留，不能据旧审核开通。",
+          "uses": [
+            {
+              "product": "acquiring",
+              "role": "服务准备",
+              "capabilities": [
+                "service.enable"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "renew",
+          "title": "取得新的有效审核",
+          "hint": "原申请继续",
+          "explain": "合格审核人复核原申请和甲站范围，给出新同意。现在可以重新核对开通条件，无需重新建户或重复申请。",
+          "flow": [
+            "新审核",
+            "覆盖原申请和甲站",
+            "{service}"
+          ],
+          "proof": "旧决定保留历史。开通生效前仍须核实全部条件。",
+          "basis": "acceptance/services.md#sv24",
+          "models": [
+            "SVC06",
+            "SVC03",
+            "SVC04"
+          ],
+          "requires": [
+            "expired"
+          ],
+          "show": [
+            "activation"
+          ],
+          "set": {
+            "valid": 1,
+            "enablement": "复核已通过"
+          },
+          "focus": "left",
+          "impact": "新审核覆盖原申请。恢复的是开通资格，仍需核实生效条件。",
+          "uses": [
+            {
+              "product": "acquiring",
+              "role": "服务准备",
+              "capabilities": [
+                "service.enable"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "other-site",
+      "name": "乙站尝试收单",
+      "code": "SV04",
+      "after": "enable",
+      "compare": "ready",
+      "steps": [
+        {
+          "op": "otherSite",
+          "title": "乙站不能借用甲站权限",
+          "hint": "拒绝乙站，甲站不受影响",
+          "explain": "同一位店主切到乙站发起收单。尽管两站同属一个商户，乙站没有获准使用这项服务。本次请求被拒绝，甲站仍可按原范围使用。",
+          "flow": [
+            "乙站-经营单元",
+            "未获收单权限",
+            "拒绝本次请求"
+          ],
+          "proof": "若乙站也要收单，需为乙站取得明确的适用范围和授权。换成总部入口或省略站点都不能补足权限。",
+          "basis": "acceptance/services.md#sv04",
+          "models": [
+            "REL04",
+            "SVC03",
+            "SVC04",
+            "SVC05",
+            "SVC07",
+            "REL10"
+          ],
+          "requires": [
+            "enable"
+          ],
+          "show": [
+            "access"
+          ],
+          "set": {
+            "decision": "乙站被拒绝"
+          },
+          "warning": true,
+          "checks": [
+            [
+              "allowed",
+              "=",
+              0,
+              "未覆盖的站点不得新增"
+            ],
+            [
+              "siteA",
+              "=",
+              1,
+              "甲站不受影响"
+            ]
+          ],
+          "focus": "right",
+          "impact": "只拒绝乙站本次请求。甲站已有的收单权限不受影响。",
+          "uses": [
+            {
+              "product": "acquiring",
+              "role": "服务准备",
+              "capabilities": [
+                "service.enable",
+                "mandate.authorize"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paused",
+      "name": "提交前停用",
+      "code": "SV05",
+      "after": "enable",
+      "compare": "ready",
+      "steps": [
+        {
+          "op": "paused",
+          "title": "查询通过后服务暂停",
+          "hint": "阻止新增，保留历史",
+          "explain": "甲站查询时服务可用，提交前收单服务被暂停。系统再次核实当前状态，拒绝这笔新请求。原协议和客户关系仍可追溯。",
+          "flow": [
+            "{store}",
+            "受理前发现暂停",
+            "拒绝新增收单"
+          ],
+          "proof": "旧查询不能替代提交时的判断。已受理的历史订单仍按原依据处理，恢复需要另行核实。",
+          "basis": "acceptance/services.md#sv05",
+          "models": [
+            "SVC12",
+            "SVC05",
+            "SVC03",
+            "SVC07"
+          ],
+          "requires": [
+            "enable"
+          ],
+          "show": [
+            "access"
+          ],
+          "set": {
+            "enabled": 0,
+            "siteA": 0,
+            "decision": "甲站被拒绝",
+            "enablement": "已暂停"
+          },
+          "warning": true,
+          "checks": [
+            [
+              "allowed",
+              "=",
+              0,
+              "暂停后不能接受新请求"
+            ],
+            [
+              "customers",
+              "=",
+              1,
+              "暂停不删除商户"
+            ]
+          ],
+          "focus": "left",
+          "impact": "暂停阻止新订单。原商户和合同仍保留，已受理的订单按原约处理。",
+          "uses": [
+            {
+              "product": "acquiring",
+              "role": "服务准备",
+              "capabilities": [
+                "service.enable",
+                "service.exit"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relationshipMap": {
+    "nodes": {
+      "root": {
+        "actor": "merchant",
+        "role": "申请企业",
+        "status": "准备入驻",
+        "detail": "两家店由同一家企业经营。企业身份已存在，商户身份还要等入驻获准和建户条件满足。",
+        "rules": [
+          {
+            "field": "customers",
+            "equals": 1,
+            "status": "{contract}",
+            "role": "签约商户",
+            "detail": "一个商户号对应一份客户关系。商户可管理两家店，收单资格仍须逐店核对。"
+          },
+          {
+            "field": "approved",
+            "equals": 2,
+            "status": "入驻审核通过",
+            "detail": "审核覆盖两家店的入驻材料，仍须签约并满足建户条件。"
+          },
+          {
+            "field": "version",
+            "equals": 2,
+            "status": "V{version} · {review}"
+          },
+          {
+            "field": "version",
+            "equals": 1,
+            "status": "V{version} · {review}"
+          },
+          {
+            "field": "identity",
+            "equals": "仅提交和补件",
+            "status": "经办人已核实",
+            "detail": "授权员工只能提交和补件。签约需要另有权限的代表。"
+          }
+        ]
+      },
+      "partner": {
+        "actor": "provider",
+        "role": "候选服务方",
+        "status": "责任待确认",
+        "detail": "商户从哪里接入，不能单独决定谁负责兑现美元。先核对合作方式和签约安排。",
+        "rules": [
+          {
+            "field": "signed",
+            "equals": 1,
+            "status": "承担结算责任",
+            "role": "支付服务方",
+            "detail": "依协议 {agreement}，合作机构受托执行。发生交割短款时，商户仍可向签约服务方主张约定美元。"
+          },
+          {
+            "field": "arrangement",
+            "equals": "拟委托执行",
+            "status": "拟负责结算",
+            "role": "拟签约服务方",
+            "detail": "本例拟采用委托执行。若改由机构直接签约供给，责任方也要按协议重新确认。"
+          }
+        ]
+      },
+      "left": {
+        "actor": "store",
+        "role": "甲站 · 经营单元",
+        "status": "未申请收单",
+        "detail": "这是企业准备先开通收单的店铺。营业中的店铺仍需独立核实服务范围。",
+        "rules": [
+          {
+            "field": "decision",
+            "equals": "甲站可继续",
+            "status": "首单复核通过",
+            "tone": "good",
+            "detail": "本次收单请求已核对当前权限。尚未产生付款、结算或提现。"
+          },
+          {
+            "field": "siteA",
+            "equals": 1,
+            "status": "收单已生效",
+            "tone": "good",
+            "detail": "开通申请 {service} 明确覆盖甲站，商户可从这家店发起收单。每笔请求仍要复核。"
+          },
+          {
+            "field": "enablement",
+            "equals": "已暂停",
+            "status": "收单已暂停",
+            "tone": "warn",
+            "detail": "暂停后阻止新增收单，历史责任和证据仍可查。"
+          },
+          {
+            "field": "enablement",
+            "equals": "待重新审核",
+            "status": "审核已过期",
+            "tone": "warn",
+            "detail": "提交开通时审核已失效，需要取得覆盖同版同范围的有效复核。"
+          },
+          {
+            "field": "services",
+            "equals": 1,
+            "status": "{enablement}",
+            "detail": "本次开通只覆盖甲站。实际生效前，还要核对协议、供给、审核和约定启用条件。"
+          }
+        ]
+      },
+      "right": {
+        "name": "乙站",
+        "role": "经营单元",
+        "status": "未申请收单",
+        "detail": "乙站由同一企业经营，不能自动沿用甲站的服务和授权。",
+        "rules": [
+          {
+            "field": "decision",
+            "equals": "乙站被拒绝",
+            "status": "本次请求被拒绝",
+            "tone": "warn",
+            "detail": "入驻范围覆盖两站，开通申请只覆盖甲站。乙站需要单独获准后才能收单。"
+          }
+        ]
+      }
+    },
+    "lines": {
+      "partner": {
+        "status": "尚未约定",
+        "rules": [
+          {
+            "field": "signed",
+            "equals": 1,
+            "status": "协议 {agreement}",
+            "tone": "good"
+          },
+          {
+            "field": "arrangement",
+            "equals": "拟委托执行",
+            "status": "拟签约"
+          }
+        ]
+      },
+      "left": {
+        "status": "经营",
+        "rules": [
+          {
+            "field": "siteA",
+            "equals": 1,
+            "status": "{service} 生效",
+            "tone": "good"
+          },
+          {
+            "field": "enablement",
+            "equals": "已暂停",
+            "status": "暂停新增",
+            "tone": "warn"
+          },
+          {
+            "field": "services",
+            "equals": 1,
+            "status": "申请 {service}"
+          },
+          {
+            "field": "customers",
+            "equals": 1,
+            "status": "归属商户"
+          },
+          {
+            "field": "requests",
+            "equals": 1,
+            "status": "列入 {request}"
+          }
+        ]
+      },
+      "right": {
+        "status": "经营",
+        "rules": [
+          {
+            "field": "customers",
+            "equals": 1,
+            "status": "归属商户"
+          },
+          {
+            "field": "version",
+            "equals": 2,
+            "status": "列入 {request}"
+          }
+        ]
+      }
+    },
+    "choices": {
+      "prompt": "现在提交首单，哪家店可以继续？",
+      "at": [
+        "enable",
+        "ready",
+        "otherSite"
+      ],
+      "options": [
+        {
+          "label": "用甲站收单",
+          "branch": "normal",
+          "op": "ready"
+        },
+        {
+          "label": "用乙站收单",
+          "branch": "other-site",
+          "op": "otherSite"
+        }
+      ]
+    }
+  }
+}

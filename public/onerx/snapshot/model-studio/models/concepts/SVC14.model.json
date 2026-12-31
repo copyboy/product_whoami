@@ -1,0 +1,167 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "SVC14",
+  "name": "业务连续性与重开",
+  "group": "SVC",
+  "topic": "SVC3",
+  "owner": "control",
+  "status": "预留",
+  "summary": "按中断事项保留处置、替补资格和复开条件",
+  "note": "待实际值守、复核权限及期限，无权时只保留获准动作",
+  "condition": "六问已写，启用待定",
+  "gaps": [],
+  "answers": {
+    "对象": "连续性事项定位中断原因、主体、服务及动作，记录限制开始、仍可办理事项、处置职责与替补权限、交接清单、下次检查条件、重开决定和范围版本。记录时间目标的依据，未知期限不得伪造。",
+    "关系": "同一次中断可对应多项 SVC09 限制、退出事项、查证任务与人员缺口。某条技术路径恢复只满足一个条件。重开按最小可证实范围逐项决定，未解决的风险仍约束对应业务。",
+    "职责": "control 保存限制和复核决定。获权运营方确认承担能力、交接和重开范围。各来源域执行限制及历史处置。recon 核对差异，product 另判供给是否仍生效。任务执行者和 AI 不自行取得替补资格。",
+    "生命周期": "发现中断或人员不可用 → 限制新增 → 清点与交接未决 → 复核证据及处理能力 → 分范围重开并观察 → 关闭或再限制。无人获权时保留待复核、升级依据和已授权的低风险工作。",
+    "约束": "须有实际责任人、允许替补范围、重开权、处置期限和恢复依据。缺少任何必要条件暂停相应新增。保留获准的原单查证、证据接收和差异记录。到时、进程恢复、一个告警消失或平均工时下降都不单独触发重开。恢复需分别核自动发现、原单续办和实际交付。指定编号后才成功只证明人工续办，不能据此重开依赖自动恢复的能力。重试耗尽不终止原查证责任。无人获权时保留期限、限制与下一次复核，升级不等于接手。",
+    "场景验证": "SV14 负责人离线、替补只有查证权、机构恢复但仍有积压。另以 SV34 检查容量数字不产生重开权。核 BA27、离线与裁决后续办和 SVC15。AR04、10 核限制、失权、超期及人工补办的证据边界。"
+  },
+  "caps": [
+    "operations.continue"
+  ],
+  "fields": [
+    {
+      "name": "中断原因",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "主体",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "服务",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "动作",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    },
+    {
+      "name": "重开决定",
+      "type": "",
+      "candidate": true,
+      "note": ""
+    }
+  ],
+  "relations": [],
+  "evidence": {
+    "source": "domains/control/eligibility.md#svc14",
+    "ownerRef": "domains/control/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "原付款如何自动接续",
+        "href": "docs/architecture/technology.md#payment-recovery"
+      },
+      {
+        "label": "协议停用后谁接旧单",
+        "href": "docs/operations/recovery.md#rail-exit"
+      },
+      {
+        "label": "退出或恢复备份后如何保留原责任",
+        "href": "docs/operations/recovery.md#exit-recovery"
+      },
+      {
+        "label": "从客户贡献查人工与渠道约束",
+        "href": "docs/business/economics.md#scale-check"
+      },
+      {
+        "label": "运营与交付的六项核对",
+        "href": "docs/engineering/delivery.md#operations-check"
+      }
+    ],
+    "checks": [
+      {
+        "label": "决策",
+        "href": "docs/architecture/model-map.md#decisions"
+      },
+      {
+        "label": "BA27",
+        "href": "acceptance/business.md#ba27"
+      },
+      {
+        "label": "SV14",
+        "href": "acceptance/services.md#sv14"
+      },
+      {
+        "label": "SV15",
+        "href": "acceptance/services.md#sv15"
+      },
+      {
+        "label": "SV21",
+        "href": "acceptance/services.md#sv21"
+      },
+      {
+        "label": "SV34",
+        "href": "acceptance/services.md#sv34"
+      },
+      {
+        "label": "离线接管",
+        "href": "acceptance/recovery.md#handoff"
+      },
+      {
+        "label": "自动发现与重放 AR01～10",
+        "href": "acceptance/recovery.md#payment-recovery"
+      },
+      {
+        "label": "旧单移交 RX01～10",
+        "href": "acceptance/recovery.md#rail-exit"
+      },
+      {
+        "label": "退出与恢复 BC01～10",
+        "href": "acceptance/recovery.md#exit-recovery"
+      },
+      {
+        "label": "扩量判据 CP01～10",
+        "href": "acceptance/services.md#scale-check"
+      },
+      {
+        "label": "运营合审 DX01～10",
+        "href": "acceptance/evolution.md#operations-check"
+      }
+    ],
+    "citations": [
+      {
+        "section": "关系",
+        "label": "SVC09",
+        "href": "domains/control/eligibility.md#svc09"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV14",
+        "href": "acceptance/services.md#sv14"
+      },
+      {
+        "section": "场景验证",
+        "label": "SV34",
+        "href": "acceptance/services.md#sv34"
+      },
+      {
+        "section": "场景验证",
+        "label": "BA27",
+        "href": "acceptance/business.md#ba27"
+      },
+      {
+        "section": "场景验证",
+        "label": "离线与裁决后续办",
+        "href": "acceptance/recovery.md#handoff"
+      },
+      {
+        "section": "场景验证",
+        "label": "SVC15",
+        "href": "docs/business/economics.md#svc15"
+      }
+    ]
+  }
+}

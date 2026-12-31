@@ -1,0 +1,77 @@
+{
+  "$schema": "../schema/model.schema.json",
+  "version": 1,
+  "id": "ACC09",
+  "name": "同主体内部划转",
+  "group": "ACC",
+  "topic": "ACC2",
+  "owner": "finance",
+  "status": "有据",
+  "summary": "同资产、两端范围、权利与用途相容，两边同时生效或都不变",
+  "note": "沿用重复和中断反例。跨主体另查 TXN21，不复用本地余额挪动",
+  "condition": "",
+  "gaps": [],
+  "answers": {
+    "对象": "同一主体下两份获准账户之间同资产、明确用途和数量的一次转移。",
+    "关系": "从来源可用或指定预留转入目标可用或受限，保留限制和来源明细。",
+    "职责": "control 校验两端权限，finance 同次完成借贷、预留及必要的限制承接。",
+    "生命周期": "先核适用范围和原请求，提交两端或均不生效。中断查原结果，重报不重复划出。",
+    "约束": "共享视角切换无划转。不得借划转突破用途或代替另需授权的跨主体调拨。",
+    "场景验证": "L12 核 80 与 20 转 30，只能为 50 与 50 或仍为 80 与 20。跨主体不得套用。"
+  },
+  "caps": [
+    "account.transfer"
+  ],
+  "fields": [
+    {
+      "name": "划转两端",
+      "type": "同主体、同资产与来源份额",
+      "note": "同时保存目标用途及承接限制。",
+      "candidate": false
+    }
+  ],
+  "relations": [
+    {
+      "to": "ACC06",
+      "kind": "引用",
+      "label": "核同一划转两侧效果",
+      "note": "来源、目标和必要限制同成，不能只记一侧。"
+    }
+  ],
+  "evidence": {
+    "source": "domains/finance/README.md#j17",
+    "ownerRef": "domains/finance/README.md#boundary",
+    "removable": false,
+    "references": [
+      {
+        "label": "一份责任怎样入账和核对",
+        "href": "domains/finance/README.md#responsibility"
+      }
+    ],
+    "checks": [
+      {
+        "label": "动作",
+        "href": "docs/architecture/model-map.md#actions"
+      },
+      {
+        "label": "BA11",
+        "href": "acceptance/business.md#ba11"
+      },
+      {
+        "label": "L12",
+        "href": "acceptance/ledger.md#l12"
+      },
+      {
+        "label": "六个时点与差异反查",
+        "href": "acceptance/ledger.md#responsibility-checks"
+      }
+    ],
+    "citations": [
+      {
+        "section": "note",
+        "label": "TXN21",
+        "href": "docs/models.md#txn21"
+      }
+    ]
+  }
+}
