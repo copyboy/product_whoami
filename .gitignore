@@ -38,3 +38,6 @@ dapp/artifacts/
 # Playwright (L4 冒烟构建产物)
 test-results/
 playwright-report/
+
+# CF Pages 构建镜像用 npm（package-lock.json）；pnpm-lock 会被识别成 pnpm，老镜像 pnpm 8 读不了 lock v9，导致建站失败
+pnpm-lock.yaml
